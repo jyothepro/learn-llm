@@ -29,6 +29,27 @@ Each question is paid from your Vercel credit. Vercel's free tier has $5 a month
 
 A model gets the position in words and answers with one move. If it gives no legal move twice in a row, the tournament stops that game and counts it as not finished. The arena in the browser counts it as a loss.
 
+## Spend less
+
+Thinking counts as output, and output costs the most. So models are told to reply with the move only, and to think a little (`low`). For one run you can change that:
+
+```
+THINKING=none npm run tournament -- tic-tac-toe 10 zai/glm-5.4
+```
+
+It can be `none`, `minimal`, `low`, `medium` or `high`. Less thinking is cheaper, but a model may play worse. Some models cannot change it.
+
+## The data
+
+Every question and answer is saved in `arena/logs`, one folder for each run. The files are JSON Lines: one line, one record.
+
+- **answers.jsonl**: the model, the position, the full question, the full answer, its thoughts if the model shares them, the move, the right moves, the tokens and the cost
+- **games.jsonl**: who started, every move and the result
+
+In tic-tac-toe, the answer uses squares 1 to 9 and the saved moves count from 0, so the answer 9 is saved as move 8.
+
+Git ignores this folder, so the data stays on your computer.
+
 ## Add a model
 
 Add a line at the top of [models.js](models.js). The IDs are in [Vercel's model list](https://vercel.com/ai-gateway/models).
@@ -45,6 +66,7 @@ The arena knows no rules. It finds every folder that has a file `arena.mjs`, and
 | `question(position)` | What does an online model get to read? |
 | `readMove(answer, position)` | Which move is in its answer? `null` if there is no legal one. |
 | `loadOurAI()` | How does our own AI pick a move? |
+| `bestMoves(position)` | Optional: which moves are right? With it, the table shows how often a model picks one. |
 | `page` | Optional: which page does `npm start` open? |
 
 [example-game.mjs](example-game.mjs) is a whole game in a few lines, and [tic-tac-toe/arena.mjs](../tic-tac-toe/arena.mjs) is a real one.

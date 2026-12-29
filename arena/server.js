@@ -5,11 +5,12 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { MODELS, ask, explain, hasKey } from './models.js';
 import { findGames, loadGame } from './match.js';
+import { makeRecorder } from './recorder.js';
 
 const home = games => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Arena</title><style>:root{color-scheme:light dark}body{font:18px/1.6 system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px}</style></head><body><h1>Pick a game</h1>${games.map(g => `<p><a href="/${g.folder}">${g.name}</a></p>`).join('')}</body></html>`;
 const page = (game, key) => readFileSync(new URL(`../${game.folder}/${game.page}`, import.meta.url), 'utf8').replace('</head>', () => `<script>window.GATEWAY=${JSON.stringify({ key, models: MODELS })}</script></head>`);
 
-export function makeServer({ askModel = ask, key = hasKey } = {}) {
+export function makeServer({ askModel = ask, key = hasKey, recorder = null } = {}) {
   return createServer(async (req, res) => {
     const send = (code, type, body) => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body); };
     const json = (code, value) => send(code, 'application/json', JSON.stringify(value));
@@ -26,12 +27,14 @@ export function makeServer({ askModel = ask, key = hasKey } = {}) {
       for await (const part of req) { body += part; if (body.length > 5000) return json(413, { error: 'The question is too long.' }); }
       const { model, prompt } = JSON.parse(body);
       if (!/^[\w-]+\/[\w.:-]+$/.test(model) || typeof prompt !== 'string') return json(400, { error: 'A model ID looks like meta/llama-3.1-8b.' });
-      json(200, await askModel(model, prompt));
+      const answer = await askModel(model, prompt);
+      recorder?.answer({ model, prompt, answer: answer.text, ...answer, text: undefined });
+      json(200, { text: answer.text, cost: answer.cost });
     } catch (e) { json(502, { error: explain(e) }); }
   });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT) || 4173;
-  makeServer().listen(port, '127.0.0.1', () => console.log(`Open http://localhost:${port}${hasKey() ? '' : '\nNo key yet. Put AI_GATEWAY_API_KEY in the file arena/.env to play against online models.'}`));
+  makeServer({ recorder: makeRecorder('browser') }).listen(port, '127.0.0.1', () => console.log(`Open http://localhost:${port}${hasKey() ? '' : '\nNo key yet. Put AI_GATEWAY_API_KEY in the file arena/.env to play against online models.'}`));
 }

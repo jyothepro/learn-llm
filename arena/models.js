@@ -34,14 +34,23 @@ export const loadPrices = () => prices ??= gateway.getAvailableModels()
   .then(({ models }) => new Map(models.filter(m => m.pricing).map(m => [m.id, [Number(m.pricing.input), Number(m.pricing.output)]])))
   .catch(() => new Map());
 
-export const LIMIT = 32_000;                                   // the longest answer, thinking included, in tokens
+// Thinking counts as output, and output costs the most. These three settings keep it small
+export const RULE = 'Reply with your move only. Give no explanation and no other text.';
+export const THINKING = process.env.THINKING || 'low';         // 'none', 'minimal', 'low', 'medium' or 'high'. More thinking means better play and a bigger bill
+export const LIMIT = 16_000;                                   // the longest answer, thinking included, in tokens. A longer one is cut off
+globalThis.AI_SDK_LOG_WARNINGS = false;                        // some models cannot change how much they think, and would say so for every question
 
-// Ask one model one question. It gets no memory and no tools, only the board in words
+// Ask one model one question. It gets no memory and no tools, only the position in words
 export async function ask(model, prompt) {
-  // Thinking counts as output too. A model that thinks past the limit is cut off before it answers
-  const { text, usage, finishReason } = await generateText({ model, prompt, maxOutputTokens: LIMIT, maxRetries: 5, timeout: 600_000 });
-  const price = (await loadPrices()).get(model);
-  return { text, cutOff: finishReason === 'length', cost: price ? (usage.inputTokens ?? 0) * price[0] + (usage.outputTokens ?? 0) * price[1] : null };
+  const began = Date.now();
+  const { text, reasoningText, usage, finishReason } = await generateText({ model, instructions: RULE, prompt, reasoning: THINKING, maxOutputTokens: LIMIT, maxRetries: 5, timeout: 600_000 });
+  const price = (await loadPrices()).get(model), input = usage.inputTokens ?? 0, output = usage.outputTokens ?? 0;
+  return {
+    text, cutOff: finishReason === 'length', thoughts: reasoningText ?? null,
+    tokens: { input, output, thinking: usage.outputTokenDetails?.reasoningTokens ?? null },
+    cost: price ? input * price[0] + output * price[1] : null, seconds: (Date.now() - began) / 1000,
+    settings: { rule: RULE, thinking: THINKING, limit: LIMIT },
+  };
 }
 
 // One plain sentence for the most common problems

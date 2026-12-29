@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 const src = name => readFileSync(new URL('src/' + name, import.meta.url), 'utf8');
-const ttt = new Function(src('model.js') + src('data_and_arena.js') + ';return { trainAll, choose, won, empty, flip, question, readMove };')();
+const ttt = new Function(src('model.js') + src('data_and_arena.js') + ';return { trainAll, choose, won, empty, flip, value, question, readMove };')();
 
 export const name = 'Tic-tac-toe';
 export const page = 'tictactoe_lab.html';                       // the page that `npm start` opens for this game
@@ -20,6 +20,8 @@ export function readMove(answer, { board }) {                   // its answer as
   const m = ttt.readMove(answer);
   return m >= 0 && !board[m] ? m : null;
 }
+// Optional: the moves that a perfect player could pick, to see how well an online model plays
+export const bestMoves = ({ board }) => ttt.empty(board).filter(m => { const b = board.slice(); b[m] = 1; return -ttt.value(ttt.flip(b)) === ttt.value(board); });
 export function play({ board }, move) {                         // the next position, seen by the other player
   const b = board.slice(); b[move] = 1;
   return { board: ttt.flip(b), result: ttt.won(b, 1) ? 'win' : ttt.empty(b).length ? null : 'draw' };   // 'win' = for the player who just moved

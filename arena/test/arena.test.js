@@ -1,11 +1,14 @@
 // Checks the arena with stand-in models. No key, no cost, nothing goes online:   npm test
 import test from 'node:test';
 import assert from 'node:assert';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { MockLanguageModelV4 } from 'ai/test';
 import { MODELS, ask, explain } from '../models.js';
 import { makeServer } from '../server.js';
 import { tournament } from '../tournament.js';
 import { findGames, loadGame, playGame } from '../match.js';
+import { makeRecorder } from '../recorder.js';
 import * as coins from '../example-game.mjs';
 
 const firstFree = prompt => prompt.split('\n\n')[1].match(/\d/)[0];
@@ -14,7 +17,9 @@ const standIn = async (model, prompt) => ({ text: model === 'x/silent' ? 'I am n
 test('a question goes through the AI SDK and the answer comes back', async () => {
   const model = new MockLanguageModelV4({ doGenerate: async () => ({ content: [{ type: 'text', text: '5' }], finishReason: { unified: 'stop' }, usage: { inputTokens: { total: 10 }, outputTokens: { total: 1 } }, warnings: [] }) });
   globalThis.fetch = async () => { throw new Error('offline'); };     // the price list is not available here
-  assert.deepStrictEqual(await ask(model, 'Which square?'), { text: '5', cutOff: false, cost: null });
+  const a = await ask(model, 'Which square?');
+  assert.deepStrictEqual([a.text, a.cutOff, a.cost, a.tokens.input, a.tokens.output], ['5', false, null, 10, 1]);
+  assert.match(JSON.stringify(model.doGenerateCalls[0].prompt), /move only/); assert.strictEqual(model.doGenerateCalls[0].reasoning, 'low');
   assert.match(JSON.stringify(model.doGenerateCalls[0].prompt), /Which square/);
 });
 
@@ -41,6 +46,20 @@ test('a tournament counts wins, missing moves, costs and problems', async () => 
   for (const r of table.slice(0, 3)) assert.strictEqual(r['our AI wins'] + r.draws + r['it wins'] + r['not finished'], 4);
   assert.strictEqual(table[1]['not finished'], 4); assert.strictEqual(table[1]['our AI wins'], 0); assert(lines.some(l => /8 answers held no clear legal move/.test(l)));
   assert.match(table[0].cost, /^\$0\.0/); assert.strictEqual(table[2].cost, 'unknown'); assert.match(lines.at(-1), /did not accept the key/);
+});
+
+test('every question, answer and game is saved', async () => {
+  const recorder = makeRecorder('check', mkdtempSync(tmpdir() + '/arena-')), read = f => readFileSync(`${recorder.folder}/${f}.jsonl`, 'utf8').trim().split('\n').map(l => JSON.parse(l)); let asked = 0;
+  const [row] = await tournament(await loadGame('tic-tac-toe'), ['x/one'], 4, { recorder, log() {}, askModel: async (m, p) => { asked++; return { ...await standIn(m, p), thoughts: 'hm', tokens: { input: 9, output: 2 } }; } });
+  const answers = read('answers'), games = read('games');
+  assert.strictEqual(answers.length, asked); assert.strictEqual(games.length, 4); assert.strictEqual(row['output tokens'], 2 * asked); assert.match(row['right moves'], /^\d+%$/);
+  for (const a of answers) { assert(a.prompt && a.answer && a.thoughts === 'hm' && a.best.length); assert.strictEqual(a.move, Number(a.answer) - 1); assert.strictEqual(a.position.board[a.move], 0); }
+  assert(games.every(g => g.moves.length >= 5));
+});
+
+test('a cut-off answer is not asked again', async () => {
+  let asked = 0; const [row] = await tournament(coins, ['x/one'], 1, { log() {}, askModel: async () => { asked++; return { text: '', cutOff: true, cost: 0 }; } });
+  assert.strictEqual(asked, 1); assert.strictEqual(row['not finished'], 1);
 });
 
 test('every game folder answers all the questions the arena asks', async () => {

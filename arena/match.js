@@ -11,14 +11,16 @@ export async function loadGame(folder) {
 }
 
 // One game between two players. A player is a function: position in, move out (null = no legal move)
-// Returns the winner (0 or 1) or 'draw', and whether it ended because a player gave no legal move twice in a row
+// Returns the winner (0 or 1) or 'draw', every move, and whether it ended because a player gave no legal move
 export async function playGame(game, players, first = 0) {
   let at = game.start(), turn = first;
+  const moves = [];
   while (true) {
-    const move = (await players[turn](at)) ?? (await players[turn](at));
-    if (move === null || move === undefined) return { winner: 1 - turn, noMove: true };
+    const move = await players[turn](at);
+    if (move === null || move === undefined) return { winner: 1 - turn, noMove: true, moves };
+    moves.push(move);
     at = game.play(at, move);
-    if (at.result) return { winner: at.result === 'draw' ? 'draw' : turn, noMove: false };
+    if (at.result) return { winner: at.result === 'draw' ? 'draw' : turn, noMove: false, moves };
     turn = 1 - turn;
   }
 }
