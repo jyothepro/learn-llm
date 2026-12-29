@@ -84,5 +84,5 @@ You can still beat it. A few winning games are left.
 
 Train it in your browser, find one, and reply with your moves.
 
-The code, a lesson that starts from zero, and the arena to test it against other models:
+The code, a lesson that starts from zero, and the logs of all 70 games:
 https://github.com/jyothepro/learn-llm

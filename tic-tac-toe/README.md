@@ -69,6 +69,8 @@ It played 70 games against GLM 5.4, an open model with about 750 billion numbers
 | 1 second, two runs | 20 | 1 | 18 | 0 | 1 |
 | **All** | **70** | **2** | **66** | **0** | **2** |
 
+Every game is in [arena/results](../arena/results), with each question, answer and move.
+
 What to keep in mind:
 
 - GLM's thinking was set to `none` in every run. With more thinking it may play better.

@@ -1,0 +1,10 @@
+{"time":"2026-12-29T05:46:11.968Z","game":"tic-tac-toe","number":5,"model":"zai/glm-5.4","first":"our AI","moves":[4,0,2,6,3,5,8,7,1],"result":"draws"}
+{"time":"2026-12-29T05:46:12.444Z","game":"tic-tac-toe","number":1,"model":"zai/glm-5.4","first":"our AI","moves":[4,0,2,6,3,5,8,1,7],"result":"draws"}
+{"time":"2026-12-29T05:46:12.506Z","game":"tic-tac-toe","number":3,"model":"zai/glm-5.4","first":"our AI","moves":[4,0,2,6,3,5,8,7,1],"result":"draws"}
+{"time":"2026-12-29T05:46:13.368Z","game":"tic-tac-toe","number":2,"model":"zai/glm-5.4","first":"model","moves":[4,2,0,8,5,3,7,1,6],"result":"draws"}
+{"time":"2026-12-29T05:46:13.680Z","game":"tic-tac-toe","number":4,"model":"zai/glm-5.4","first":"model","moves":[4,2,6,8,5,3,7,1,0],"result":"draws"}
+{"time":"2026-12-29T05:46:14.747Z","game":"tic-tac-toe","number":6,"model":"zai/glm-5.4","first":"model","moves":[4,2,0,8,5,3,6,1,7],"result":"draws"}
+{"time":"2026-12-29T05:46:15.149Z","game":"tic-tac-toe","number":7,"model":"zai/glm-5.4","first":"our AI","moves":[4,0,2,6,3,5,8,7,1],"result":"draws"}
+{"time":"2026-12-29T05:46:15.359Z","game":"tic-tac-toe","number":8,"model":"zai/glm-5.4","first":"model","moves":[4,2,0,8,5,3,7,1,6],"result":"draws"}
+{"time":"2026-12-29T05:46:16.075Z","game":"tic-tac-toe","number":9,"model":"zai/glm-5.4","first":"our AI","moves":[4,0,2,6,3,5,8,7,1],"result":"draws"}
+{"time":"2026-12-29T05:46:18.081Z","game":"tic-tac-toe","number":10,"model":"zai/glm-5.4","first":"model","moves":[4,2,0,8,5,3,7,1,6],"result":"draws"}
