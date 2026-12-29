@@ -1,7 +1,7 @@
 // The models to play against, and the one function that asks them for a move.
 // It uses the Vercel AI SDK. An ID such as "meta/llama-3.1-8b" goes through Vercel's AI Gateway,
 // so one key reaches all of them. Add a line to try another one: https://vercel.com/ai-gateway/models
-import { generateText, gateway } from 'ai';
+import { streamText, gateway } from 'ai';
 
 // Open models: anyone can download their weights
 export const OPEN = [
@@ -37,30 +37,49 @@ export const loadPrices = () => prices ??= gateway.getAvailableModels()
 // Thinking counts as output, and output costs the most. These settings keep it small
 export const RULE = 'Reply with your move only. Give no explanation and no other text.';
 export const LEVELS = ['none', 'minimal', 'low', 'medium', 'high'];
-export const settings = { thinking: 'low', cap: 16_000 };      // cap: the longest answer in tokens, thinking included. A longer one is cut off
-// Takes settings such as THINKING=none and CAP=200, and gives back the words that are not settings
+export const settings = {
+  thinking: 'low',
+  cap: 16_000,                                                 // the longest answer in tokens, thinking included. A longer one is cut off
+  seconds: null,                                               // the longest time for one answer. null = no clock
+};
+// Takes settings such as THINKING=none, CAP=200 and SECONDS=1, and gives back the words that are not settings
 export function readSettings(words) {
   return words.filter(word => {
-    const [, name, value] = word.match(/^(THINKING|CAP)=(.*)$/) ?? [];
+    const [, name, value] = word.match(/^(THINKING|CAP|SECONDS)=(.*)$/) ?? [];
     if (name === 'THINKING') { if (!LEVELS.includes(value)) throw new Error(`THINKING can be ${LEVELS.join(', ')}.`); settings.thinking = value; }
     if (name === 'CAP') { if (!/^\d+$/.test(value) || value < 16) throw new Error('CAP must be a whole number of tokens, 16 or more.'); settings.cap = Number(value); }
+    if (name === 'SECONDS') { if (!(Number(value) > 0 && Number(value) <= 600)) throw new Error('SECONDS must be a number above 0, and 600 at most.'); settings.seconds = Number(value); }
     return !name;
   });
 }
 // The same settings can also stand in front of the command or in the file arena/.env
-export const fromCommand = () => { readSettings(['THINKING', 'CAP'].filter(s => process.env[s]).map(s => `${s}=${process.env[s]}`)); return readSettings(process.argv.slice(2)); };
+export const fromCommand = () => { readSettings(['THINKING', 'CAP', 'SECONDS'].filter(s => process.env[s]).map(s => `${s}=${process.env[s]}`)); return readSettings(process.argv.slice(2)); };
 globalThis.AI_SDK_LOG_WARNINGS = false;                        // some models cannot change how much they think, and would say so for every question
 
 // Ask one model one question. It gets no memory and no tools, only the position in words
-export async function ask(model, prompt, thinking = settings.thinking) {
-  const began = Date.now();
-  const { text, reasoningText, usage, finishReason } = await generateText({ model, instructions: RULE, prompt, reasoning: thinking, maxOutputTokens: settings.cap, maxRetries: 5, timeout: 600_000 });
-  const price = (await loadPrices()).get(model), input = usage.inputTokens ?? 0, output = usage.outputTokens ?? 0;
+// atOnce: its time was up, so it may not think any more, and no clock runs
+export async function ask(model, prompt, atOnce = false) {
+  const list = await loadPrices(), began = Date.now(), thinking = atOnce ? 'none' : settings.thinking, seconds = atOnce ? null : settings.seconds;
+  const clock = new AbortController(), timer = setTimeout(() => clock.abort(), 1000 * (seconds ?? 600));
+  let text = '', thoughts = '', usage = null, cutOff = null, problem = null;
+  try {
+    // The answer comes in small pieces, so that the notes are not lost when the clock stops the model
+    const { stream } = streamText({ model, instructions: RULE, prompt, reasoning: thinking, maxOutputTokens: settings.cap, maxRetries: 5, abortSignal: clock.signal, onError() {} });
+    for await (const part of stream) {
+      if (part.type === 'text-delta') text += part.text;
+      if (part.type === 'reasoning-delta') thoughts += part.text;
+      if (part.type === 'error') problem = part.error;
+      if (part.type === 'finish') { usage = part.totalUsage; if (part.finishReason === 'length') cutOff = 'cap'; }
+    }
+  } catch (e) { problem = e; } finally { clearTimeout(timer); }
+  if (clock.signal.aborted && !usage) { if (seconds === null) throw new Error('No answer after 10 minutes.'); cutOff = 'time'; } else if (problem) throw problem;
+  // A model that was stopped by the clock sends no token count, so this is a guess: about 2.2 characters a token in GLM 5.4's notes, and 4 in the question
+  const guessed = !usage, input = usage?.inputTokens ?? Math.ceil((RULE + prompt).length / 4), output = usage?.outputTokens ?? Math.ceil((text + thoughts).length / 2.2), price = list.get(model);
   return {
-    text, cutOff: finishReason === 'length', thoughts: reasoningText ?? null,
-    tokens: { input, output, thinking: usage.outputTokenDetails?.reasoningTokens ?? null },
+    text, cutOff, thoughts: thoughts || null,
+    tokens: { input, output, thinking: usage?.outputTokenDetails?.reasoningTokens ?? null, guessed },
     cost: price ? input * price[0] + output * price[1] : null, seconds: (Date.now() - began) / 1000,
-    settings: { rule: RULE, thinking, cap: settings.cap },
+    settings: { rule: RULE, thinking, cap: settings.cap, seconds },
   };
 }
 

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { MODELS, ask, explain, readSettings, settings } from '../models.js';
 import { makeServer } from '../server.js';
@@ -14,13 +15,36 @@ import * as coins from '../example-game.mjs';
 const firstFree = prompt => prompt.split('\n\n')[1].match(/\d/)[0];
 const standIn = async (model, prompt) => ({ text: model === 'x/silent' ? 'I am not sure' : firstFree(prompt), cost: model === 'x/unpriced' ? null : 0.001 });
 
+// A stand-in that sends its notes and its answer piece by piece, as a real model does
+const slow = ({ notes = [], answer = '5', wait = 0, reason = 'stop' } = {}) => new MockLanguageModelV4({ doStream: async () => ({ stream: simulateReadableStream({ chunkDelayInMs: wait, initialDelayInMs: null, chunks: [
+  { type: 'stream-start', warnings: [] },
+  { type: 'reasoning-start', id: 'r' }, ...notes.map(delta => ({ type: 'reasoning-delta', id: 'r', delta })), { type: 'reasoning-end', id: 'r' },
+  { type: 'text-start', id: 't' }, { type: 'text-delta', id: 't', delta: answer }, { type: 'text-end', id: 't' },
+  { type: 'finish', finishReason: { unified: reason }, usage: { inputTokens: { total: 10 }, outputTokens: { total: 7, text: 1, reasoning: 6 } } },
+] }) }) });
+
 test('a question goes through the AI SDK and the answer comes back', async () => {
-  const model = new MockLanguageModelV4({ doGenerate: async () => ({ content: [{ type: 'text', text: '5' }], finishReason: { unified: 'stop' }, usage: { inputTokens: { total: 10 }, outputTokens: { total: 1 } }, warnings: [] }) });
+  const model = slow({ notes: ['take ', 'five'] });
   globalThis.fetch = async () => { throw new Error('offline'); };     // the price list is not available here
-  const a = await ask(model, 'Which square?');
-  assert.deepStrictEqual([a.text, a.cutOff, a.cost, a.tokens.input, a.tokens.output], ['5', false, null, 10, 1]);
-  assert.match(JSON.stringify(model.doGenerateCalls[0].prompt), /move only/); assert.strictEqual(model.doGenerateCalls[0].reasoning, 'low');
-  assert.match(JSON.stringify(model.doGenerateCalls[0].prompt), /Which square/);
+  const a = await ask(model, 'Which square?'), call = model.doStreamCalls[0];
+  assert.deepStrictEqual([a.text, a.thoughts, a.cutOff, a.cost], ['5', 'take five', null, null]);
+  assert.deepStrictEqual(a.tokens, { input: 10, output: 7, thinking: 6, guessed: false });
+  assert.match(JSON.stringify(call.prompt), /move only/); assert.match(JSON.stringify(call.prompt), /Which square/); assert.strictEqual(call.reasoning, 'low');
+  assert.strictEqual((await ask(slow({ reason: 'length', answer: '' }), 'x')).cutOff, 'cap');
+  const broken = new MockLanguageModelV4({ doStream: async () => { throw Object.assign(new Error('no key'), { statusCode: 401 }); } });
+  await assert.rejects(ask(broken, 'x'), e => /no key/.test(e.message));
+});
+
+test('the clock stops a slow model and keeps its notes', async () => {
+  settings.seconds = 0.2;
+  try {
+    const began = Date.now(), notes = Array(100).fill('hm '), a = await ask(slow({ notes, wait: 30 }), 'Which square?');
+    assert(Date.now() - began < 1500); assert.strictEqual(a.cutOff, 'time'); assert.strictEqual(a.text, ''); assert(a.thoughts.startsWith('hm hm ')); assert(a.thoughts.length < 300);
+    assert.strictEqual(a.tokens.guessed, true); assert(a.tokens.output > 0);
+    const b = await ask(slow({ notes: ['hm'], wait: 60 }), 'Which square?', true);     // told to answer at once: no clock
+    assert.deepStrictEqual([b.text, b.cutOff, b.settings.thinking, b.settings.seconds], ['5', null, 'none', null]);
+    assert.strictEqual((await ask(slow(), 'x')).cutOff, null);
+  } finally { settings.seconds = null; }
 });
 
 test('every model has a full ID and a name of its own', () => {
@@ -57,19 +81,18 @@ test('every question, answer and game is saved', async () => {
   assert(games.every(g => g.moves.length >= 5));
 });
 
-test('at the cap, a model gets its notes back and answers at once', async () => {
-  const seen = []; const [row] = await tournament(coins, ['x/one'], 1, { log() {}, askModel: async (m, p, thinking) => { seen.push([p, thinking]); return seen.length % 2 ? { text: '', thoughts: 'take one', cutOff: true, cost: 0 } : { text: '1', cutOff: false, cost: 0 }; } });
-  assert.strictEqual(row['not finished'], 0); assert.strictEqual(seen[0][1], undefined); assert.doesNotMatch(seen[0][0], /Time is up/);
-  assert.match(seen[1][0], /take one[^]*Time is up/); assert.strictEqual(seen[1][1], 'none');
+test('at the cap or the bell, a model gets its notes back and answers at once', async () => {
+  const seen = []; const [row] = await tournament(coins, ['x/one'], 1, { log() {}, askModel: async (m, p, atOnce) => { seen.push([p, atOnce]); return seen.length % 2 ? { text: '', thoughts: 'take one', cutOff: 'time', cost: 0 } : { text: '1', cutOff: false, cost: 0 }; } });
+  assert.strictEqual(row['not finished'], 0); assert.strictEqual(seen[0][1], false); assert.doesNotMatch(seen[0][0], /Time is up/);
+  assert.match(seen[1][0], /take one[^]*Time is up/); assert.strictEqual(seen[1][1], true);
 });
 
 test('settings can stand anywhere on the line', async () => {
   const before = { ...settings };
-  assert.deepStrictEqual(readSettings(['tic-tac-toe', '10', 'x/one', 'THINKING=none', 'CAP=200']), ['tic-tac-toe', '10', 'x/one']);
-  assert.deepStrictEqual(settings, { thinking: 'none', cap: 200 });
-  assert.throws(() => readSettings(['CAP=few']), /whole number/); assert.throws(() => readSettings(['THINKING=lots']), /none, minimal/);
-  const model = new MockLanguageModelV4({ doGenerate: async () => ({ content: [{ type: 'text', text: '5' }], finishReason: { unified: 'stop' }, usage: { inputTokens: {}, outputTokens: {} }, warnings: [] }) });
-  await ask(model, 'x'); assert.strictEqual(model.doGenerateCalls[0].maxOutputTokens, 200); assert.strictEqual(model.doGenerateCalls[0].reasoning, 'none');
+  assert.deepStrictEqual(readSettings(['tic-tac-toe', '10', 'x/one', 'THINKING=none', 'CAP=200', 'SECONDS=1.5']), ['tic-tac-toe', '10', 'x/one']);
+  assert.deepStrictEqual(settings, { thinking: 'none', cap: 200, seconds: 1.5 });
+  assert.throws(() => readSettings(['SECONDS=0']), /above 0/); assert.throws(() => readSettings(['CAP=few']), /whole number/); assert.throws(() => readSettings(['THINKING=lots']), /none, minimal/);
+  const model = slow(); await ask(model, 'x'); assert.strictEqual(model.doStreamCalls[0].maxOutputTokens, 200); assert.strictEqual(model.doStreamCalls[0].reasoning, 'none');
   Object.assign(settings, before);
 });
 
