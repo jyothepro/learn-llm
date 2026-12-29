@@ -23,4 +23,5 @@ test('training from random start 1 ends with 10 of 570 games that a person can w
   run(M.pretrainer(net, dice)); run(M.finetuner(net, dice, d.train)); assert(M.accuracy(net, d.train) > .95 && M.accuracy(net, d.test) < .75);
   run(M.selfPlayer(net, dice, d.train)); const g = M.everyGame(net); assert.deepStrictEqual([g.games, g.lost, g.drawn, g.won], [570, 10, 146, 414]);
 });
+test('the lesson uses the same model code as src/', () => { const page = fs.readFileSync(path.join(root, 'lesson.html'), 'utf8'); for (const f of ['model.js', 'data_and_arena.js']) assert(page.includes(fs.readFileSync(path.join(root, 'src', f), 'utf8').trim()), f + ' differs from the copy in lesson.html'); });
 test('the built files match src/', () => { for (const [name, text] of Object.entries(require('../build.js')())) assert.strictEqual(fs.readFileSync(path.join(root, name), 'utf8'), text, name + ' is out of date. Run node build.js'); });

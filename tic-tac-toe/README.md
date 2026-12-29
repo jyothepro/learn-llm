@@ -2,6 +2,10 @@
 
 A very small AI that learns tic-tac-toe. It has 1,353 numbers inside and trains in a few seconds.
 
+## Read the lesson
+
+Download [lesson.html](lesson.html) and open it in a browser. It starts from zero: every word is explained, one move is worked through in full math, and you play the AI and train it as you read.
+
 ## Try it
 
 **In a browser:** download [tictactoe_lab.html](tictactoe_lab.html) and open it. You can train the AI, look at every board it learns from, and run 10, 100 or 500 games between two players.
@@ -53,9 +57,9 @@ We have not tested it against a real GPT model yet. In tic-tac-toe, two players 
 
 ## Change it
 
-The parts are in `src/`. The model and its training are in [src/model.js](src/model.js).
+The parts are in `src/`. `lesson.html` holds its own copy of the model, so change it there too. The checks tell you when the two differ. The model and its training are in [src/model.js](src/model.js).
 
 ```
-node build.js        # put the parts together again
+node build.js        # put the lab and the terminal file together again
 node test/test.js    # check the math, the data and the built files
 ```
