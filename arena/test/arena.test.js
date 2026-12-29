@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { MockLanguageModelV4 } from 'ai/test';
-import { MODELS, ask, explain } from '../models.js';
+import { MODELS, ask, explain, readSettings, settings } from '../models.js';
 import { makeServer } from '../server.js';
 import { tournament } from '../tournament.js';
 import { findGames, loadGame, playGame } from '../match.js';
@@ -57,9 +57,20 @@ test('every question, answer and game is saved', async () => {
   assert(games.every(g => g.moves.length >= 5));
 });
 
-test('a cut-off answer is not asked again', async () => {
-  let asked = 0; const [row] = await tournament(coins, ['x/one'], 1, { log() {}, askModel: async () => { asked++; return { text: '', cutOff: true, cost: 0 }; } });
-  assert.strictEqual(asked, 1); assert.strictEqual(row['not finished'], 1);
+test('at the cap, a model gets its notes back and answers at once', async () => {
+  const seen = []; const [row] = await tournament(coins, ['x/one'], 1, { log() {}, askModel: async (m, p, thinking) => { seen.push([p, thinking]); return seen.length % 2 ? { text: '', thoughts: 'take one', cutOff: true, cost: 0 } : { text: '1', cutOff: false, cost: 0 }; } });
+  assert.strictEqual(row['not finished'], 0); assert.strictEqual(seen[0][1], undefined); assert.doesNotMatch(seen[0][0], /Time is up/);
+  assert.match(seen[1][0], /take one[^]*Time is up/); assert.strictEqual(seen[1][1], 'none');
+});
+
+test('settings can stand anywhere on the line', async () => {
+  const before = { ...settings };
+  assert.deepStrictEqual(readSettings(['tic-tac-toe', '10', 'x/one', 'THINKING=none', 'CAP=200']), ['tic-tac-toe', '10', 'x/one']);
+  assert.deepStrictEqual(settings, { thinking: 'none', cap: 200 });
+  assert.throws(() => readSettings(['CAP=few']), /whole number/); assert.throws(() => readSettings(['THINKING=lots']), /none, minimal/);
+  const model = new MockLanguageModelV4({ doGenerate: async () => ({ content: [{ type: 'text', text: '5' }], finishReason: { unified: 'stop' }, usage: { inputTokens: {}, outputTokens: {} }, warnings: [] }) });
+  await ask(model, 'x'); assert.strictEqual(model.doGenerateCalls[0].maxOutputTokens, 200); assert.strictEqual(model.doGenerateCalls[0].reasoning, 'none');
+  Object.assign(settings, before);
 });
 
 test('every game folder answers all the questions the arena asks', async () => {

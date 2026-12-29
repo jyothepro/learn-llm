@@ -31,13 +31,16 @@ A model gets the position in words and answers with one move. If it gives no leg
 
 ## Spend less
 
-Thinking counts as output, and output costs the most. So models are told to reply with the move only, and to think a little (`low`). For one run you can change that:
+Thinking counts as output, and output costs the most. So models are told to reply with the move only, and to think a little (`low`). For one run you can change that, and set a cap:
 
 ```
-THINKING=none npm run tournament -- tic-tac-toe 10 zai/glm-5.4
+npm run tournament -- tic-tac-toe 10 zai/glm-5.4 THINKING=none CAP=200
 ```
 
-It can be `none`, `minimal`, `low`, `medium` or `high`. Less thinking is cheaper, but a model may play worse. Some models cannot change it.
+- **THINKING** can be `none`, `minimal`, `low`, `medium` or `high`. Less thinking is cheaper, but a model may play worse. Some models still think a little with `none`.
+- **CAP** is the most tokens that one answer may use, thinking included. Without it, the cap is 16,000.
+
+At the cap, the model is stopped. The tournament gives it its own notes back, if it shares them, and asks for a move at once, like a chess player whose clock ran out. If it still gives no move, the game counts as not finished.
 
 ## The data
 

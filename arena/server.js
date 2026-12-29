@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { MODELS, ask, explain, hasKey } from './models.js';
+import { MODELS, ask, explain, fromCommand, hasKey } from './models.js';
 import { findGames, loadGame } from './match.js';
 import { makeRecorder } from './recorder.js';
 
@@ -35,6 +35,7 @@ export function makeServer({ askModel = ask, key = hasKey, recorder = null } = {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try { fromCommand(); } catch (e) { console.log(e.message); process.exit(1); }
   const port = Number(process.env.PORT) || 4173;
   makeServer({ recorder: makeRecorder('browser') }).listen(port, '127.0.0.1', () => console.log(`Open http://localhost:${port}${hasKey() ? '' : '\nNo key yet. Put AI_GATEWAY_API_KEY in the file arena/.env to play against online models.'}`));
 }

@@ -34,22 +34,33 @@ export const loadPrices = () => prices ??= gateway.getAvailableModels()
   .then(({ models }) => new Map(models.filter(m => m.pricing).map(m => [m.id, [Number(m.pricing.input), Number(m.pricing.output)]])))
   .catch(() => new Map());
 
-// Thinking counts as output, and output costs the most. These three settings keep it small
+// Thinking counts as output, and output costs the most. These settings keep it small
 export const RULE = 'Reply with your move only. Give no explanation and no other text.';
-export const THINKING = process.env.THINKING || 'low';         // 'none', 'minimal', 'low', 'medium' or 'high'. More thinking means better play and a bigger bill
-export const LIMIT = 16_000;                                   // the longest answer, thinking included, in tokens. A longer one is cut off
+export const LEVELS = ['none', 'minimal', 'low', 'medium', 'high'];
+export const settings = { thinking: 'low', cap: 16_000 };      // cap: the longest answer in tokens, thinking included. A longer one is cut off
+// Takes settings such as THINKING=none and CAP=200, and gives back the words that are not settings
+export function readSettings(words) {
+  return words.filter(word => {
+    const [, name, value] = word.match(/^(THINKING|CAP)=(.*)$/) ?? [];
+    if (name === 'THINKING') { if (!LEVELS.includes(value)) throw new Error(`THINKING can be ${LEVELS.join(', ')}.`); settings.thinking = value; }
+    if (name === 'CAP') { if (!/^\d+$/.test(value) || value < 16) throw new Error('CAP must be a whole number of tokens, 16 or more.'); settings.cap = Number(value); }
+    return !name;
+  });
+}
+// The same settings can also stand in front of the command or in the file arena/.env
+export const fromCommand = () => { readSettings(['THINKING', 'CAP'].filter(s => process.env[s]).map(s => `${s}=${process.env[s]}`)); return readSettings(process.argv.slice(2)); };
 globalThis.AI_SDK_LOG_WARNINGS = false;                        // some models cannot change how much they think, and would say so for every question
 
 // Ask one model one question. It gets no memory and no tools, only the position in words
-export async function ask(model, prompt) {
+export async function ask(model, prompt, thinking = settings.thinking) {
   const began = Date.now();
-  const { text, reasoningText, usage, finishReason } = await generateText({ model, instructions: RULE, prompt, reasoning: THINKING, maxOutputTokens: LIMIT, maxRetries: 5, timeout: 600_000 });
+  const { text, reasoningText, usage, finishReason } = await generateText({ model, instructions: RULE, prompt, reasoning: thinking, maxOutputTokens: settings.cap, maxRetries: 5, timeout: 600_000 });
   const price = (await loadPrices()).get(model), input = usage.inputTokens ?? 0, output = usage.outputTokens ?? 0;
   return {
     text, cutOff: finishReason === 'length', thoughts: reasoningText ?? null,
     tokens: { input, output, thinking: usage.outputTokenDetails?.reasoningTokens ?? null },
     cost: price ? input * price[0] + output * price[1] : null, seconds: (Date.now() - began) / 1000,
-    settings: { rule: RULE, thinking: THINKING, limit: LIMIT },
+    settings: { rule: RULE, thinking, cap: settings.cap },
   };
 }
 
