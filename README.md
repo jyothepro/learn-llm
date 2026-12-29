@@ -26,3 +26,7 @@ Make a new folder next to `tic-tac-toe`, with a short name such as `chess`. Give
 - **src/** and **test/**: the parts it is built from, and the checks
 
 Then add a row to the table above.
+
+## License
+
+[MIT](LICENSE): you may use, change and share everything here.
