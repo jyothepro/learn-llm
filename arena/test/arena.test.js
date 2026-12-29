@@ -14,7 +14,7 @@ const standIn = async (model, prompt) => ({ text: model === 'x/silent' ? 'I am n
 test('a question goes through the AI SDK and the answer comes back', async () => {
   const model = new MockLanguageModelV4({ doGenerate: async () => ({ content: [{ type: 'text', text: '5' }], finishReason: { unified: 'stop' }, usage: { inputTokens: { total: 10 }, outputTokens: { total: 1 } }, warnings: [] }) });
   globalThis.fetch = async () => { throw new Error('offline'); };     // the price list is not available here
-  assert.deepStrictEqual(await ask(model, 'Which square?'), { text: '5', cost: null });
+  assert.deepStrictEqual(await ask(model, 'Which square?'), { text: '5', cutOff: false, cost: null });
   assert.match(JSON.stringify(model.doGenerateCalls[0].prompt), /Which square/);
 });
 
@@ -38,8 +38,8 @@ test('the server lists the games, opens a lab, passes on questions and refuses s
 
 test('a tournament counts wins, missing moves, costs and problems', async () => {
   const lines = [], table = await tournament(await loadGame('tic-tac-toe'), ['x/first', 'x/silent', 'x/unpriced', 'x/broken'], 4, { log: l => lines.push(l), askModel: async (m, p) => { if (m === 'x/broken') throw Object.assign(new Error('no'), { statusCode: 401 }); return standIn(m, p); } });
-  for (const r of table.slice(0, 3)) assert.strictEqual(r['our AI wins'] + r.draws + r['it wins'], 4);
-  assert.strictEqual(table[1]['no legal move'], 4); assert.strictEqual(table[1]['our AI wins'], 4);
+  for (const r of table.slice(0, 3)) assert.strictEqual(r['our AI wins'] + r.draws + r['it wins'] + r['not finished'], 4);
+  assert.strictEqual(table[1]['not finished'], 4); assert.strictEqual(table[1]['our AI wins'], 0); assert(lines.some(l => /8 answers held no clear legal move/.test(l)));
   assert.match(table[0].cost, /^\$0\.0/); assert.strictEqual(table[2].cost, 'unknown'); assert.match(lines.at(-1), /did not accept the key/);
 });
 

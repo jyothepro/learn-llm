@@ -27,7 +27,7 @@ npm run tournament -- tic-tac-toe 20 meta/llama-3.1-8b     # 20 games against th
 
 Each question is paid from your Vercel credit. Vercel's free tier has $5 a month for some of the models, with lower limits ([prices](https://vercel.com/docs/ai-gateway/pricing), read in December 2026). Start with 10 games against one model to see what they cost.
 
-A model gets the position in words and answers with one move. If it gives no legal move twice in a row, it loses that game.
+A model gets the position in words and answers with one move. If it gives no legal move twice in a row, the tournament stops that game and counts it as not finished. The arena in the browser counts it as a loss.
 
 ## Add a model
 

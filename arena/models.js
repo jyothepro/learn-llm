@@ -34,11 +34,14 @@ export const loadPrices = () => prices ??= gateway.getAvailableModels()
   .then(({ models }) => new Map(models.filter(m => m.pricing).map(m => [m.id, [Number(m.pricing.input), Number(m.pricing.output)]])))
   .catch(() => new Map());
 
+export const LIMIT = 32_000;                                   // the longest answer, thinking included, in tokens
+
 // Ask one model one question. It gets no memory and no tools, only the board in words
 export async function ask(model, prompt) {
-  const { text, usage } = await generateText({ model, prompt, maxOutputTokens: 8000, maxRetries: 5, timeout: 180_000 });
+  // Thinking counts as output too. A model that thinks past the limit is cut off before it answers
+  const { text, usage, finishReason } = await generateText({ model, prompt, maxOutputTokens: LIMIT, maxRetries: 5, timeout: 600_000 });
   const price = (await loadPrices()).get(model);
-  return { text, cost: price ? (usage.inputTokens ?? 0) * price[0] + (usage.outputTokens ?? 0) * price[1] : null };
+  return { text, cutOff: finishReason === 'length', cost: price ? (usage.inputTokens ?? 0) * price[0] + (usage.outputTokens ?? 0) * price[1] : null };
 }
 
 // One plain sentence for the most common problems
