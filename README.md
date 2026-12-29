@@ -1,0 +1,22 @@
+# learn-llm
+
+Learn how AI models work by building small ones that you can train, test and play against.
+
+Big language models have billions of numbers inside, so nobody can follow one step by step. The models here are small enough to follow every number, but they learn with the same main ideas: weights, loss, gradients, pretraining, fine-tuning and reinforcement learning.
+
+Each model has its own folder. You can read them in any order.
+
+| Folder | What it learns | Size |
+| --- | --- | --- |
+| [tic-tac-toe](tic-tac-toe) | To pick a move, first by copying games, then from right answers, then by playing against itself | 1,353 numbers |
+
+## Adding the next model
+
+Make a new folder next to `tic-tac-toe`, with a short name such as `chess`. Give it the same things, so that every folder works the same way:
+
+- **README.md**: what the model does, how it learns and how well it plays, in simple words
+- **one file to open**: a page that trains the model and lets you try it
+- **the data**: which examples are for training and which are for the test
+- **src/** and **test/**: the parts it is built from, and the checks
+
+Then add a row to the table above.

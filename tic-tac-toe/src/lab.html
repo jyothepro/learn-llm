@@ -1,0 +1,24 @@
+<header class="band blue"><div class="in"><h1>Tic-tac-toe AI lab</h1>
+<p class="lede">Train the small AI, look at every board it learns from, then let two players meet for up to 500 games.</p>
+<p>Everything is in this one file: the model, its training, the data and the arena. It runs in your browser. Only games against a GPT model go online.</p></div></header>
+<section class="band"><div class="in"><h2>1. Train it</h2>
+<p>The AI learns in three stages. After each one, the page plays out every game that you could play against it and counts the endings.</p>
+<div class="labrow row"><label>Random start number<input type="number" id="seed" min="1" step="1" value="1"></label></div>
+<p class="small">The number sets the random weights and picks which boards are for training. The same number always gives the same AI.</p>
+<div class="row"><button class="solid" id="train">Train</button></div><p id="tmsg" role="status"></p>
+<table class="t4" id="ttab"><thead><tr><th>After</th><th>You win</th><th>Draw</th><th>AI wins</th></tr></thead><tbody></tbody></table>
+<details><summary>See the code that counts every game</summary><pre class="code" id="code"></pre></details></div></section>
+<section class="band tint" id="lab-data"><div class="in"><h2>2. The data: what is for training, what is for the test</h2><p><strong>Think of flash cards.</strong> There are 4,520 boards where someone has to move, so there are 4,520 cards. Each one shows a board on the front and the best moves on the back.</p>
+<div class="pile" aria-hidden="true"><i></i><i></i></div>
+<p><strong>300 training cards (the yellow part).</strong> The AI sees the front and the back, again and again. This is all that stage 2 learns from.</p>
+<p><strong>4,220 test cards (the blue part).</strong> This is the exam. The AI only sees the front. We compare its move with the back, and the AI is never told the answer.</p>
+<p>The cards are shuffled first, so chance decides which 300 are for training. A solver wrote the backs, by trying every move to the end.</p>
+<p>In the cards below, it is X’s turn. A <strong>yellow square</strong> is a right move, and the <strong>blue frame</strong> is the AI’s pick. A blue frame on yellow means that the AI is right.</p>
+<div class="labrow row"><label>Which AI to check<select id="who"></select></label></div><div id="browser"></div></div></section>
+<section class="band" id="lab-arena"><div class="in"><h2>3. The arena</h2><p>Pick two players and a number of games. They take turns to start, and you see who wins.</p>
+
+<details id="gptbox"><summary>Play against a GPT model</summary>
+<p>You need an OpenAI API key, which is separate from a ChatGPT plan. You can make one at <a href="https://platform.openai.com/api-keys">platform.openai.com/api-keys</a>. OpenAI bills your account for each question.</p>
+<div class="labrow row"><label>Your OpenAI key<input type="password" id="key" autocomplete="off" spellcheck="false"></label><label>Another model ID, if yours is not in the list<input type="text" id="other" autocomplete="off" spellcheck="false" placeholder="for example gpt-5.5"></label></div>
+<p class="small">The key stays in this open page, goes only to OpenAI, and is gone when you close the page. Paste it only into your own copy of this file.</p></details>
+<div id="arena"></div></div></section>

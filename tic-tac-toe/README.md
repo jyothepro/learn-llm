@@ -1,0 +1,61 @@
+# Tic-tac-toe
+
+A very small AI that learns tic-tac-toe. It has 1,353 numbers inside and trains in a few seconds.
+
+## Try it
+
+**In a browser:** download [tictactoe_lab.html](tictactoe_lab.html) and open it. You can train the AI, look at every board it learns from, and run 10, 100 or 500 games between two players.
+
+**In a terminal,** with [Node](https://nodejs.org) 18 or newer:
+
+```
+node tictactoe_ai.js count 1          # train it, then play out every possible game
+node tictactoe_ai.js data 1           # write all the boards to a spreadsheet file
+node tictactoe_ai.js gpt perfect 10   # 10 games against a player that never slips
+node tictactoe_ai.js gpt gpt-5.5 10   # 10 games against a GPT model
+```
+
+The last one needs your own OpenAI key, and OpenAI bills you for it. Set the key in your terminal with `export OPENAI_API_KEY="your key"`. Never put a key in a file in this repo, because anyone can read it.
+
+## How the model works
+
+18 inputs → 48 neurons → 9 scores.
+
+- **18 inputs:** 9 squares × 2 questions, “is there an X here?” and “is there an O here?”
+- **48 neurons:** one hidden layer. Each neuron adds up what it sees and squashes the total to between −1 and +1.
+- **9 scores:** one for each square. The AI plays the free square with the highest score.
+
+18 × 48 weights + 48 biases + 48 × 9 weights + 9 biases = 1,353 numbers.
+
+## The data
+
+Think of flash cards. There are 4,520 boards where someone has to move. The front of each card is a board, and the back is the best moves.
+
+- **300 training cards:** the AI sees both sides.
+- **4,220 test cards:** the exam. The AI is never told the answers.
+
+[tictactoe_boards.csv](tictactoe_boards.csv) lists them all, as they are split for random start 1.
+
+## How it learns
+
+| After | What it learned from | Games you could win |
+| --- | --- | --- |
+| No training | Nothing | 50.4% |
+| Stage 1, pretraining | 32,000 moves by random players | 47.3% |
+| Stage 2, supervised fine-tuning | The 300 training cards | 35.8% |
+| Stage 3, reinforcement learning | 96,000 games against itself, and the 300 cards again | 1.8% |
+
+These are for random start 1. “Games you could win” counts every possible game, so it is not your real chance of winning. Over 20 other random starts, the finished AI ends at 2.3% on average.
+
+## Can it beat GPT?
+
+We have not tested it against a real GPT model yet. In tic-tac-toe, two players who make no mistakes always draw, so this AI can only win if the other player slips. Against a stand-in that never slips, it drew 89.5% of games, lost 10.5% and won none (20 AIs, exact chances).
+
+## Change it
+
+The parts are in `src/`. The model and its training are in [src/model.js](src/model.js).
+
+```
+node build.js        # put the parts together again
+node test/test.js    # check the math, the data and the built files
+```
