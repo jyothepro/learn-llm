@@ -21,6 +21,10 @@ node tictactoe_ai.js gpt gpt-5.5 10   # 10 games against a GPT model
 
 The last one needs your own OpenAI key, and OpenAI bills you for it. Set the key in your terminal with `export OPENAI_API_KEY="your key"`. Never put a key in a file in this repo, because anyone can read it.
 
+## Play it against open models
+
+The shared [arena](../arena) lets it play Llama, Qwen, DeepSeek, GPT and others with one key. [arena.mjs](arena.mjs) tells the arena the rules of tic-tac-toe.
+
 ## How the model works
 
 18 inputs → 48 neurons → 9 scores.
@@ -53,7 +57,7 @@ These are for random start 1. “Games you could win” counts every possible ga
 
 ## Can it beat GPT?
 
-We have not tested it against a real GPT model yet. In tic-tac-toe, two players who make no mistakes always draw, so this AI can only win if the other player slips. Against a stand-in that never slips, it drew 89.5% of games, lost 10.5% and won none (20 AIs, exact chances).
+We have not tested it against a real GPT model or an open model yet. In tic-tac-toe, two players who make no mistakes always draw, so this AI can only win if the other player slips. Against a stand-in that never slips, it drew 89.5% of games, lost 10.5% and won none (20 AIs, exact chances).
 
 ## Change it
 

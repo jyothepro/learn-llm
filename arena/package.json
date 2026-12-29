@@ -1,0 +1,12 @@
+{
+  "name": "learn-llm-arena",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "tournament": "node --env-file-if-exists=.env tournament.js",
+    "test": "node --test"
+  },
+  "dependencies": { "ai": "7.1.22" }
+}

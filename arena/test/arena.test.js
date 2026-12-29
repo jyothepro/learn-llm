@@ -1,0 +1,62 @@
+// Checks the arena with stand-in models. No key, no cost, nothing goes online:   npm test
+import test from 'node:test';
+import assert from 'node:assert';
+import { MockLanguageModelV4 } from 'ai/test';
+import { MODELS, ask, explain } from '../models.js';
+import { makeServer } from '../server.js';
+import { tournament } from '../tournament.js';
+import { findGames, loadGame, playGame } from '../match.js';
+import * as coins from '../example-game.mjs';
+
+const firstFree = prompt => prompt.split('\n\n')[1].match(/\d/)[0];
+const standIn = async (model, prompt) => ({ text: model === 'x/silent' ? 'I am not sure' : firstFree(prompt), cost: model === 'x/unpriced' ? null : 0.001 });
+
+test('a question goes through the AI SDK and the answer comes back', async () => {
+  const model = new MockLanguageModelV4({ doGenerate: async () => ({ content: [{ type: 'text', text: '5' }], finishReason: { unified: 'stop' }, usage: { inputTokens: { total: 10 }, outputTokens: { total: 1 } }, warnings: [] }) });
+  globalThis.fetch = async () => { throw new Error('offline'); };     // the price list is not available here
+  assert.deepStrictEqual(await ask(model, 'Which square?'), { text: '5', cost: null });
+  assert.match(JSON.stringify(model.doGenerateCalls[0].prompt), /Which square/);
+});
+
+test('every model has a full ID and a name of its own', () => {
+  for (const [id, name] of MODELS) assert(/^[\w-]+\/[\w.-]+$/.test(id) && name);
+  assert.strictEqual(new Set(MODELS.map(m => m[0])).size, MODELS.length);
+});
+
+test('the server lists the games, opens a lab, passes on questions and refuses strangers', async t => {
+  const { request } = await import('node:http'), server = makeServer({ askModel: standIn, key: () => true });
+  await new Promise(r => server.listen(0, '127.0.0.1', r)); t.after(() => server.close());
+  const call = (path, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => { const q = request({ port: server.address().port, host: '127.0.0.1', path, method, headers }, r => { let s = ''; r.on('data', d => s += d).on('end', () => ok({ code: r.statusCode, text: s })); }).on('error', no); q.end(body); });
+  const question = JSON.stringify({ model: 'x/one', prompt: 'Board\n\n1 | X | 3\n\nEnd' });
+  assert.match((await call('/')).text, /href="\/tic-tac-toe"/); const page = await call('/tic-tac-toe'); assert.strictEqual(page.code, 200); assert.match(page.text, /window\.GATEWAY=\{"key":true/);
+  assert.deepStrictEqual(JSON.parse((await call('/ask', { method: 'POST', headers: { 'X-Arena': '1' }, body: question })).text), { text: '1', cost: 0.001 });
+  assert.strictEqual((await call('/ask', { method: 'POST', body: question })).code, 404);                                       // another web page
+  assert.strictEqual((await call('/', { headers: { Host: 'evil.example' } })).code, 403);
+  assert.strictEqual((await call('/ask', { method: 'POST', headers: { 'X-Arena': '1' }, body: '{"model":"no-slash","prompt":"a"}' })).code, 400);
+  assert.strictEqual((await call('/.env')).code, 404);
+});
+
+test('a tournament counts wins, missing moves, costs and problems', async () => {
+  const lines = [], table = await tournament(await loadGame('tic-tac-toe'), ['x/first', 'x/silent', 'x/unpriced', 'x/broken'], 4, { log: l => lines.push(l), askModel: async (m, p) => { if (m === 'x/broken') throw Object.assign(new Error('no'), { statusCode: 401 }); return standIn(m, p); } });
+  for (const r of table.slice(0, 3)) assert.strictEqual(r['our AI wins'] + r.draws + r['it wins'], 4);
+  assert.strictEqual(table[1]['no legal move'], 4); assert.strictEqual(table[1]['our AI wins'], 4);
+  assert.match(table[0].cost, /^\$0\.0/); assert.strictEqual(table[2].cost, 'unknown'); assert.match(lines.at(-1), /did not accept the key/);
+});
+
+test('every game folder answers all the questions the arena asks', async () => {
+  for (const folder of findGames()) {
+    const game = await loadGame(folder), at = game.start(), ours = await game.loadOurAI();
+    assert(game.name && typeof game.question(at) === 'string'); assert.strictEqual(game.readMove('no idea', at), null);
+    assert.notStrictEqual(game.play(at, await ours(at)), undefined);
+    const { winner } = await playGame(game, [ours, ours]); assert([0, 1, 'draw'].includes(winner));
+  }
+});
+
+test('a different game works with no change to the arena', async () => {
+  const table = await tournament(coins, ['x/one'], 6, { log() {}, askModel: async () => ({ text: '1', cost: 0 }) });
+  assert.strictEqual(table[0]['our AI wins'], 6);        // 5 coins, take 1 or 2: the best player wins whoever starts, against someone who always takes 1
+});
+
+test('problems are explained in plain words', () => {
+  assert.match(explain({ statusCode: 429, message: 'x' }), /Wait a minute/); assert.match(explain({ lastError: { statusCode: 402, message: 'Add credit' } }), /Add credit/);
+});

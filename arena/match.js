@@ -1,0 +1,24 @@
+// Plays any game in this repo. It knows nothing about the rules: each game's arena.mjs answers those questions.
+import { readdirSync, existsSync } from 'node:fs';
+
+const root = new URL('../', import.meta.url);
+
+// Every folder with a file arena.mjs is a game
+export const findGames = () => readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(new URL(`${d.name}/arena.mjs`, root))).map(d => d.name);
+export async function loadGame(folder) {
+  if (!findGames().includes(folder)) throw new Error(`There is no game called "${folder}". Games: ${findGames().join(', ')}`);
+  return { folder, ...await import(new URL(`${folder}/arena.mjs`, root)) };
+}
+
+// One game between two players. A player is a function: position in, move out (null = no legal move)
+// Returns the winner (0 or 1) or 'draw', and whether it ended because a player gave no legal move twice in a row
+export async function playGame(game, players, first = 0) {
+  let at = game.start(), turn = first;
+  while (true) {
+    const move = (await players[turn](at)) ?? (await players[turn](at));
+    if (move === null || move === undefined) return { winner: 1 - turn, noMove: true };
+    at = game.play(at, move);
+    if (at.result) return { winner: at.result === 'draw' ? 'draw' : turn, noMove: false };
+    turn = 1 - turn;
+  }
+}

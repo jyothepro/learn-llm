@@ -10,6 +10,10 @@ Each model has its own folder. You can read them in any order.
 | --- | --- | --- |
 | [tic-tac-toe](tic-tac-toe) | To pick a move, first by copying games, then from right answers, then by playing against itself | 1,353 numbers |
 
+## Play them against big models
+
+The [arena](arena) is shared by all the games. It uses the Vercel AI SDK, so each small model here can play open models such as Llama, Qwen and DeepSeek.
+
 ## Adding the next model
 
 Make a new folder next to `tic-tac-toe`, with a short name such as `chess`. Give it the same things, so that every folder works the same way:
@@ -18,6 +22,7 @@ Make a new folder next to `tic-tac-toe`, with a short name such as `chess`. Give
 - **a lesson**: a page that explains how it learns, from zero
 - **a lab**: one file to open, which trains the model and lets you try it
 - **the data**: which examples are for training and which are for the test
+- **arena.mjs**: a short file with the rules, so that the shared arena can play it ([how](arena#add-a-game))
 - **src/** and **test/**: the parts it is built from, and the checks
 
 Then add a row to the table above.
