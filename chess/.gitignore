@@ -1,0 +1,3 @@
+logs/
+data/*.csv
+!data/look_at_cards.csv

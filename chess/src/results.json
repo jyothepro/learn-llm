@@ -1,0 +1,450 @@
+{
+ "numbers": 1319681,
+ "cards": {
+  "quick": 5984914,
+  "careful": 189709,
+  "exam": 19660
+ },
+ "practice": {
+  "games": 64000,
+  "tries": 8
+ },
+ "heroStrength": "Looking 3 moves ahead, it scored 74% in 200 games against Stockfish at its weakest level. By feel it is a weak player, and you can probably beat it.",
+ "perft": 41812668,
+ "text": {
+  "width": "From 64 to 512, every doubling helped. 1,024 was only a little better and takes twice as long, so we stopped at 512.",
+  "layers": "The result surprised us. An AI with <b>no hidden layer at all</b>, where every input goes straight to every score, did almost as well: 28.8% against 29.6% for ours. Playing by feel, the two are equal (49.8% in 300 games). Looking 2 ahead, ours scored 57% against it in 150 games, so its position score seems a little better.</p><p>So the helpers in the middle can say “it depends”, but after our short training, they hardly do yet. In tic-tac-toe the hidden layer was a must. Here, our guess is that knowing which squares are usually good for which piece already goes a long way. More layers did not help in our test either.",
+  "layersNote": "The middle column used 1 million cards once, the last column all 5,984,914 cards once. The AI without a hidden layer needed bigger steps. We tried three step sizes for it and show the best one. Two layers were tested only with 1 million cards.",
+  "rate": "",
+  "adam": "",
+  "rateWhy": "We also tried steps 10 times smaller and 10 times bigger. Both did worse. We did not try the values in between, so another one could be a bit better.",
+  "adamWhy": "Plain gradient descent did much worse in the same time, even with the better of the two step sizes that we tried. With many more steps it would catch up some, but Adam gets there sooner.",
+  "overlap": "Positions can repeat between games, above all in the opening. We looked for exam positions that were also in the training cards, found 225, and took them out. So the AI has never trained on any of the 19,660 exam positions.",
+  "amount": "We gave three copies the same amount of training: 1 million looks at a card. The first saw 10,000 different cards 100 times. The second saw 100,000 cards 10 times. The third saw a million cards once.",
+  "first": "If all weights started at 0, all neurons would learn the same thing. So they start as small random numbers, with a typical size of 0.1. Ten times smaller or bigger was a little worse for the moves. With 1, the position score was also off almost twice as far.",
+  "both": "The careful cards alone are too few to learn chess from. Stage 1 does nearly all of the work here.",
+  "stage2": "Almost nothing changed: from 31.0% to 31.2% on the exam, which is too small to be sure of. At first we went through the cards 6 times with bigger steps, and that did no better, because the AI began to learn the cards by heart. Our guess is that the careful cards look too much like the quick ones, from the same teacher. In language models this stage matters more, because it teaches something new: to answer a question and not just continue the text.",
+  "stage3": "When both roll a dice for their moves, the AI after practice scored <b>73%</b> of the points against the AI from before it (1,000 games: 504 wins, 453 draws, 43 losses). But when both play only their favorite move, nothing changed: 49%. So practice mostly taught it which moves to stop trying. It did not give it many new favorites.",
+  "byResult": "We tried that first, with 19,200 and with 51,200 games, and the AI did not get stronger. One result has to pay for about 70 moves by each side, good and bad ones together. And 6 of 10 practice games ended in a draw, so there was little to learn from them. We also tried something closer to AlphaZero, where the AI copies its own looking ahead for every move. In the short time we gave it, that did not help either.",
+  "tries": "With only 2 tries there is little to compare. With more tries, every position takes longer. We did not test other numbers.",
+  "rlrate": "The steps start at 0.0002, five times smaller than in stage 1, and shrink to 0.00002. The AI can already play, and a big step could break what it knows. In a short test, 0.0001 learned about as fast.",
+  "prune": "On 40 exam positions, looking 2 ahead took 409 positions on average. Without skipping it would have been 21,331. And when we switched off “finish the captures”, the AI scored only 9.5% against itself with the captures on.",
+  "ahead": "A lot. And 3 ahead scored 88% against 2 ahead. But each step also costs about 6 times more work: 56 positions for 1 ahead, 362 for 2 and 2,194 for 3, on average.",
+  "ladder": "Looking 3 ahead, our AI scored 74% against that player and 51% against the 1600 level (200 games each). By feel it is far weaker. It loses most games against a program that only counts pieces and looks 1 ahead.</p><p>The test player matters too. We let Stockfish look at 30,000 positions for each move. With only 5,000 we would have looked better: 85% in place of 74%.",
+  "stagesNote": "A move that throws away more than 0.3 on that scale is a big mistake. On exam positions, by feel, the untrained AI makes one in 33% of its moves, after stage 1 in 12.1%, and after stage 3 in 11.1%.",
+  "small": "Looking 2 ahead, the small copy scored 45% against the full one in 200 games. That is close enough to 50% that it may be luck. So if rounding costs strength, it is only a little.",
+  "limits": "The exam cards come from games that Stockfish played with random moves mixed in, not from games between people. We ran most of the “why” tests only once. The one that we ran twice gave 22.8% both times, but we would call a gap of less than 1 point too close to tell. The page was tried in a real Chrome browser at phone and computer size, but not on a real phone.",
+  "miss": "It sees that a knight attacks its queen, and it wants to move her away.",
+  "heads": "Before training it has no idea. After stage 1, the two pawn moves together get 97%."
+ },
+ "bars": {
+  "width": {
+   "rows": [
+    [
+     "64",
+     18.4
+    ],
+    [
+     "128",
+     20.1
+    ],
+    [
+     "256",
+     21.6
+    ],
+    [
+     "512",
+     22.8,
+     1
+    ],
+    [
+     "1,024",
+     23.5
+    ]
+   ]
+  },
+  "rate": {
+   "rows": [
+    [
+     "0.0001",
+     17.3
+    ],
+    [
+     "0.001",
+     22.8,
+     1
+    ],
+    [
+     "0.01",
+     20.6
+    ]
+   ]
+  },
+  "adam": {
+   "rows": [
+    [
+     "Adam",
+     22.8,
+     1
+    ],
+    [
+     "Plain, 0.5",
+     16.7
+    ],
+    [
+     "Plain, 0.1",
+     15.8
+    ]
+   ]
+  },
+  "first": {
+   "rows": [
+    [
+     "0.01",
+     21.9
+    ],
+    [
+     "0.1",
+     22.8,
+     1
+    ],
+    [
+     "1",
+     21.5
+    ]
+   ]
+  },
+  "both": {
+   "rows": [
+    [
+     "Only stage 2",
+     21.8
+    ],
+    [
+     "Only stage 1",
+     31.0
+    ],
+    [
+     "Both",
+     31.2,
+     1
+    ]
+   ]
+  },
+  "ahead": {
+   "rows": [
+    [
+     "1 ahead",
+     90.3
+    ],
+    [
+     "2 ahead",
+     98.5
+    ],
+    [
+     "3 ahead",
+     99.0
+    ]
+   ]
+  }
+ },
+ "awake": 70,
+ "layers": [
+  {
+   "name": "No hidden layer",
+   "size": 1400333,
+   "a": "23.9%",
+   "b": "28.8%"
+  },
+  {
+   "name": "<b>One layer of 512</b>",
+   "size": 1319681,
+   "a": "22.8%",
+   "b": "29.6%"
+  },
+  {
+   "name": "Two layers of 424",
+   "size": 1273369,
+   "a": "21.9%",
+   "b": "not tested"
+  }
+ ],
+ "stages": [
+  {
+   "name": "Before training",
+   "match": 7.56,
+   "three": 19.47,
+   "off": 0.5246000000000001,
+   "loss": 3.127,
+   "elo": "about 70"
+  },
+  {
+   "name": "Stage 1, pretraining",
+   "match": 31.03,
+   "three": 57.37,
+   "off": 0.15,
+   "loss": 2.271,
+   "elo": "about 420"
+  },
+  {
+   "name": "Stage 2, fine-tuning",
+   "match": 31.19,
+   "three": 57.23,
+   "off": 0.149,
+   "loss": 2.271,
+   "elo": "about 410"
+  },
+  {
+   "name": "Stage 3, self-play",
+   "match": 30.91,
+   "three": 56.57,
+   "off": 0.15,
+   "loss": 2.484,
+   "elo": "about 420"
+  }
+ ],
+ "legal": 27.79,
+ "agree": 48,
+ "stage1": {
+  "epochs": 4,
+  "minutes": 36
+ },
+ "stage2": {
+  "epochs": 2
+ },
+ "amount": [
+  {
+   "cards": 10000,
+   "own": 99.5,
+   "exam": 13.6
+  },
+  {
+   "cards": 100000,
+   "own": 56.0,
+   "exam": 19.8
+  },
+  {
+   "cards": 1000000,
+   "own": 25.7,
+   "exam": 22.8
+  }
+ ],
+ "ladderGames": 5140,
+ "ladder": [
+  {
+   "name": "Our AI, looking 3 ahead",
+   "ours": 1,
+   "elo": "1,550",
+   "range": "1,520 to 1,590"
+  },
+  {
+   "name": "Stockfish, level 1600",
+   "ours": 0,
+   "elo": "1,520",
+   "range": "1,470 to 1,570"
+  },
+  {
+   "name": "Stockfish, level 1320 (the fixed point)",
+   "ours": 0,
+   "elo": "1,320",
+   "range": "fixed"
+  },
+  {
+   "name": "Our AI, looking 2 ahead",
+   "ours": 1,
+   "elo": "1,300",
+   "range": "1,260 to 1,340"
+  },
+  {
+   "name": "Counter, looking 3 ahead",
+   "ours": 0,
+   "elo": "1,140",
+   "range": "1,090 to 1,190"
+  },
+  {
+   "name": "Our AI, looking 1 ahead",
+   "ours": 1,
+   "elo": "970",
+   "range": "910 to 1,020"
+  },
+  {
+   "name": "Counter, looking 2 ahead",
+   "ours": 0,
+   "elo": "880",
+   "range": "820 to 940"
+  },
+  {
+   "name": "Counter, looking 1 ahead",
+   "ours": 0,
+   "elo": "660",
+   "range": "590 to 720"
+  },
+  {
+   "name": "Our AI, by feel",
+   "ours": 1,
+   "elo": "420",
+   "range": "340 to 490"
+  },
+  {
+   "name": "Random moves",
+   "ours": 0,
+   "elo": "80",
+   "range": "−10 to 150"
+  },
+  {
+   "name": "Our AI before training, by feel",
+   "ours": 1,
+   "elo": "70",
+   "range": "−20 to 140"
+  }
+ ],
+ "list": [
+  [
+   "780 inputs",
+   "counted",
+   "12 kinds of pieces × 64 squares + 4 castling rights + 8 en passant columns."
+  ],
+  [
+   "1,792 move scores",
+   "counted",
+   "1,456 “from, to” pairs for a queen + 336 for a knight."
+  ],
+  [
+   "512 neurons",
+   "choice",
+   "Bigger was better, but with less gain each time."
+  ],
+  [
+   "1,319,681 numbers",
+   "counted",
+   "780 × 512 + 512 + 512 × 1,792 + 1,792 + 512 + 1."
+  ],
+  [
+   "4.8 × 10<sup>44</sup> positions",
+   "source",
+   "John Tromp’s estimate of the legal positions in chess."
+  ],
+  [
+   "41,812,668 lines of play",
+   "measured",
+   "Counted by our referee from six positions, and equal to Stockfish’s counts."
+  ],
+  [
+   "5,984,914 quick cards",
+   "choice",
+   "What Stockfish could make in about 35 minutes, looking at 400 positions for each card in the first half and 1,000 in the second."
+  ],
+  [
+   "189,709 careful cards",
+   "choice",
+   "What it could make in 15 minutes, looking at 10,000 positions for each."
+  ],
+  [
+   "19,660 exam cards",
+   "choice",
+   "19,917 made in 90 seconds, minus 225 that were also in the training cards and 32 doubles."
+  ],
+  [
+   "0.00184",
+   "source",
+   "Turns the teacher’s score into −1 to +1: tanh(0.00184 × score), where 100 is one pawn. It comes from a <a href=\"https://lichess.org/page/accuracy\">formula by Lichess</a>, based on games of players rated 2300."
+  ],
+  [
+   "0.1, the size of the first weights",
+   "choice",
+   "Ten times more or less was a little worse. The weights into the two heads start at 0.01, so that all moves begin with nearly the same chance. We did not test other values for those."
+  ],
+  [
+   "512 cards in a batch",
+   "choice",
+   "A common size. We did not test others."
+  ],
+  [
+   "4 times through the quick cards",
+   "choice",
+   "About 24 million looks, in 36 minutes. We did not test fewer or more."
+  ],
+  [
+   "0.001 to 0.00005, learning rate in stage 1",
+   "choice",
+   "Big steps first, small ones at the end. We tested the start value, not the end value."
+  ],
+  [
+   "0.0001 to 0.000005, learning rate in stage 2",
+   "choice",
+   "Picked from 5 settings, tested on careful cards that we had kept aside. All five were about equal."
+  ],
+  [
+   "2 times through the careful cards",
+   "choice",
+   "6 times made it learn the cards by heart."
+  ],
+  [
+   "64,000 practice games",
+   "choice",
+   "4,000 steps with 16 games each. That took 22 minutes, and the average score of its tries was still rising slowly."
+  ],
+  [
+   "8 tries",
+   "choice",
+   "Enough to compare. Not tested."
+  ],
+  [
+   "1,024 careful cards in each practice step, counted at 3%",
+   "choice",
+   "So that it does not forget. Heavier weights held it back in our first tries."
+  ],
+  [
+   "200 moves, the longest practice game",
+   "choice",
+   "Counting the moves of both sides. After that the game stops, so that no game goes on forever."
+  ],
+  [
+   "7.0%",
+   "counted",
+   "How often a random legal move is the teacher’s move, on the exam cards."
+  ],
+  [
+   "31.0%, 31.2%, 30.9%",
+   "measured",
+   "How often the favorite move is the teacher’s move, after stages 1, 2 and 3."
+  ],
+  [
+   "27.8 legal moves",
+   "measured",
+   "The average on the exam cards."
+  ],
+  [
+   "1320",
+   "source",
+   "The lowest strength setting of Stockfish 16. We use it as the fixed point of our ratings."
+  ],
+  [
+   "5.3 MB",
+   "counted",
+   "1,319,681 numbers × 4 bytes."
+  ]
+ ],
+ "search": [
+  {
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+   "name": "The checkmate",
+   "say": [
+    "By feel, the AI moves its queen to safety, because the knight on f6 attacks it. It misses the checkmate.",
+    "Now it tries every move once, and one of them ends the game: the queen takes on f7. The bishop on c4 guards the queen, so the king cannot take her.",
+    "The same. Once it has found a checkmate, it stops looking.",
+    "The same again."
+   ]
+  },
+  {
+   "fen": "4kb1r/4ppp1/1p6/2rPp2p/3pn3/R7/1P2B1PP/2BK3R b k - 1 1",
+   "say": [
+    "Black is to move, and we see the board from Black’s side. By feel, the AI takes a pawn with its rook. That is not bad, but it misses something much better.",
+    "With one step of looking ahead it finds a fork: the knight attacks the king and the rook at the same time. The king must step away, and then the knight takes the rook.",
+    "It finds the same move and looks at more answers before it is sure.",
+    "The same move again, after looking at many more positions. When the best move stays the same, looking deeper costs time and changes nothing."
+   ],
+   "name": "The fork"
+  }
+ ]
+}

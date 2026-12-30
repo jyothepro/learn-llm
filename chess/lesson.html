@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>How a chess AI learns</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0a10);--ink:light-dark(#35101a,#fbeee6);--soft:light-dark(#76505a,#d3b1ad);--line:light-dark(#ead3c8,#5b2a35);
+--red:light-dark(#7a1f33,#5c1526);--tint:light-dark(#fdf3ec,#2c1019);--card:light-dark(#fff,#1f0a10);--c1:light-dark(#b4502f,#e98b66);--c2:light-dark(#1f7a8c,#5cc0d2);--c3:light-dark(#7a1f33,#f0a3b0);--l:#f4e1cb;--d:#bd6b4d;--sun:#ffc52e;--dark:#35101a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,dt{font-family:Fredoka,"Nunito Sans",system-ui,sans-serif;font-weight:600;line-height:1.12;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:14px}h3{font-size:21px;margin:26px 0 8px}
+p{margin:0 0 14px;max-width:66ch}a{color:inherit;text-underline-offset:3px}ul,ol{max-width:66ch;padding-left:1.3em}li{margin-bottom:6px}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1120px;margin:auto}.tint{background:var(--tint)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+button,select,input[type=number],input[type=text]{font:600 16px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:46px;padding:10px 16px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit;touch-action:manipulation}
+button{cursor:pointer}select{max-width:100%;background:var(--card);color:var(--ink);padding-right:8px}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.solid{background:var(--sun);color:var(--dark);border-color:var(--sun)}button[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--sun)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}label{font-weight:600;font-size:15px}.row label{display:grid;gap:4px}
+.small{font-size:15px;line-height:1.5;color:var(--soft)}.big{font:600 34px/1.1 Fredoka,sans-serif}[hidden]{display:none!important}
+.red{background:var(--red);color:#fff}.red .small,.red figcaption{color:#ffe3da!important}.lede{font-size:19px;margin-top:14px}
+nav{background:var(--dark);color:#fff}nav div{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;padding:6px max(5vw,12px)}nav a{flex:none;padding:11px 10px;text-decoration:none;font-weight:600;font-size:15px}
+dl{margin:18px 0;display:grid;gap:10px}dl div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.red dl div{background:#fff;border-color:#fff;color:#35101a}dt{font-size:20px}dd{margin:5px 0 0;font-size:16px;line-height:1.5}
+/* boards */
+.cb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:relative;border:6px solid var(--dark);border-radius:14px;overflow:hidden;max-width:520px;width:100%;user-select:none;-webkit-user-select:none}
+.sq{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:0;position:relative;display:grid;place-items:center;overflow:hidden}
+.sq.l{background:var(--l)}.sq.d{background:var(--d)}.cb button.sq:focus-visible{outline:4px solid var(--sun);outline-offset:-4px;z-index:1}
+.pc{width:86%;height:86%;display:block}.pc path,.pc circle{stroke-width:4;stroke-linejoin:round}.pc.w *{fill:#fffdf8;stroke:#35101a}.pc.b *{fill:#35101a;stroke:#35101a}
+.pc .line{fill:none!important;stroke-width:5;stroke-linecap:round}.pc.b .line{stroke:#f4e1cb}.pc.w .cut{fill:#35101a}.pc.b .cut{fill:#f4e1cb;stroke:none}
+.sq i{position:absolute;font:600 11px/1 "Nunito Sans",sans-serif;color:#35101a}.sq .r{left:3px;top:3px}.sq .f{right:3px;bottom:3px}.sq.d i{color:#fff4ea}
+.sq em{position:absolute;left:2px;right:2px;bottom:2px;background:#35101a;color:#fff;font:600 clamp(10px,2.4vw,13px)/1 Fredoka,sans-serif;padding:3px 0;border-radius:6px;text-align:center}
+.sq.last{box-shadow:inset 0 0 0 100px #ffc52e8c}.sq.chosen{box-shadow:inset 0 0 0 100px #ffc52e}.sq.check{box-shadow:inset 0 0 0 5px #d9002f}
+.sq.goal::after{content:"";width:30%;aspect-ratio:1;border-radius:50%;background:#35101a8f;position:absolute}.sq.take{box-shadow:inset 0 0 0 5px var(--sun)}
+.sq.hot{box-shadow:inset 0 0 0 5px #1f7a8c}.sq.yes{box-shadow:inset 0 0 0 100px #ffc52e}
+.pick{position:absolute;inset:0;background:#35101ad9;display:flex;align-items:center;justify-content:center;gap:8px;z-index:3}.pick button{background:var(--l);width:20%;aspect-ratio:1;padding:4px;border-color:var(--sun);display:grid;place-items:center}
+.still{border-width:4px;border-radius:10px}.still .sq em{font-size:10px}
+.status{background:#fff;color:#35101a;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600;font-size:16px;line-height:1.4;min-height:68px;display:flex;align-items:center;border:2px solid var(--line);max-width:520px}
+.bar{height:14px;border-radius:7px;background:#35101a;margin-top:12px;overflow:hidden;max-width:520px;border:2px solid #35101a}.bar i{display:block;height:100%;width:50%;background:#fffdf8}
+.meter{height:12px;border-radius:6px;background:var(--line);margin-top:14px;overflow:hidden;max-width:520px}.meter i{display:block;height:100%;width:0;background:var(--sun)}
+output{display:block;font-weight:700;margin-top:10px}.moves{max-width:520px;font-size:15px;line-height:1.5;margin-top:10px;max-height:78px;overflow:auto}
+/* pictures and numbers */
+figure{margin:18px 0}figcaption{font-size:15px;line-height:1.5;color:var(--soft);margin-top:8px;max-width:66ch}figure>svg{display:block;width:100%;height:auto;max-width:600px}
+svg text{font:600 14px "Nunito Sans",system-ui,sans-serif;fill:currentColor}.chart{background:var(--card);color:var(--ink);border-radius:14px}
+.sum{max-width:520px;border-radius:14px;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:6px 14px}.sum div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.sum div:last-child{border:0;font-weight:700}
+.heat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:620px}.heat p{margin:0 0 4px;font-size:13px;font-weight:600;line-height:1.2}.heat div div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}.heat span{aspect-ratio:1}
+@media(max-width:600px){.heat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+input[type=range]{width:100%;max-width:600px;height:44px;accent-color:#b4502f}
+.k{display:inline-block;font:600 13px/1 Fredoka,sans-serif;padding:5px 9px;border-radius:8px;color:#fff}.k.c{background:#1f6473}.k.m{background:#7a1f33}.k.p{background:var(--sun);color:#35101a}.k.s{background:#5f4a50}.red .k{border:1.5px solid #fff}
+.whys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;margin-top:24px;align-items:start}
+.why{background:var(--card);color:var(--ink);border-radius:16px;border:2px dashed #e0a800;padding:14px 16px}.why h3{margin:0 0 8px}.why p{font-size:16px;line-height:1.5;margin:10px 0 0}.why .wc{font-size:15px;font-weight:700}
+.wb div{display:grid;grid-template-columns:7em minmax(0,1fr) 3.8em;gap:8px;align-items:center;font-size:15px;padding:3px 0;line-height:1.25}.wb span{height:14px}.wb i{display:block;height:100%;min-width:2px;background:var(--c1);border-radius:0 4px 4px 0}.wb .us{font-weight:700}.wb .us i{background:#e0a800}.wb b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:24px 0 0;padding:0;max-width:none;display:grid;gap:30px}.steps h3{margin:0 0 8px}.eq{font:600 18px/1.5 "Nunito Sans",sans-serif;background:var(--tint);border-radius:12px;padding:10px 14px;margin:10px 0;max-width:600px;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.tint .eq{background:var(--card)}
+.wdl>div{padding:10px 0;max-width:680px}.wdl p{margin:0;line-height:1.35;font-weight:600}.wdl span{display:flex;gap:2px;height:22px;margin:6px 0}.wdl i{min-width:0}.wdl .w{background:var(--sun)}.wdl .t{background:#a9969a}.wdl .o{background:var(--c1)}.wdl .n{display:flex;flex-wrap:wrap;gap:2px 18px;font-variant-numeric:tabular-nums;font-size:15px}.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:600}.key i{display:inline-block;width:12px;height:12px;margin-right:7px}
+.num p{margin:0;border-bottom:1px solid var(--line);padding:10px 0;max-width:none}.num strong{font-family:Fredoka,sans-serif;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:2px solid var(--line);vertical-align:top;font-size:16px;line-height:1.45}th{font-family:Fredoka,sans-serif;font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}pre{overflow-x:auto;background:var(--dark);color:#ffeee4;border-radius:12px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-width:680px}code{overflow-wrap:anywhere}
+details{border-bottom:2px solid var(--line);max-width:760px}summary{cursor:pointer;font-weight:700;padding:12px 0}details p{margin-top:2px}
+.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:20px 0}.vs b{display:block;font:600 clamp(26px,3.4vw,38px)/1.05 Fredoka,sans-serif;color:var(--sun)}.vs p{margin:0}
+@media(max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}table{font-size:14px}td,th{font-size:15px;padding-right:8px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg>
+
+<header class="band red"><div class="in two"><div>
+<h1>How a chess AI learns</h1>
+<p class="lede">You are looking at a small AI that learned chess from 6,174,623 example positions and 64,000 practice games. You can play it now, and then see exactly how it got there.</p>
+<p>You need no background, and you do not need to be good at chess. Each new word is explained the first time it appears, and shown on the board.</p>
+<p><b>No magic numbers.</b> Every number here is one of three kinds. <span class="k c">Counted</span> follows from the rules or the shape of the model. <span class="k m">Measured</span> is what we got when we ran it. <span class="k p">Our choice</span> could have been different, so we say why we picked it.</p>
+<p class="small">How good is it? Looking 3 moves ahead, it scored 74% in 200 games against Stockfish at its weakest level. By feel it is a weak player, and you can probably beat it.</p>
+</div><div id="play"></div></div></header>
+<nav aria-label="Sections"><div><a href="#model">Model</a><a href="#referee">Rules</a><a href="#input">Input</a><a href="#count">Why 1,319,681</a><a href="#neuron">Neuron</a><a href="#layers">Layers</a><a href="#heads">Two answers</a><a href="#loss">Loss</a><a href="#gradient">Gradient</a><a href="#math">All the math</a><a href="#data">The data</a><a href="#stage1">Stage 1</a><a href="#stage2">Stage 2</a><a href="#stage3">Stage 3</a><a href="#search">Looking ahead</a><a href="#strength">How strong</a><a href="#arena">Arena</a><a href="#files">Model files</a><a href="#big">Big AIs</a><a href="#numbers">All the numbers</a><a href="#words">All the words</a></div></nav>
+
+<section class="band" id="model"><div class="in"><h2>A model turns a position into a move</h2><div class="two"><div>
+<p>You could try to write a chess program by hand: “if you can take the queen, take the queen”. People did that for many years. Here nobody wrote such advice. Instead there is a <b>model</b>: a fixed chain of sums with 1,319,681 numbers in it. A chess position goes in, the sums run, and two things come out: a score for every move, and a score for the whole position.</p>
+<p>Think of a friend who has seen a lot of chess. You show them a board. They do not calculate anything. They just say “move the knight” and “White is winning”. The model does the same, with sums.</p>
+<p>At first the 1,319,681 numbers are random, so the moves are random. <b>Training</b> means changing the numbers, a little at a time, until the moves are good.</p>
+<h3>Why is chess so much harder than tic-tac-toe?</h3>
+<p>Tic-tac-toe has 4,520 boards where someone has to move. A computer can check them all. Chess has about 4.8 × 10<sup>44</sup> legal positions, by <a href="https://tromp.github.io/chess/chess.html">John Tromp’s estimate</a>. That is a 48 with 43 zeros. If you looked at a billion positions every second, you would need far longer than the universe has existed. So nobody can make a list of the right answers. The model has to learn ideas that also work on boards it has never seen.</p>
+</div><div><div class="sum"><div><span>Positions where someone moves, in tic-tac-toe</span><span>4,520</span></div><div><span>Legal positions in chess</span><span>about 4.8 × 10<sup>44</sup></span></div><div><span>Positions our AI learned from</span><span>6,174,623</span></div><div><span>Numbers inside our AI</span><span>1,319,681</span></div></div>
+<dl><div><dt>Model</dt><dd>A chain of sums that turns an input into an output. Here: a chess position into a move.</dd></div><div><dt>Parameters</dt><dd>The numbers inside a model that training can change. This one has 1,319,681.</dd></div><div><dt>Training</dt><dd>Changing the parameters so that the outputs get better.</dd></div><div><dt>Inference</dt><dd>Using the model without changing it. Each time the AI makes a move against you, that is inference.</dd></div></dl></div></div></div></section>
+
+<section class="band tint" id="referee"><div class="in"><h2>A referee knows the rules, so the AI does not have to</h2><div class="two"><div>
+<p>In our tic-tac-toe lesson, the AI had to find out by itself that it cannot play on a taken square. Chess has many more rules: castling, en passant, pins, checks. So we gave the AI a <b>referee</b>. The referee is ordinary code. It never says which move is good. It only makes a list of the moves that are allowed.</p>
+<p>The model gives a score to every move it can think of. The referee crosses out the ones that break the rules, and the AI picks from what is left. Crossing out is called a <b>mask</b>.</p>
+<h3>How do we know that the referee is right?</h3>
+<p><span class="k m">Measured</span> One wrong rule would spoil everything, so we tested it. From one position you can count every possible line of play, move after move. For the first 5 moves of a game, that count is 4,865,609. We counted from six tricky positions, 41,812,668 lines in all, and compared each count with Stockfish, a strong chess program. All of them match exactly.</p>
+<dl><div><dt>Legal move</dt><dd>A move that the rules allow. It may still be a terrible move.</dd></div><div><dt>Mask</dt><dd>A step that removes choices that are not allowed, before the AI picks one.</dd></div></dl>
+</div><figure style="margin-top:0"><div id="ref"></div><figcaption id="refcap">Tap any white piece. The dots are the moves that the referee allows for it.</figcaption></figure></div></div></section>
+
+<section class="band" id="input"><div class="in"><h2>The board becomes 780 numbers</h2><div class="two"><div>
+<p>A model can only do sums, so the board must become numbers first. We ask the same 12 yes-or-no questions about each square: “Is my pawn here? My knight? My bishop? My rook? My queen? My king?” And then the same six for the other player’s pieces. Yes is 1 and no is 0.</p>
+<p>12 questions × 64 squares = 768 numbers. Nearly all of them are 0. In the picture, 32 pieces are on the board, so only 32 of the 768 are 1.</p>
+<p>A photo of the board does not show everything. May the kings still castle? That is 4 more yes-or-no questions. Did a pawn just move two squares, so that it can be taken en passant? That is 8 more, one for each column. 768 + 4 + 8 = <b>780</b>.</p>
+<h3>“My pieces”, not “White’s pieces”</h3>
+<p>When Black is to move, we turn the board around and swap the colors before the model sees it. So the model always sits on the side that has to move. Whatever it learns about attacking as White, it can use as Black too. It needs half the lessons.</p>
+<dl><div><dt>Input encoding</dt><dd>The way you write a real thing as numbers. Here: 780 ones and zeros for a position.</dd></div><div><dt>Feature</dt><dd>One of those input numbers. “My queen is on h5” is a feature.</dd></div><div><dt>One-hot</dt><dd>A group of numbers where at most one is 1 and the rest are 0, like the 12 questions about one square.</dd></div><div><dt>Vector</dt><dd>A list of numbers in a fixed order. The encoded position is a vector of length 780.</dd></div></dl>
+</div><figure style="margin-top:0"><div id="enc"></div><div class="sum" id="encout" style="margin-top:12px"></div><figcaption>Tap a square to see its 12 answers. This position is the example for the next sections. White is to move and can win at once: the queen takes on f7, and it is checkmate.</figcaption></figure></div></div></section>
+
+<section class="band tint" id="count"><div class="in"><h2>Where does 1,319,681 come from?</h2>
+<p>That looks like a number nobody could explain. But you can count it, the same way you count the squares on a board. First, a tiny model that you can count with your fingers.</p>
+<div class="two"><div>
+<h3 style="margin-top:0">A tiny model with one question</h3>
+<p>“Can White win right now by taking on f7 with the queen?” To answer it, you need to know 5 things. Is the queen on h5? Is the queen on f3? Is the bishop on c4, so that it guards f7? Is there a black pawn on g6, in the way from h5? Is there a black knight on f6, in the way from f3? That makes <b>5 inputs</b>.</p>
+<p>We asked one question, so there is <b>1 output</b>. Above 0 means “yes, checkmate”. Below 0 means “no”.</p>
+<h3>Why does it need helpers in the middle?</h3>
+<p>Could you just give points and add them up? Try it. A knight on f6 spoils everything when the queen is on f3, but it does not matter at all when the queen is on h5. So is a knight on f6 worth minus points or zero points? It depends on where the queen is. Adding points cannot say “it depends”.</p>
+<p>So we put <b>helpers</b> in between. Helper 1 only watches the way from h5. Helper 2 only watches the way from f3. Each one starts at −1. A queen in its place gives +1, the bishop gives +1, and a piece in the way gives −1. If the total is below 0, the helper stays silent and says 0. The output listens to both helpers and starts at −0.5.</p>
+<p>We set these numbers by hand, and they give the right answer for all 24 boards that you can make here. In the real model nobody sets them. Training finds them.</p>
+</div><figure style="margin-top:0"><div id="tiny"></div><div class="row" id="tinyb"></div><div class="sum" id="tinyout" style="margin-top:12px"></div></figure></div>
+<div class="two"><div><h3>Count the tiny model</h3><div class="sum"><div><span>A string from each input to each helper: 5 × 2</span><span>10</span></div><div><span>One starting number in each helper</span><span>2</span></div><div><span>A string from each helper to the output: 2 × 1</span><span>2</span></div><div><span>One starting number in the output</span><span>1</span></div><div><span>All numbers</span><span>15</span></div></div>
+<p style="margin-top:12px">Every string has one number that says how strongly it pulls. That is a <b>weight</b>. Every helper and every output has one starting number. That is a <b>bias</b>.</p></div>
+<div><h3>Count the real model the same way</h3><div class="sum"><div><span>Strings from inputs to helpers: 780 × 512</span><span>399,360</span></div><div><span>One bias in each helper</span><span>512</span></div><div><span>Strings from helpers to move scores: 512 × 1,792</span><span>917,504</span></div><div><span>One bias for each move score</span><span>1,792</span></div><div><span>Strings from helpers to the position score</span><span>512</span></div><div><span>One bias for the position score</span><span>1</span></div><div><span>All numbers</span><span>1,319,681</span></div></div></div></div>
+<div class="whys">
+<div class="why"><h3>Why 780 in?</h3><p><span class="k c">Counted</span> 12 kinds of pieces × 64 squares, 4 castling rights and 8 en passant columns. The game sets this number.</p></div>
+<div class="why"><h3>Why 1,792 move scores?</h3><p><span class="k c">Counted</span> A move is “from this square to that square”. If you put a queen on every square in turn and count where it can go, you get 1,456 moves. If you do the same with a knight, you get 336. Every other piece moves along the queen’s lines. 1,456 + 336 = <b>1,792</b>. In a real position only about 30 of them are allowed.</p></div>
+<div class="why"><h3>Why 512 in the middle?</h3><p><span class="k p">Our choice</span> The rules do not say how many helpers to have, so we tried. More helpers copy the teacher better, but every doubling also makes training and the download about twice as big. From 64 to 512, every doubling helped. 1,024 was only a little better and takes twice as long, so we stopped at 512.</p><p class="wc">How often the AI picks the teacher’s move after a short test with 1 million cards, for each number of helpers:</p><div class="wb"><div><p style="margin:0">64</p><span><i style="width:78.3%"></i></span><b>18.4%</b></div><div><p style="margin:0">128</p><span><i style="width:85.5%"></i></span><b>20.1%</b></div><div><p style="margin:0">256</p><span><i style="width:91.9%"></i></span><b>21.6%</b></div><div class="us"><p style="margin:0">512</p><span><i style="width:97.0%"></i></span><b>22.8%</b></div><div><p style="margin:0">1,024</p><span><i style="width:100.0%"></i></span><b>23.5%</b></div></div></div>
+</div></div></section>
+
+<section class="band" id="neuron"><div class="in"><h2>One helper up close: multiply, add, and cut off below zero</h2><div class="two"><div>
+<p>The helpers have a real name: <b>neurons</b>. Each one does three simple things.</p>
+<p><b>1. Multiply.</b> Each input has its own <b>weight</b> in this neuron. The inputs are only 0 or 1, so an input that is 0 drops out, and an input that is 1 gives its whole weight.</p>
+<p><b>2. Add.</b> Add up the weights of all the pieces that are on the board, plus one starting number, the <b>bias</b>.</p>
+<p><b>3. Cut off below zero.</b> If the total is above 0, the neuron passes it on. If it is below 0, the neuron says 0 and stays silent. This rule is called <b>ReLU</b>.</p>
+<h3>Why a bias?</h3>
+<p>Think of the bias as a pass mark. In the tiny model, each helper starts at −1. So one good sign alone, the queen or the bishop, only brings it to 0, and it stays silent. It needs both. Without the bias, one of them would already be enough.</p>
+<h3>Why cut off below zero?</h3>
+<p>Without this step, the whole model would fold into one plain sum, and then it could not say “it depends”. Our tic-tac-toe AI used another curve for this, called tanh. ReLU is quicker to compute, and it has one more nice effect: silent neurons can be skipped. <span class="k m">Measured</span> On an exam position, 70% of the 512 neurons speak and the rest are silent.</p>
+<dl><div><dt>Neuron (hidden unit)</dt><dd>A small unit that adds up weighted inputs and passes the total on.</dd></div><div><dt>Weight</dt><dd>How strongly one number pushes the next one, up or down. Most parameters are weights.</dd></div><div><dt>Bias</dt><dd>A number that is added every time. It sets how much a neuron must see before it speaks.</dd></div><div><dt>ReLU</dt><dd>The rule “below zero becomes zero”. Short for rectified linear unit.</dd></div><div><dt>Activation</dt><dd>The number that comes out of a neuron for one position.</dd></div></dl>
+</div><figure style="margin-top:0"><h3 id="nname" style="margin-top:0">Loading a neuron from the finished AI</h3><div class="heat" id="nheat"></div><div class="sum" id="nsum" style="margin-top:14px"></div><div class="row"><button type="button" id="nnext">Show another neuron</button></div><figcaption>Real weights from the AI you can play. Each small board shows one kind of piece. An orange square means “I speak up when that piece stands here”. A blue square means “I calm down”. Stronger color means a bigger weight.</figcaption></figure></div>
+<p style="margin-top:18px">Nobody told a neuron what to look for. Some care about a king that has castled, or about pawns that are far up the board. Most react to mixtures that are hard to put into words.</p></div></section>
+
+<section class="band tint" id="layers"><div class="in"><h2>One layer or many?</h2><div class="two"><div>
+<p><b>Our chess AI has 1 hidden layer.</b> It is 512 neurons side by side. They all look at the position at the same time, and none of them uses another one’s answer.</p>
+<p>With a second layer, neurons could use the answers of the first ones, like “a rook is on this open line” and “the king stands at the end of it”. That lets a model ask harder questions with fewer neurons. But each layer costs time, and a deep model is harder to train.</p>
+<p>So do we need the hidden layer at all? We tested it.</p>
+<p>There are two kinds of numbers in the test here, and they are easy to mix up:</p>
+<ul><li><b>The size</b> is how many weights and biases the AI has inside. It says nothing about how good it is.</li><li><b>The result</b> is how often the AI picks the same move as the teacher, on exam positions that it never trained on.</li></ul>
+<p><span class="k m">Measured</span> The result surprised us. An AI with <b>no hidden layer at all</b>, where every input goes straight to every score, did almost as well: 28.8% against 29.6% for ours. Playing by feel, the two are equal (49.8% in 300 games). Looking 2 ahead, ours scored 57% against it in 150 games, so its position score seems a little better.</p><p>So the helpers in the middle can say “it depends”, but after our short training, they hardly do yet. In tic-tac-toe the hidden layer was a must. Here, our guess is that knowing which squares are usually good for which piece already goes a long way. More layers did not help in our test either.</p>
+<dl><div><dt>Hidden layer</dt><dd>The neurons between the input and the output. You never see their numbers when you play.</dd></div><div><dt>Width</dt><dd>How many neurons are in one layer. Ours is 512 wide.</dd></div><div><dt>Depth</dt><dd>How many layers there are, one after the other. Ours has 1 hidden layer.</dd></div><div><dt>Architecture</dt><dd>The shape of the network: how many layers, how wide, and what connects to what. People choose it. Training does not change it.</dd></div></dl>
+</div><div><figure style="margin-top:0"><svg viewBox="0 0 340 214" role="img" aria-label="780 inputs, one hidden layer of 512 neurons, then 1,792 move scores and 1 position score"><g style="font-size:13px"><rect x="4" y="66" width="82" height="70" rx="12" fill="#f4e1cb"/><text x="45" y="98" text-anchor="middle" style="fill:#35101a">780</text><text x="45" y="117" text-anchor="middle" style="fill:#35101a;font-size:13px">inputs</text><path d="M90 101h20" stroke="currentColor" stroke-width="2.500" marker-end="url(#ar)"/><rect x="118" y="60" width="98" height="82" rx="12" fill="#7a1f33"/><text x="167" y="84" text-anchor="middle" style="fill:#fff;font-size:13px">1 hidden layer</text><text x="167" y="105" text-anchor="middle" style="fill:#fff">512 neurons</text><text x="167" y="125" text-anchor="middle" style="fill:#fff;font-size:13px">side by side</text><path d="M220 90l22-28" stroke="currentColor" stroke-width="2.500" marker-end="url(#ar)"/><path d="M220 112l22 28" stroke="currentColor" stroke-width="2.500" marker-end="url(#ar)"/><rect x="250" y="16" width="86" height="70" rx="12" fill="#ffc52e"/><text x="293" y="46" text-anchor="middle" style="fill:#35101a">1,792</text><text x="293" y="66" text-anchor="middle" style="fill:#35101a;font-size:13px">move scores</text><rect x="250" y="116" width="86" height="84" rx="12" fill="#ffc52e"/><text x="293" y="142" text-anchor="middle" style="fill:#35101a">1</text><text x="293" y="162" text-anchor="middle" style="fill:#35101a;font-size:13px">position</text><text x="293" y="179" text-anchor="middle" style="fill:#35101a;font-size:13px">score</text></g></svg><figcaption>This is our whole model.</figcaption></figure>
+<div class="why"><h3>How often each shape picks the teacher’s move</h3><div class="scroll"><table><thead><tr><th>Shape</th><th class="n">Size</th><th class="n">1 million cards</th><th class="n">All cards</th></tr></thead><tbody><tr><td>No hidden layer</td><td class="n">1,400,333</td><td class="n">23.9%</td><td class="n">28.8%</td></tr><tr><td><b>One layer of 512</b></td><td class="n">1,319,681</td><td class="n">22.8%</td><td class="n">29.6%</td></tr><tr><td>Two layers of 424</td><td class="n">1,273,369</td><td class="n">21.9%</td><td class="n">not tested</td></tr></tbody></table></div><p class="small">The middle column used 1 million cards once, the last column all 5,984,914 cards once. The AI without a hidden layer needed bigger steps. We tried three step sizes for it and show the best one. Two layers were tested only with 1 million cards.</p></div></div></div></div></section>
+
+<section class="band" id="heads"><div class="in"><h2>Two answers: “what would I play?” and “who is winning?”</h2><div class="two"><div>
+<p>Our tic-tac-toe AI had one answer, a score for each square. The chess AI has two. People call them <b>heads</b>, because they sit on top of the same body of 512 neurons.</p>
+<h3>The move head</h3>
+<p>It gives a raw score to each move. These scores are called <b>logits</b>, and they can be any number. <b>Softmax</b> turns them into chances that add up to 100%. A higher score gets a bigger chance. The referee’s mask comes first, so only legal moves get a share.</p>
+<h3>The score head</h3>
+<p>It gives one number for the whole position, from −1 to +1. +1 means “the side to move is winning for sure”, 0 means “even”, and −1 means “lost”. A curve called <b>tanh</b> squeezes any number into that range. Being 10 pawns ahead or 20 pawns ahead is almost the same: you win either way. Tanh says just that, because it gets flat at both ends.</p>
+<p>In tic-tac-toe we did not need this second answer. In chess it is the key to looking ahead, which you meet <a href="#search">further down</a>.</p>
+<dl><div><dt>Head</dt><dd>The last part of a model that gives one kind of answer. Two heads can share the same neurons.</dd></div><div><dt>Logits</dt><dd>The raw scores that come out of the network, before softmax.</dd></div><div><dt>Softmax</dt><dd>The step that turns logits into chances. It raises the number e, about 2.718, to each logit, then divides by the total.</dd></div><div><dt>Policy</dt><dd>The move head’s full answer: a chance for every move.</dd></div><div><dt>Value</dt><dd>The score head’s answer: who is winning, and how clearly.</dd></div><div><dt>Tanh</dt><dd>A curve (say “tan-h”) that squeezes any number to between −1 and +1.</dd></div></dl>
+</div><figure style="margin-top:0"><div id="hpic" style="max-width:300px;margin-bottom:14px"></div><div class="row" style="margin:0 0 12px" id="hbtn"><button type="button" data-i="0" aria-pressed="false">Before training</button><button type="button" data-i="1" aria-pressed="false">Stage 1</button><button type="button" data-i="2" aria-pressed="false">Stage 2</button><button type="button" data-i="3" aria-pressed="true">Stage 3</button></div><div id="hbars" class="wb"></div><p id="hscore" style="margin-top:12px;font-weight:700"></p><figcaption>Black is to move, so we see the board from Black’s side. White’s bishop has just taken a knight on c6. A chess player would take back at once, with one of the two pawns (the yellow bars). Before training it has no idea. After stage 1, the two pawn moves together get 97%.</figcaption></figure></div></div></section>
+
+<section class="band tint" id="loss"><div class="in"><h2>Loss says how wrong the model was</h2><div class="two"><div>
+<p>To improve, the model needs a grade. We show it a position where a strong teacher has already picked a move. Then we look at the chance that the model gave to that move. A high chance means a small <b>loss</b>. A low chance means a big one.</p>
+<div class="eq">move loss = −ln(chance of the teacher’s move)</div>
+<p>At 100% the loss is 0. At 50% it is 0.69. At 1% it is 4.61. So being sure and wrong costs the most.</p>
+<p>The score head gets a grade too. We take the difference between its score and the teacher’s score, and multiply it by itself. A miss of 0.1 costs 0.01. A miss of 1 costs 1. So big misses hurt much more than small ones.</p>
+<div class="eq">score loss = (model’s score − teacher’s score)²</div>
+<p>The full loss is the two added together.</p>
+<p><span class="k m">Measured</span> A new model gives every legal move about the same chance. Our exam positions have 27.8 legal moves on average, and the move loss of the untrained AI is 3.13. So a loss near that means “no idea yet”. After stage 2 it is 2.27.</p>
+<dl><div><dt>Label (target)</dt><dd>The right answer for an example. Here: the teacher’s move and the teacher’s score.</dd></div><div><dt>Loss</dt><dd>One number that says how wrong the model was. Training tries to make it smaller.</dd></div><div><dt>Natural log (ln)</dt><dd>It undoes e. ln(9) asks: “e to which power gives 9?” The answer is 2.197. Your phone’s calculator has an ln button.</dd></div><div><dt>Cross-entropy</dt><dd>The name of the move loss. Language models are trained with it too.</dd></div><div><dt>Squared error</dt><dd>The name of the score loss: the difference, times itself.</dd></div></dl>
+</div><figure style="margin-top:0"><svg id="losspic" viewBox="0 0 340 210" role="img" aria-label="Curve of the loss against the chance given to the right move"></svg><input type="range" id="lossin" min="1" max="100" value="3" aria-label="Chance given to the teacher’s move"><output id="lossout"></output><figcaption>Drag to change the chance that the model gave to the teacher’s move.</figcaption></figure></div></div></section>
+
+<section class="band" id="gradient"><div class="in"><h2>Gradients say which way to turn each number</h2><div class="two"><div>
+<p>We have 1,319,681 numbers and one loss. Imagine a sound mixer with that many little knobs. For each knob we ask: “If I turn you up a tiny bit, does the loss go up or down, and how fast?” The answer is that number’s <b>gradient</b>.</p>
+<p><b>Backpropagation</b> finds all the answers in one sweep. It starts at the loss and walks back through the network. The first step is very simple. For each legal move, the push is <b>chance minus target</b>. The target is 1 for the teacher’s move and 0 for all others. So the teacher’s move is pushed up, and every other move is pushed down a little.</p>
+<p>Then every number takes a small step the opposite way of its gradient, so that the loss goes down. One position could mislead, so we average the gradients of 512 positions before each step.</p>
+<h3>How big is a step?</h3>
+<p>The <b>learning rate</b> sets the size. Too small, and it hardly moves. Too big, and it jumps past the good spot. </p>
+<h3>A smarter way to step: Adam</h3>
+<p>Our tic-tac-toe AI used the same step size for every number. In chess that is a problem. The weight for “my pawn is on e4” gets a push in many positions. The weight for “my king is on h8” gets one very rarely. With one step size for all, the rare ones hardly learn. <b>Adam</b> gives every number a step size of its own. It remembers how big the pushes on that number usually are, and divides by that. </p>
+<dl><div><dt>Gradient</dt><dd>For one parameter: how fast the loss rises when you raise it. The sign gives the direction, the size gives the strength.</dd></div><div><dt>Backpropagation (backward pass)</dt><dd>The method that works out every gradient, from the loss back to the first layer.</dd></div><div><dt>Batch</dt><dd>The examples that share one step. Ours has 512.</dd></div><div><dt>Learning rate</dt><dd>The number that sets the size of each step.</dd></div><div><dt>Optimizer</dt><dd>The part that takes the step. Plain gradient descent is one. Adam is another.</dd></div><div><dt>Hyperparameter</dt><dd>A setting that people choose before training, such as the learning rate or the number of neurons.</dd></div></dl>
+</div><div><figure style="margin-top:0"><svg viewBox="0 0 340 232" role="img" aria-label="The training loop: 512 positions, forward pass, loss, backward pass, a small step, and round again"><g style="font-size:13px"><rect x="92" y="4" width="124" height="46" rx="12" fill="#f4e1cb"/><text x="154" y="32" text-anchor="middle" style="fill:#35101a">512 positions</text><rect x="216" y="60" width="124" height="46" rx="12" fill="#7a1f33"/><text x="278" y="88" text-anchor="middle" style="fill:#fff">Forward pass</text><rect x="190" y="150" width="124" height="46" rx="12" fill="#ffc52e"/><text x="252" y="178" text-anchor="middle" style="fill:#35101a">Loss</text><rect x="20" y="150" width="124" height="46" rx="12" fill="#7a1f33"/><text x="82" y="178" text-anchor="middle" style="fill:#fff">Backward pass</text><rect x="4" y="60" width="124" height="46" rx="12" fill="#f4e1cb"/><text x="66" y="88" text-anchor="middle" style="fill:#35101a">Small step</text><path d="M220 32q34 2 42 22M282 110l-14 34M186 174h-34M70 146l-6-32M72 56q4-18 14-24" fill="none" stroke="currentColor" stroke-width="2.500" marker-end="url(#ar)"/></g></svg><figcaption>This is the training loop. Once round is one <b>training step</b>. All three stages use this same loop. Only the source of the right answers changes.</figcaption></figure>
+<div class="whys" style="margin-top:8px"><div class="why"><h3>Why a learning rate of 0.001?</h3><p><span class="k p">Our choice</span> We also tried steps 10 times smaller and 10 times bigger. Both did worse. We did not try the values in between, so another one could be a bit better.</p><p class="wc">The same short test, for each learning rate:</p><div class="wb"><div><p style="margin:0">0.0001</p><span><i style="width:75.9%"></i></span><b>17.3%</b></div><div class="us"><p style="margin:0">0.001</p><span><i style="width:100.0%"></i></span><b>22.8%</b></div><div><p style="margin:0">0.01</p><span><i style="width:90.4%"></i></span><b>20.6%</b></div></div></div><div class="why"><h3>Why Adam?</h3><p><span class="k p">Our choice</span> Plain gradient descent did much worse in the same time, even with the better of the two step sizes that we tried. With many more steps it would catch up some, but Adam gets there sooner.</p><p class="wc">The same short test:</p><div class="wb"><div class="us"><p style="margin:0">Adam</p><span><i style="width:100.0%"></i></span><b>22.8%</b></div><div><p style="margin:0">Plain, 0.5</p><span><i style="width:73.2%"></i></span><b>16.7%</b></div><div><p style="margin:0">Plain, 0.1</p><span><i style="width:69.3%"></i></span><b>15.8%</b></div></div></div></div></div></div></div></section>
+
+<section class="band tint" id="math"><div class="in"><h2>One move, all the math</h2>
+<p>Here is every kind of sum the AI does, with its real numbers. We take the model before any training, and one card: the example position, with the teacher’s move Qxf7#. The numbers are rounded, so your calculator may differ in the last digit.</p>
+<ol class="steps">
+<li><h3>1. Write down the inputs that are 1</h3><p>32 pieces and 4 castling rights, so <b>36 of the 780 inputs</b> are 1. All others are 0. One of them is number 296: “my queen is on h5”.</p></li>
+<li><h3>2. Add up one neuron</h3><p>We follow neuron 249. It adds its bias and its 36 weights for those inputs.</p><div class="eq">0.000 (bias) + −0.060 (queen on h5) + 1.220 (the other 35) = 1.160</div></li>
+<li><h3>3. Cut off below zero</h3><p>1.160 is above 0, so the neuron passes it on as it is. In this position 252 of the 512 neurons are above 0. The other 260 say 0.</p><div class="eq">activation = 1.160</div></li>
+<li><h3>4. Score one move</h3><p>The move “from h5 to f7” is number 1,136 of the 1,792. Its score is its bias plus 512 products, one for each neuron: the activation times the weight of that string. Here is the product for our neuron, and the sum of the rest.</p><div class="eq">0.000 (bias) + 1.160 × 0.0221 + 0.076 (the other 511) = 0.101</div></li>
+<li><h3>5. Turn the scores into chances</h3><p>There are <b>43 legal moves</b>. For each one we work out e to the power of its score. e is about 2.718. Then we divide by the total of all 43.</p><div class="eq">e<sup>0.101</sup> = 1.107<br>total of all 43 moves = 43.61<br>1.107 ÷ 43.61 = 0.0254 = 2.5%</div><p>An even guess would be 1 ÷ 43 = 2.3%. So this new model has no idea yet.</p></li>
+<li><h3>6. Work out the loss</h3><div class="eq">−ln(0.0254) = 3.67</div><p>And the score head says −0.04. The teacher says +1, because this is checkmate. So the score loss is (−0.04 − 1)² = 1.08.</p></li>
+<li><h3>7. Work out one push</h3><p>For the score of our move, the gradient is the chance minus the target: 0.0254 − 1 = <b>−0.9746</b>. Minus means: raise this score. For the string from our neuron to this move, we multiply by the neuron’s activation. A silent neuron did not help with this answer, so its string gets no push.</p><div class="eq">−0.9746 × 1.160 = −1.131</div></li>
+<li><h3>8. Take a step</h3><p>To keep the sum easy, we take one plain step of 0.02 on this one card.</p><div class="eq">0.0221 − 0.02 × −1.131 = 0.045</div><p>All the other 1,319,680 numbers get their own step at the same time.</p></li>
+<li><h3>9. Look again</h3><p>After that single step, the chance of Qxf7# goes from <b>2.5%</b> to <b>13.9%</b>, and the loss from 3.67 to 1.97. Now do this with millions of positions, and take a small step for all of them together. That is training.</p></li>
+</ol></div></section>
+
+<section class="band red" id="data"><div class="in"><h2>The data: flash cards from a strong teacher</h2><div class="two"><div>
+<p>In tic-tac-toe, a small program could work out every right answer. In chess nobody can. So we asked the strongest teacher we could find: <b>Stockfish</b>, a free chess program that no human can beat.</p>
+<p>Think of flash cards. The front of each card is a chess position. The back has two things: the move that Stockfish would play, and its score for the position.</p>
+<h3>Where do the positions come from?</h3>
+<p>We let Stockfish play games against itself, and made a card for the positions on the way. Each game starts with 2 to 10 random moves, and many games have a few more random moves in the middle. Without them, all games would look alike, and the AI would never see a messy position.</p>
+<h3>Three boxes of cards</h3>
+<ul><li><b>5,984,914 quick cards</b> are for stage 1. Stockfish took only a glance: it checked about 400 to 1,000 positions before it answered.</li><li><b>189,709 careful cards</b> are for stage 2. Stockfish checked 10,000 positions for each one. They are better, but they take about ten times as long to make.</li><li><b>19,660 exam cards</b> are as careful, but they come from other games. The AI is never trained on them. We use them only to see how much it has learned.</li></ul>
+<p><span class="k m">Measured</span> A quick answer and a careful answer name the same move only 48% of the time. Often two or three moves are about equally good. So nobody could score 100% on this exam, not even the teacher.</p>
+<p><span class="k m">Measured</span> Positions can repeat between games, above all in the opening. We looked for exam positions that were also in the training cards, found 225, and took them out. So the AI has never trained on any of the 19,660 exam positions.</p>
+</div><div><dl><div><dt>Dataset</dt><dd>All the examples together. Ours is three boxes of cards.</dd></div><div><dt>Training set</dt><dd>The examples that the model learns from.</dd></div><div><dt>Test set</dt><dd>Examples that are kept out of training, to see if the model learned ideas or just learned the cards by heart.</dd></div><div><dt>Generalization</dt><dd>Doing well on examples you have never seen. In chess nearly every position is new after a few moves, so this is everything.</dd></div><div><dt>Distillation</dt><dd>When a small model learns by copying a bigger, stronger one. That is what stages 1 and 2 do.</dd></div></dl>
+<p class="small">Stockfish is free software with its own license, the GPL. We only asked it for answers. None of its code is in our AI or in the files.</p></div></div>
+<h3 style="font-size:26px;margin-top:34px">Look at the cards</h3><p>You see the board from the side that has to move. The yellow squares show the teacher’s move.</p><div id="cards"></div></div></section>
+
+<section class="band" id="stage1"><div class="in"><h2>Stage 1: Pretraining, or looking at a lot of chess</h2><div class="two"><div>
+<p>First the model goes through all 5,984,914 quick cards, 4 times. For each card it guesses the move and the score, looks at the back, and turns its numbers a tiny bit. That took 36 minutes on a computer with 4 cores.</p>
+<p>The answers on these cards are quick and not always the best. That is fine here. The goal is to see a lot: how pieces work together, what an attack looks like, and when a king is in danger.</p>
+<p>Language models start the same way. They read a huge amount of text of mixed quality and guess the next word, again and again.</p>
+<p><span class="k m">Measured</span> On the exam cards, the AI now picks the teacher’s move 31.0% of the time. Before training it was 7.6%, which is about what you get by picking a legal move at random.</p>
+<div class="row"><button type="button" class="solid" id="try1">Play it after this stage</button></div>
+<dl><div><dt>Pretraining</dt><dd>The first and longest stage: learning from a very large pile of examples.</dd></div><div><dt>Epoch</dt><dd>Once through all the cards.</dd></div><div><dt>Accuracy</dt><dd>The share of exam cards where the model’s first choice is the teacher’s move.</dd></div></dl>
+</div><div>
+<div class="why"><h3>Why so many cards?</h3><p><span class="k p">Our choice</span> We gave three copies the same amount of training: 1 million looks at a card. The first saw 10,000 different cards 100 times. The second saw 100,000 cards 10 times. The third saw a million cards once.</p><p class="wc">How often it picks the teacher’s move after the same amount of training, on the exam and on its own cards:</p><div class="scroll"><table><thead><tr><th>Different cards</th><th class="n">Own cards</th><th class="n">Exam cards</th></tr></thead><tbody><tr><td>10,000</td><td class="n">99.5%</td><td class="n">13.6%</td></tr><tr><td>100,000</td><td class="n">56.0%</td><td class="n">19.8%</td></tr><tr><td>1,000,000</td><td class="n">25.7%</td><td class="n">22.8%</td></tr></tbody></table></div><p class="small">This is called <b>overfitting</b>: the model learns its cards by heart and does worse on new ones. More cards are the best cure.</p></div>
+<div class="why"><h3>Why start with small random weights?</h3><p><span class="k p">Our choice</span> If all weights started at 0, all neurons would learn the same thing. So they start as small random numbers, with a typical size of 0.1. Ten times smaller or bigger was a little worse for the moves. With 1, the position score was also off almost twice as far.</p><p class="wc">The short test with 1 million cards again, for each size of the first weights:</p><div class="wb"><div><p style="margin:0">0.01</p><span><i style="width:96.1%"></i></span><b>21.9%</b></div><div class="us"><p style="margin:0">0.1</p><span><i style="width:100.0%"></i></span><b>22.8%</b></div><div><p style="margin:0">1</p><span><i style="width:94.3%"></i></span><b>21.5%</b></div></div></div></div></div>
+<h3 style="font-size:26px;margin-top:40px">Watch stage 1 happen</h3>
+<div class="two"><div><p>The real training is too long for a web page. So here you train a smaller model from zero, on your own device, with the same math. It has 64 helpers in place of 512, and 60,000 cards in place of 6.0 million.</p>
+<div class="row"><label>Helpers<select id="livesize"><option>16</option><option selected>64</option><option>128</option></select></label><label>Times through the cards<select id="livetimes"><option>1</option><option selected>3</option><option>6</option></select></label></div><div class="row"><button type="button" class="solid" id="livego">Start training</button><button type="button" id="liveplay" hidden>Play against it</button></div><output id="livesay" aria-live="polite"></output></div>
+<figure style="margin-top:0"><svg id="livepic" class="chart" role="img" aria-label="How often the model picks the teacher’s move while it trains"></svg><figcaption>How often your model picks the teacher’s move, on 1,000 exam cards.</figcaption></figure></div></div></section>
+
+<section class="band tint" id="stage2"><div class="in"><h2>Stage 2: Supervised fine-tuning, or lessons from a careful teacher</h2><div class="two"><div>
+<p>Now the model already knows a lot. So it gets fewer cards with better answers: the 189,709 careful ones, 2 times. The steps are smaller than before, because we want to polish what it knows and not wipe it out.</p>
+<p>“Supervised” means that a teacher gives the right answer for each example. “Fine-tuning” means that we start from a trained model and not from zero.</p>
+<p><span class="k m">Measured</span> Almost nothing changed: from 31.0% to 31.2% on the exam, which is too small to be sure of. At first we went through the cards 6 times with bigger steps, and that did no better, because the AI began to learn the cards by heart. Our guess is that the careful cards look too much like the quick ones, from the same teacher. In language models this stage matters more, because it teaches something new: to answer a question and not just continue the text.</p>
+<div class="row"><button type="button" class="solid" id="try2">Play it after this stage</button></div>
+</div><div><div class="why"><h3>Do we need both stages?</h3><p><span class="k m">Measured</span> The careful cards alone are too few to learn chess from. Stage 1 does nearly all of the work here.</p><p class="wc">How often it picks the teacher’s move on the exam:</p><div class="wb"><div><p style="margin:0">Only stage 2</p><span><i style="width:69.9%"></i></span><b>21.8%</b></div><div><p style="margin:0">Only stage 1</p><span><i style="width:99.4%"></i></span><b>31.0%</b></div><div class="us"><p style="margin:0">Both</p><span><i style="width:100.0%"></i></span><b>31.2%</b></div></div></div>
+<dl><div><dt>Supervised fine-tuning (SFT)</dt><dd>Training a model that already knows a lot on a smaller set of better examples.</dd></div></dl></div></div></div></section>
+
+<section class="band" id="stage3"><div class="in"><h2>Stage 3: Reinforcement learning, or practice games</h2><div class="two"><div>
+<p>So far the AI only copied. Now it practices: 64,000 games against itself. Nobody tells it the right move. In each position of a game it runs a little test:</p>
+<ol><li><b>Try.</b> It rolls a weighted dice 8 times. Each roll gives a move, and moves that it likes come up more often.</li>
+<li><b>Judge.</b> A judge plays each of these moves, lets the other side finish its captures, and says who is winning then.</li>
+<li><b>Compare.</b> Moves above the average of the group get a push up. Moves below it get a push down.</li></ol>
+<div class="eq">push = score of the move − average score of the group</div>
+<p>Say it tried two moves, 4 times each. One scores +0.30 and the other −0.10. The average is +0.10. So the first one gets a push of +0.20, and the second one −0.20. After that comes the same small step as before.</p>
+<h3>Who is the judge?</h3>
+<p>The AI itself, from the end of stage 2, but with a little time to think. By feel, a person might grab a poisoned pawn. With a moment to think, the same person sees the trap. So its slow thinking teaches its fast feeling. The judge stays the same during all of the practice.</p>
+<p><span class="k m">Measured</span> When both roll a dice for their moves, the AI after practice scored <b>73%</b> of the points against the AI from before it (1,000 games: 504 wins, 453 draws, 43 losses). But when both play only their favorite move, nothing changed: 49%. So practice mostly taught it which moves to stop trying. It did not give it many new favorites.</p>
+<div class="row"><button type="button" class="solid" id="try3">Play it after this stage</button></div>
+</div><div><h3 style="margin-top:0">One practice game, move by move</h3><div id="gamepic" style="max-width:360px"></div><input type="range" id="gamein" min="0" max="1" value="0" aria-label="Move in the practice game" style="max-width:360px"><div class="sum" id="gametry" style="max-width:360px" hidden></div><p id="gamesay" style="font-weight:600;min-height:3em;margin-top:10px"></p><button type="button" id="gamego">Play a practice game</button>
+<p class="small" style="margin-top:12px">The model here is the one from stage 2, at the start of its practice, and it really plays on your device.</p></div></div>
+<div class="two" style="margin-top:20px"><dl><div><dt>Reinforcement learning (RL)</dt><dd>Learning by trying things and getting a score, not by being shown the answer.</dd></div><div><dt>Self-play</dt><dd>Practice where the model plays against itself.</dd></div><div><dt>Reward</dt><dd>The score that a try gets. Here it comes from the judge, for each move.</dd></div><div><dt>Reward model</dt><dd>A model that gives the reward. Chatbots are trained with one too: it scores their answers. Ours is the judge.</dd></div><div><dt>Exploration</dt><dd>Trying moves that do not look best yet. Rolling a dice does this.</dd></div></dl><dl><div><dt>GRPO</dt><dd>Group relative policy optimization: try a group of answers, and compare each one with the average of its group. It was made for training language models. Ours is a simple version of the same idea.</dd></div><div><dt>Policy gradient</dt><dd>The family of methods that push the chances of moves up or down by reward. GRPO and REINFORCE both belong to it.</dd></div><div><dt>Advantage</dt><dd>How much better a try was than what you expected. Here: better than the average of its group.</dd></div><div><dt>Credit assignment</dt><dd>The problem of deciding which moves deserve the reward, when the reward comes only at the end.</dd></div><div><dt>Catastrophic forgetting</dt><dd>Losing old skills while learning new ones. That is why the AI also looks at some careful cards again between its games.</dd></div></dl></div>
+<div class="whys"><div class="why"><h3>Why not just “who won”, as in tic-tac-toe?</h3><p><span class="k m">Measured</span> We tried that first, with 19,200 and with 51,200 games, and the AI did not get stronger. One result has to pay for about 70 moves by each side, good and bad ones together. And 6 of 10 practice games ended in a draw, so there was little to learn from them. We also tried something closer to AlphaZero, where the AI copies its own looking ahead for every move. In the short time we gave it, that did not help either.</p></div><div class="why"><h3>Why try 8 moves?</h3><p><span class="k p">Our choice</span> With only 2 tries there is little to compare. With more tries, every position takes longer. We did not test other numbers.</p></div><div class="why"><h3>Why such small steps?</h3><p><span class="k p">Our choice</span> The steps start at 0.0002, five times smaller than in stage 1, and shrink to 0.00002. The AI can already play, and a big step could break what it knows. In a short test, 0.0001 learned about as fast.</p></div></div></div></section>
+
+<section class="band tint" id="search"><div class="in"><h2>Looking ahead: “if I go here, you go there”</h2><div class="two"><div>
+<p>Everything so far was playing <b>by feel</b>: one look at the board, one answer. A person does more. They think, “If I take that pawn, you take my knight. Hmm, no.” That is called <b>search</b>, and it makes the same AI much stronger. The model does not change at all.</p>
+<p>Remember our example, where the queen can give checkmate on f7? By feel, the finished AI misses it. It sees that a knight attacks its queen, and it wants to move her away. Let it look just one move ahead, and it finds the checkmate at once.</p>
+<ol><li><b>Try</b> each move on a board in its head.</li><li><b>Answer</b> for the other player, with the reply that is worst for us. A good opponent would find it.</li><li><b>Ask</b> the score head who is winning at the end of each line.</li><li><b>Pick</b> the move whose worst case is best.</li></ol>
+<p>This is called <b>minimax</b>. The score head is what makes it possible. We cannot play every line to the end of the game, so somebody has to say who is winning when we stop.</p>
+<h3>How many positions is that?</h3>
+<p>With about 28 legal moves in each position, looking 1 ahead means 28 positions, 2 ahead about 784, and 3 ahead about 21,952. So we need two tricks.</p>
+<p><b>Do not read on when it is already bad.</b> If you see that a move loses your queen, you do not need to know what else it does. This trick is called <b>alpha-beta pruning</b>. It gives exactly the same answer and skips most of the work. It works best when good moves come first, and the move head puts them first.</p>
+<p><b>Finish the captures.</b> If we stopped right after “my queen takes your pawn”, it would look like a free pawn, even when the queen is taken on the next move. So at the end of each line we play out the captures before we ask for a score.</p>
+<p><span class="k m">Measured</span> On 40 exam positions, looking 2 ahead took 409 positions on average. Without skipping it would have been 21,331. And when we switched off “finish the captures”, the AI scored only 9.5% against itself with the captures on.</p>
+</div><div><figure style="margin-top:0"><div class="row" style="margin:0 0 10px" id="spos"></div><div class="row" style="margin:0 0 12px" id="sbtn"><button type="button" data-i="0" aria-pressed="true">By feel</button><button type="button" data-i="1" aria-pressed="false">1 ahead</button><button type="button" data-i="2" aria-pressed="false">2 ahead</button><button type="button" data-i="3" aria-pressed="false">3 ahead</button></div><div id="spic" style="max-width:380px"></div><div class="sum" id="sout" style="margin-top:12px;max-width:380px"></div><figcaption id="ssay"></figcaption></figure>
+<dl><div><dt>Search</dt><dd>Looking ahead at possible moves and answers before choosing.</dd></div><div><dt>Search depth</dt><dd>How far ahead it looks. One step is one move by one player. (People also call this a ply.)</dd></div><div><dt>Minimax</dt><dd>Pick the move that is best for you when the other player answers with what is worst for you.</dd></div><div><dt>Alpha-beta pruning</dt><dd>Skipping lines that cannot change the answer.</dd></div></dl></div></div>
+<div class="why" style="margin-top:20px;max-width:760px"><h3>How much does looking ahead help?</h3><p>A lot. And 3 ahead scored 88% against 2 ahead. But each step also costs about 6 times more work: 56 positions for 1 ahead, 362 for 2 and 2,194 for 3, on average.</p><p class="wc">Points that the finished AI scored when it looks ahead, against itself playing by feel:</p><div class="wb"><div><p style="margin:0">1 ahead</p><span><i style="width:91.2%"></i></span><b>90.3%</b></div><div><p style="margin:0">2 ahead</p><span><i style="width:99.5%"></i></span><b>98.5%</b></div><div><p style="margin:0">3 ahead</p><span><i style="width:100.0%"></i></span><b>99.0%</b></div></div></div></div></section>
+
+<section class="band" id="strength"><div class="in"><h2>How strong is it, really?</h2><div class="two"><div>
+<p>Copying the teacher’s moves is one thing. Winning games is another. So we let the AI play matches. Every match starts from openings that the AI did not choose, and each opening is played twice, once with each color.</p>
+<p>Chess players measure strength with a number called <b>Elo</b>. If you are 200 points above someone, you score about 76% against them. If you are 400 above, about 91%.</p>
+<p>To get a number, we need someone with a known rating. Stockfish can play weaker on purpose, and its lowest setting is called 1320. We fixed that player at 1320 and worked out all others from 5,140 games.</p>
+<p>Looking 3 ahead, our AI scored 74% against that player and 51% against the 1600 level (200 games each). By feel it is far weaker. It loses most games against a program that only counts pieces and looks 1 ahead.</p><p>The test player matters too. We let Stockfish look at 30,000 positions for each move. With only 5,000 we would have looked better: 85% in place of 74%.</p>
+<p><b>Please read these numbers with care.</b> They are ratings among computer players, in our own test. They are not ratings on Chess.com or Lichess, or official ones. A person may find a weak spot and win much more often.</p>
+<dl><div><dt>Evaluation (eval)</dt><dd>Measuring how good a model is, away from the training itself.</dd></div><div><dt>Elo</dt><dd>A rating for players. Only the difference between two players has a meaning.</dd></div><div><dt>Error range</dt><dd>How far off a measured number could easily be by luck. More games make it smaller.</dd></div></dl>
+</div><div><div class="why"><h3>The ladder</h3><p class="wc">Estimated rating in our test, and the range it could easily be in:</p><div class="scroll"><table><thead><tr><th>Player</th><th class="n">Rating</th><th class="n">Range</th></tr></thead><tbody><tr style="background:#ffc52e33"><td><b>Our AI, looking 3 ahead</b></td><td class="n">1,550</td><td class="n">1,520 to 1,590</td></tr><tr><td>Stockfish, level 1600</td><td class="n">1,520</td><td class="n">1,470 to 1,570</td></tr><tr><td>Stockfish, level 1320 (the fixed point)</td><td class="n">1,320</td><td class="n">fixed</td></tr><tr style="background:#ffc52e33"><td><b>Our AI, looking 2 ahead</b></td><td class="n">1,300</td><td class="n">1,260 to 1,340</td></tr><tr><td>Counter, looking 3 ahead</td><td class="n">1,140</td><td class="n">1,090 to 1,190</td></tr><tr style="background:#ffc52e33"><td><b>Our AI, looking 1 ahead</b></td><td class="n">970</td><td class="n">910 to 1,020</td></tr><tr><td>Counter, looking 2 ahead</td><td class="n">880</td><td class="n">820 to 940</td></tr><tr><td>Counter, looking 1 ahead</td><td class="n">660</td><td class="n">590 to 720</td></tr><tr style="background:#ffc52e33"><td><b>Our AI, by feel</b></td><td class="n">420</td><td class="n">340 to 490</td></tr><tr><td>Random moves</td><td class="n">80</td><td class="n">−10 to 150</td></tr><tr style="background:#ffc52e33"><td><b>Our AI before training, by feel</b></td><td class="n">70</td><td class="n">−20 to 140</td></tr></tbody></table></div><p class="small">Yellow rows are our AI. “Counter” is a simple program with no learning: it adds up pieces (pawn 1, knight and bishop 3, rook 5, queen 9) and looks ahead.</p></div></div></div>
+<h3 style="font-size:26px;margin-top:34px">After each stage, playing by feel</h3><div class="scroll"><table><thead><tr><th>After</th><th class="n">Teacher’s move is its first choice</th><th class="n">Teacher’s move is in its top 3</th><th class="n">Its score is off by</th><th class="n">Rating in our test</th></tr></thead><tbody><tr><td>Before training</td><td class="n">7.6%</td><td class="n">19.5%</td><td class="n">0.52</td><td class="n">about 70</td></tr><tr><td>Stage 1, pretraining</td><td class="n">31.0%</td><td class="n">57.4%</td><td class="n">0.15</td><td class="n">about 420</td></tr><tr><td>Stage 2, fine-tuning</td><td class="n">31.2%</td><td class="n">57.2%</td><td class="n">0.15</td><td class="n">about 410</td></tr><tr><td>Stage 3, self-play</td><td class="n">30.9%</td><td class="n">56.6%</td><td class="n">0.15</td><td class="n">about 420</td></tr></tbody></table></div>
+<p>The score goes from −1 to +1, so being off by 0.1 is about the same as misjudging an even position by half a pawn. A move that throws away more than 0.3 on that scale is a big mistake. On exam positions, by feel, the untrained AI makes one in 33% of its moves, after stage 1 in 12.1%, and after stage 3 in 11.1%.</p></div></section>
+
+<section class="band tint" id="arena"><div class="in"><h2>The arena: who wins?</h2><p>Pick two players and a number of games, and watch. The games run on your device. Two games start from each opening, one for each side.</p><div id="match"></div>
+<h3>Can it beat GPT, GLM or Llama?</h3><p>We have not tested that yet, so we do not know. Those models learned chess only from text, without a board, and they sometimes give moves that are not allowed. You can find out with the shared arena in the <a href="https://github.com/jyothepro/learn-llm/tree/main/arena">learn-llm repo</a>, and with your own key. This page cannot reach other sites, so it cannot do it here.</p></div></section>
+
+<section class="band" id="files"><div class="in"><h2>Model files and checkpoints</h2><div class="two"><div>
+<p>When training ends, the whole AI is just a list of 1,319,681 numbers in a file. The code that uses them is short, and it never changes. If you copy the file, you have copied the AI.</p>
+<p>A <b>checkpoint</b> is a copy of the numbers that you save along the way, like saving a video game. We saved one after each stage. That is why you can play against the AI from any point of its life.</p>
+<div class="sum"><div><span>Before training</span><span>stage-0-untrained</span></div><div><span>After stage 1</span><span>stage-1-pretrained</span></div><div><span>After stage 2</span><span>stage-2-fine-tuned</span></div><div><span>After stage 3</span><span>stage-3-self-play</span></div></div>
+<p style="margin-top:12px">Each number takes 4 bytes, so 1,319,681 × 4 = about 5.3 million bytes. That is one or two photos on your phone.</p></div><div>
+<h3 style="margin-top:0">This page uses a smaller copy</h3><p>To make the page load faster, we rounded each weight to one of 255 steps. Then it fits in 1 byte in place of 4. This is called <b>quantization</b>, and it is also how people fit big language models onto a laptop.</p><p><span class="k m">Measured</span> Looking 2 ahead, the small copy scored 45% against the full one in 200 games. That is close enough to 50% that it may be luck. So if rounding costs strength, it is only a little.</p>
+<dl><div><dt>Checkpoint</dt><dd>A saved copy of a model’s numbers at one moment in training.</dd></div><div><dt>safetensors</dt><dd>A common file format for model numbers. It holds only numbers and a table of contents, and no code that could run.</dd></div><div><dt>Quantization</dt><dd>Storing each number with fewer bits, to make a model smaller and quicker.</dd></div></dl></div></div></div></section>
+
+<section class="band red" id="big"><div class="in"><h2>How do the big chess AIs do it?</h2>
+<p>The same ideas, with far more of everything.</p>
+<div class="vs"><div><b>AlphaZero</b><p>It started from random numbers and learned only from games against itself, about 44 million of them. It has a move head and a score head like ours, and it looks ahead in every move of its practice too. (<a href="https://arxiv.org/abs/1712.01815">DeepMind, 2017</a>)</p></div><div><b>No looking ahead</b><p>Another team trained a model with 270 million numbers on 10 million games, with scores from Stockfish. That is our stage 1, made huge. The authors report grandmaster-level play without any search. (<a href="https://arxiv.org/abs/2402.04494">DeepMind, 2024</a>)</p></div><div><b>AlphaGo</b><p>It played Go and learned in the order that we use: first copy good players, then practice against older versions of itself. After the practice games it beat the copying version in more than 80% of games. (<a href="https://www.cs.princeton.edu/courses/archive/spring16/cos598F/Google-go-nature16.pdf">Nature, 2016</a>)</p></div></div>
+<h3>And ChatGPT or Claude?</h3><p>Language models use the same loop too: guess, look at the right answer, take a small step. They also go through pretraining, fine-tuning and reinforcement learning.</p>
+<div class="scroll"><table><thead><tr><th>Idea</th><th>Our chess AI</th><th>A language model</th></tr></thead><tbody><tr><td>What goes in</td><td>780 yes-or-no numbers for a position</td><td>Pieces of text, called tokens</td></tr><tr><td>What comes out</td><td>A chance for each of 1,792 moves</td><td>A chance for each possible next token</td></tr><tr><td>Pretraining</td><td>5,984,914 quick cards</td><td>A very large amount of text</td></tr><tr><td>Fine-tuning</td><td>189,709 careful cards</td><td>Examples of good answers</td></tr><tr><td>Practice</td><td>Reward from a judge for each move</td><td>Reward for answers that people prefer, or that turn out right</td></tr><tr><td>Thinking longer</td><td>Looking ahead at moves</td><td>Writing out steps before the answer</td></tr></tbody></table></div></div></section>
+
+<section class="band" id="explain"><div class="in two"><div><h2>Explain it to someone else</h2>
+<p class="lede">“The AI is a long list of numbers that turns a chess board into a move. First it looked at millions of cards with a strong player’s moves on the back. Then it got better cards. Then it played against itself, tried several moves each time, and did more of what worked better than the others. And when it plays, it thinks a few moves ahead and asks itself: who is winning now?”</p></div>
+<div><h2>Check yourself</h2>
+<div data-quiz="That is its size. How well it plays has to be measured with games." style="margin-bottom:20px"><p><b>Our AI has 1,319,681 numbers inside. Does that tell you how well it plays?</b></p><div class="row" style="margin-top:0"><button type="button">Yes</button><button type="button" data-ok>No</button></div><output></output></div>
+<div data-quiz="A model can learn its own cards by heart. Only new cards show what it understands." style="margin-bottom:20px"><p><b>Why are the exam cards kept out of training?</b></p><div class="row" style="margin-top:0"><button type="button">To save time</button><button type="button" data-ok>To see if it learned ideas, not cards</button></div><output></output></div>
+<div data-quiz="Only moves above or below the average get a push." style="margin-bottom:20px"><p><b>In practice, a move scores exactly the average of its group. What happens to it?</b></p><div class="row" style="margin-top:0"><button type="button">A push up</button><button type="button" data-ok>No push</button></div><output></output></div>
+<div data-quiz="The numbers stay the same. It just uses them more often before it answers." style="margin-bottom:20px"><p><b>Looking 3 moves ahead makes the AI stronger. What changes inside the model?</b></p><div class="row" style="margin-top:0"><button type="button">Its weights get better</button><button type="button" data-ok>Nothing</button></div><output></output></div></div></div></section>
+
+<section class="band tint" id="numbers"><div class="in"><h2>All the numbers in one list</h2><p>Each number, and where it comes from.</p><div class="num"><p><strong>780 inputs</strong> <span class="k c">Counted</span> 12 kinds of pieces × 64 squares + 4 castling rights + 8 en passant columns.</p><p><strong>1,792 move scores</strong> <span class="k c">Counted</span> 1,456 “from, to” pairs for a queen + 336 for a knight.</p><p><strong>512 neurons</strong> <span class="k p">Our choice</span> Bigger was better, but with less gain each time.</p><p><strong>1,319,681 numbers</strong> <span class="k c">Counted</span> 780 × 512 + 512 + 512 × 1,792 + 1,792 + 512 + 1.</p><p><strong>4.8 × 10<sup>44</sup> positions</strong> <span class="k s">From a source</span> John Tromp’s estimate of the legal positions in chess.</p><p><strong>41,812,668 lines of play</strong> <span class="k m">Measured</span> Counted by our referee from six positions, and equal to Stockfish’s counts.</p><p><strong>5,984,914 quick cards</strong> <span class="k p">Our choice</span> What Stockfish could make in about 35 minutes, looking at 400 positions for each card in the first half and 1,000 in the second.</p><p><strong>189,709 careful cards</strong> <span class="k p">Our choice</span> What it could make in 15 minutes, looking at 10,000 positions for each.</p><p><strong>19,660 exam cards</strong> <span class="k p">Our choice</span> 19,917 made in 90 seconds, minus 225 that were also in the training cards and 32 doubles.</p><p><strong>0.00184</strong> <span class="k s">From a source</span> Turns the teacher’s score into −1 to +1: tanh(0.00184 × score), where 100 is one pawn. It comes from a <a href="https://lichess.org/page/accuracy">formula by Lichess</a>, based on games of players rated 2300.</p><p><strong>0.1, the size of the first weights</strong> <span class="k p">Our choice</span> Ten times more or less was a little worse. The weights into the two heads start at 0.01, so that all moves begin with nearly the same chance. We did not test other values for those.</p><p><strong>512 cards in a batch</strong> <span class="k p">Our choice</span> A common size. We did not test others.</p><p><strong>4 times through the quick cards</strong> <span class="k p">Our choice</span> About 24 million looks, in 36 minutes. We did not test fewer or more.</p><p><strong>0.001 to 0.00005, learning rate in stage 1</strong> <span class="k p">Our choice</span> Big steps first, small ones at the end. We tested the start value, not the end value.</p><p><strong>0.0001 to 0.000005, learning rate in stage 2</strong> <span class="k p">Our choice</span> Picked from 5 settings, tested on careful cards that we had kept aside. All five were about equal.</p><p><strong>2 times through the careful cards</strong> <span class="k p">Our choice</span> 6 times made it learn the cards by heart.</p><p><strong>64,000 practice games</strong> <span class="k p">Our choice</span> 4,000 steps with 16 games each. That took 22 minutes, and the average score of its tries was still rising slowly.</p><p><strong>8 tries</strong> <span class="k p">Our choice</span> Enough to compare. Not tested.</p><p><strong>1,024 careful cards in each practice step, counted at 3%</strong> <span class="k p">Our choice</span> So that it does not forget. Heavier weights held it back in our first tries.</p><p><strong>200 moves, the longest practice game</strong> <span class="k p">Our choice</span> Counting the moves of both sides. After that the game stops, so that no game goes on forever.</p><p><strong>7.0%</strong> <span class="k c">Counted</span> How often a random legal move is the teacher’s move, on the exam cards.</p><p><strong>31.0%, 31.2%, 30.9%</strong> <span class="k m">Measured</span> How often the favorite move is the teacher’s move, after stages 1, 2 and 3.</p><p><strong>27.8 legal moves</strong> <span class="k m">Measured</span> The average on the exam cards.</p><p><strong>1320</strong> <span class="k s">From a source</span> The lowest strength setting of Stockfish 16. We use it as the fixed point of our ratings.</p><p><strong>5.3 MB</strong> <span class="k c">Counted</span> 1,319,681 numbers × 4 bytes.</p></div></div></section>
+<section class="band" id="words"><div class="in"><h2>All the words in one list</h2><div class="num"><p><strong>Accuracy</strong> The share of exam cards where the model’s first choice is the teacher’s move.</p><p><strong>Activation</strong> The number that comes out of a neuron for one position.</p><p><strong>Advantage</strong> How much better a try was than what you expected. Here: better than the average of its group.</p><p><strong>Alpha-beta pruning</strong> Skipping lines that cannot change the answer.</p><p><strong>Architecture</strong> The shape of the network: how many layers, how wide, and what connects to what. People choose it. Training does not change it.</p><p><strong>Backpropagation (backward pass)</strong> The method that works out every gradient, from the loss back to the first layer.</p><p><strong>Batch</strong> The examples that share one step. Ours has 512.</p><p><strong>Bias</strong> A number that is added every time. It sets how much a neuron must see before it speaks.</p><p><strong>Catastrophic forgetting</strong> Losing old skills while learning new ones. That is why the AI also looks at some careful cards again between its games.</p><p><strong>Checkpoint</strong> A saved copy of a model’s numbers at one moment in training.</p><p><strong>Credit assignment</strong> The problem of deciding which moves deserve the reward, when the reward comes only at the end.</p><p><strong>Cross-entropy</strong> The name of the move loss. Language models are trained with it too.</p><p><strong>Dataset</strong> All the examples together. Ours is three boxes of cards.</p><p><strong>Depth</strong> How many layers there are, one after the other. Ours has 1 hidden layer.</p><p><strong>Distillation</strong> When a small model learns by copying a bigger, stronger one. That is what stages 1 and 2 do.</p><p><strong>Elo</strong> A rating for players. Only the difference between two players has a meaning.</p><p><strong>Epoch</strong> Once through all the cards.</p><p><strong>Error range</strong> How far off a measured number could easily be by luck. More games make it smaller.</p><p><strong>Evaluation (eval)</strong> Measuring how good a model is, away from the training itself.</p><p><strong>Exploration</strong> Trying moves that do not look best yet. Rolling a dice does this.</p><p><strong>Feature</strong> One of those input numbers. “My queen is on h5” is a feature.</p><p><strong>Generalization</strong> Doing well on examples you have never seen. In chess nearly every position is new after a few moves, so this is everything.</p><p><strong>Gradient</strong> For one parameter: how fast the loss rises when you raise it. The sign gives the direction, the size gives the strength.</p><p><strong>GRPO</strong> Group relative policy optimization: try a group of answers, and compare each one with the average of its group. It was made for training language models. Ours is a simple version of the same idea.</p><p><strong>Head</strong> The last part of a model that gives one kind of answer. Two heads can share the same neurons.</p><p><strong>Hidden layer</strong> The neurons between the input and the output. You never see their numbers when you play.</p><p><strong>Hyperparameter</strong> A setting that people choose before training, such as the learning rate or the number of neurons.</p><p><strong>Inference</strong> Using the model without changing it. Each time the AI makes a move against you, that is inference.</p><p><strong>Input encoding</strong> The way you write a real thing as numbers. Here: 780 ones and zeros for a position.</p><p><strong>Label (target)</strong> The right answer for an example. Here: the teacher’s move and the teacher’s score.</p><p><strong>Learning rate</strong> The number that sets the size of each step.</p><p><strong>Legal move</strong> A move that the rules allow. It may still be a terrible move.</p><p><strong>Logits</strong> The raw scores that come out of the network, before softmax.</p><p><strong>Loss</strong> One number that says how wrong the model was. Training tries to make it smaller.</p><p><strong>Mask</strong> A step that removes choices that are not allowed, before the AI picks one.</p><p><strong>Minimax</strong> Pick the move that is best for you when the other player answers with what is worst for you.</p><p><strong>Model</strong> A chain of sums that turns an input into an output. Here: a chess position into a move.</p><p><strong>Natural log (ln)</strong> It undoes e. ln(9) asks: “e to which power gives 9?” The answer is 2.197. Your phone’s calculator has an ln button.</p><p><strong>Neuron (hidden unit)</strong> A small unit that adds up weighted inputs and passes the total on.</p><p><strong>One-hot</strong> A group of numbers where at most one is 1 and the rest are 0, like the 12 questions about one square.</p><p><strong>Optimizer</strong> The part that takes the step. Plain gradient descent is one. Adam is another.</p><p><strong>Parameters</strong> The numbers inside a model that training can change. This one has 1,319,681.</p><p><strong>Policy</strong> The move head’s full answer: a chance for every move.</p><p><strong>Policy gradient</strong> The family of methods that push the chances of moves up or down by reward. GRPO and REINFORCE both belong to it.</p><p><strong>Pretraining</strong> The first and longest stage: learning from a very large pile of examples.</p><p><strong>Quantization</strong> Storing each number with fewer bits, to make a model smaller and quicker.</p><p><strong>Reinforcement learning (RL)</strong> Learning by trying things and getting a score, not by being shown the answer.</p><p><strong>ReLU</strong> The rule “below zero becomes zero”. Short for rectified linear unit.</p><p><strong>Reward</strong> The score that a try gets. Here it comes from the judge, for each move.</p><p><strong>Reward model</strong> A model that gives the reward. Chatbots are trained with one too: it scores their answers. Ours is the judge.</p><p><strong>safetensors</strong> A common file format for model numbers. It holds only numbers and a table of contents, and no code that could run.</p><p><strong>Search</strong> Looking ahead at possible moves and answers before choosing.</p><p><strong>Search depth</strong> How far ahead it looks. One step is one move by one player. (People also call this a ply.)</p><p><strong>Self-play</strong> Practice where the model plays against itself.</p><p><strong>Softmax</strong> The step that turns logits into chances. It raises the number e, about 2.718, to each logit, then divides by the total.</p><p><strong>Squared error</strong> The name of the score loss: the difference, times itself.</p><p><strong>Supervised fine-tuning (SFT)</strong> Training a model that already knows a lot on a smaller set of better examples.</p><p><strong>Tanh</strong> A curve (say “tan-h”) that squeezes any number to between −1 and +1.</p><p><strong>Test set</strong> Examples that are kept out of training, to see if the model learned ideas or just learned the cards by heart.</p><p><strong>Training</strong> Changing the parameters so that the outputs get better.</p><p><strong>Training set</strong> The examples that the model learns from.</p><p><strong>Value</strong> The score head’s answer: who is winning, and how clearly.</p><p><strong>Vector</strong> A list of numbers in a fixed order. The encoded position is a vector of length 780.</p><p><strong>Weight</strong> How strongly one number pushes the next one, up or down. Most parameters are weights.</p><p><strong>Width</strong> How many neurons are in one layer. Ours is 512 wide.</p></div></div></section>
+<section class="band tint" id="real"><div class="in"><h2>What is real here</h2>
+<p><b>Real:</b> the model and all of its numbers, the training, and every game. When you play, the model runs on your device.</p>
+<p><b>Helped by ordinary code:</b> the referee makes the list of legal moves and knows when a game is over. The search tries moves and answers. Stockfish wrote the backs of the cards, and it never helps during a game.</p>
+<p><b>Not a perfect test:</b> The exam cards come from games that Stockfish played with random moves mixed in, not from games between people. We ran most of the “why” tests only once. The one that we ran twice gave 22.8% both times, but we would call a gap of less than 1 point too close to tell. The page was tried in a real Chrome browser at phone and computer size, but not on a real phone.</p>
+<p><b>Do it yourself:</b> all the code, the cards and the model files are in the <a href="https://github.com/jyothepro/learn-llm/tree/main/chess">chess folder of the learn-llm repo</a>.</p></div></section>
+<script>window.LESSON={"neurons":[221,497,113,295,95,96,4,42,239,323,329,187,436,492,429,5,36,152,335,236,288,194,342,222],"heads":[{"moves":[["h6",4.508339735045518],["g5",4.496244211462046],["Be7",4.192187752399159],["dxc6",4.190010849354751],["Nf6",4.172611519818443],["bxc6",4.118875048414932]],"rest":20,"restP":74.32173088350515,"score":-0.006801211241991658},{"moves":[["dxc6",74.6927185167716],["bxc6",22.59856814610829],["Nf6",0.8280345108108699],["Bc5",0.2677048607701221],["f6",0.25848519234686296]],"rest":21,"restP":1.3544887731922444,"score":-0.04247363135489215},{"moves":[["dxc6",80.40768508345303],["bxc6",17.57140654446903],["Nf6",0.6555367644857045],["Bc5",0.24761723084990847],["Ne7",0.20813650962073008]],"rest":21,"restP":0.9096178671215966,"score":-0.08562934327982312},{"moves":[["dxc6",92.49360508890499],["bxc6",7.48847165470532],["Nf6",0.0038085959409610336],["Bc5",0.0034566004206068655],["Ne7",0.003295555505078709]],"rest":21,"restP":0.007362504523044322,"score":-0.1564349602850791}],"search":[{"fen":"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4","name":"The checkmate","steps":[{"move":"Qe2","from":39,"to":12,"looks":1,"score":"about even","say":"By feel, the AI moves its queen to safety, because the knight on f6 attacks it. It misses the checkmate."},{"move":"Qxf7#","from":39,"to":53,"looks":53,"score":"checkmate","line":"Qxf7#","say":"Now it tries every move once, and one of them ends the game: the queen takes on f7. The bishop on c4 guards the queen, so the king cannot take her."},{"move":"Qxf7#","from":39,"to":53,"looks":53,"score":"checkmate","line":"Qxf7#","say":"The same. Once it has found a checkmate, it stops looking."},{"move":"Qxf7#","from":39,"to":53,"looks":53,"score":"checkmate","line":"Qxf7#","say":"The same again."}]},{"fen":"4kb1r/4ppp1/1p6/2rPp2p/3pn3/R7/1P2B1PP/2BK3R b k - 1 1","name":"The fork","steps":[{"move":"Rxd5","from":34,"to":35,"looks":1,"score":"much better","say":"Black is to move, and we see the board from Black’s side. By feel, the AI takes a pawn with its rook. That is not bad, but it misses something much better."},{"move":"Nf2+","from":28,"to":13,"looks":46,"score":"much better","line":"Nf2+, Kd2, Nxh1","say":"With one step of looking ahead it finds a fork: the knight attacks the king and the rook at the same time. The king must step away, and then the knight takes the rook."},{"move":"Nf2+","from":28,"to":13,"looks":165,"score":"much better","line":"Nf2+, Kd2, Nxh1","say":"It finds the same move and looks at more answers before it is sure."},{"move":"Nf2+","from":28,"to":13,"looks":845,"score":"much better","line":"Nf2+, Kd2, Nxh1","say":"The same move again, after looking at many more positions. When the best move stays the same, looking deeper costs time and changes nothing."}]}],"take":"r1bqkbnr/1ppp1ppp/p1B5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4","starts":["rnbqkbnr/1ppppp2/6p1/p5Pp/8/N7/PPPPPP1P/R1BQKBNR w KQkq - 0 4","rnbqkbnr/pp1ppp1p/6p1/2p5/P7/8/1PPPPPPP/RNBQKBNR w KQkq - 0 4","rnbqkbnr/pp2pp1p/2pp2p1/8/2P5/5NP1/PP1PPP1P/RNBQKB1R w KQkq - 0 4","rnb1kbnr/p1ppqppp/1p2p3/8/3P4/5P2/PPP1PKPP/RNBQ1BNR w kq - 0 4","rnb1kbnr/ppppqpp1/4p2p/8/8/1P4PN/P1PPPP1P/RNBQKB1R w KQkq - 0 4","r1bqkbnr/pppp1pp1/n3p2p/8/PP2P3/8/2PP1PPP/RNBQKBNR w KQkq - 1 4","rnbqkbnr/pp2ppp1/3p4/2p2P1p/3P4/8/PPP1P1PP/RNBQKBNR w KQkq c6 0 4","rnbqkb1r/pp1pppp1/5n1p/2p5/P7/2PP4/1P2PPPP/RNBQKBNR w KQkq c6 0 4","rnbqkbnr/p1pp1pp1/4p3/1p5p/5P1P/N7/PPPPP1P1/R1BQKBNR w KQkq - 0 4","rnbqkb1r/ppp2ppp/7n/3pp3/8/2NP4/PPPQPPPP/R1B1KBNR w KQkq d6 0 4","rnbqkb1r/p1p1pppp/1p1p3n/8/5P2/6PP/PPPPP3/RNBQKBNR w KQkq - 0 4","rnbqkbnr/ppp2pp1/7p/3pp3/2N3P1/8/PPPPPP1P/R1BQKBNR w KQkq e6 0 4","rnbqkb1r/pppp1ppp/2n1p3/8/5P2/7P/PPPPP1P1/RNBQKBNR w KQkq - 1 4","rnb1kbnr/ppppqp1p/4p1p1/8/P6P/3P4/1PP1PPP1/RNBQKBNR w KQkq - 0 4","rnbqkbnr/ppppp3/7p/5pp1/8/4P2N/PPPPKPPP/RNBQ1B1R w kq g6 0 4","r1bqkbnr/1ppp1ppp/2n5/p3p3/P3P3/7N/1PPP1PPP/RNBQKB1R w KQkq e6 0 4","r1bqkbnr/ppp1pppp/2n5/3p4/8/P2PP3/1PP2PPP/RNBQKBNR w KQkq - 0 4","rnbqkb1r/1ppppp1p/p5pn/8/8/3PP3/PPP1KPPP/RNBQ1BNR w kq - 1 4","rnbqkbnr/1pp1pppp/8/p7/P2p4/5N1P/1PPPPPP1/RNBQKB1R w KQkq - 0 4","rnbqkb1r/pppppp2/5n2/6pp/P7/1P3P2/2PPP1PP/RNBQKBNR w KQkq g6 0 4","rnbqkbnr/1ppppp2/6p1/p6p/2P5/3P1P2/PP2P1PP/RNBQKBNR w KQkq - 0 4","r1bqkbnr/pppppp2/n5pp/8/8/PP1P4/2P1PPPP/RNBQKBNR w KQkq - 0 4","rnbqkbnr/p1pp2pp/5p2/1p2p3/1P6/N4P2/P1PPP1PP/R1BQKBNR w KQkq e6 0 4","r1bqkbnr/p1pppp1p/n5p1/1p6/1P6/3PB3/P1P1PPPP/RN1QKBNR w KQkq - 2 4","rnbqkbnr/ppp1pp2/3p2p1/7p/7P/5PP1/PPPPP3/RNBQKBNR w KQkq - 0 4","r1bqkb1r/pp1ppppp/n4n2/2p1N3/6P1/8/PPPPPP1P/RNBQKB1R w KQkq c6 0 4","rnbqkbnr/p3pppp/3p4/1pp5/8/1PP4P/P2PPPP1/RNBQKBNR w KQkq - 0 4","rnbqkbnr/pp1ppp2/2p3p1/7p/8/1QP4P/PP1PPPP1/RNB1KBNR w KQkq h6 0 4","rnbqkbnr/p2p1ppp/1p2p3/2p5/P1P4P/8/1P1PPPP1/RNBQKBNR w KQkq - 0 4","rnbqkbnr/pp1ppp2/2p3p1/7p/P7/1P3P2/2PPP1PP/RNBQKBNR w KQkq - 0 4","rnb1kbnr/ppppqpp1/4p3/4P2p/6P1/8/PPPP1P1P/RNBQKBNR w KQkq h6 0 4","rnbqkb1r/pppppp1p/6p1/5n2/5P2/6PN/PPPPP2P/RNBQKB1R w KQkq - 2 4","r1bqkb1r/ppp1pppp/2n2n2/3pN3/7P/8/PPPPPPP1/RNBQKB1R w KQkq - 2 4","rnbqkbnr/3ppppp/p7/1pp5/8/P7/1PPPPPPP/RNBQKBNR w KQkq c6 0 4","rnbqkbr1/pppp1ppp/7n/4p3/1P5P/2P5/P2PPPP1/RNBQKBNR w KQq - 1 4","rnbqkbnr/1pp1pp1p/3p2p1/p7/3P4/P3P3/1PP2PPP/RNBQKBNR w KQkq a6 0 4","rnb1kbnr/pp2pppp/3p4/q1p5/3P4/2N4N/PPP1PPPP/R1BQKB1R w KQkq - 0 4","rnbqkbn1/pppp1pp1/4p2r/7p/2P2P1P/8/PP1PP1P1/RNBQKBNR w KQq - 1 4","r1bqkbnr/pppp2pp/2n1p3/5p2/P7/2P2N2/1P1PPPPP/RNBQKB1R w KQkq - 2 4","rnbqkbnr/1pp1pp1p/p2p4/6p1/6P1/2P2P2/PP1PP2P/RNBQKBNR w KQkq g6 0 4","rnbqkbnr/1pppp1pp/8/5p2/p4P2/1P5P/P1PPP1P1/RNBQKBNR w KQkq - 0 4","rnbqkbnr/ppp1pp1p/6p1/3p4/8/2N1P3/PPPPNPPP/R1BQKB1R w KQkq - 0 4","rnbqkbnr/pp1pp1p1/5p2/2p4p/8/3P1N2/PPP1PPPP/RNBQKBR1 w Qkq c6 0 4","rnbqkbnr/1ppp2pp/p3pp2/8/5P2/8/PPPPP1PP/RNBQKBNR w KQkq - 0 4","rnbqkb1r/ppp2ppp/3ppn2/8/P1P5/8/1P1PPPPP/RNBQKBNR w KQkq - 0 4","r1bqkbnr/ppp1ppp1/2np4/7p/P6P/2P5/1P1PPPP1/RNBQKBNR w KQkq - 1 4","rnbqkbnr/1p1pp1pp/2p5/p4p1P/8/N7/PPPPPPP1/R1BQKBNR w KQkq f6 0 4","rnbqkbnr/p1p1pp1p/6p1/1p1p4/6P1/3P1N2/PPP1PP1P/RNBQKB1R w KQkq b6 0 4","rnbqkbnr/pp1pp1pp/5p2/8/2pP4/5P2/PPPKP1PP/RNBQ1BNR w kq - 0 4","rnbqk1nr/pppp2pp/3b4/4pp2/1P6/5P2/PBPPP1PP/RN1QKBNR w KQkq f6 0 4","r1bqkbnr/pp1npppp/3p4/2p2P2/3P4/8/PPP1P1PP/RNBQKBNR w KQkq - 1 4","rnbqkbnr/2pp1ppp/pp6/4p3/8/2PP3P/PP2PPP1/RNBQKBNR w KQkq - 0 4","r1bqkbnr/1pp1pppp/p1np4/8/1P6/2N1P3/P1PP1PPP/R1BQKBNR w KQkq - 0 4","r1bqk1nr/pppp1ppp/2n1p3/2b3N1/8/7P/PPPPPPP1/RNBQKB1R w KQkq - 3 4","rnbqkbnr/pp1p2pp/4pp2/2p5/2N5/1P6/P1PPPPPP/R1BQKBNR w KQkq - 0 4","rn1qkbnr/p1pp1ppp/bp2p3/8/2P5/3P1P2/PP2P1PP/RNBQKBNR w KQkq - 1 4","rnb1kbnr/pppqp1pp/5p2/3p4/8/2P1P2N/PP1P1PPP/RNBQKB1R w KQkq - 0 4","rnbqkb1r/p2ppppp/2p2n2/1p6/2P1P1Q1/8/PP1P1PPP/RNB1KBNR w KQkq - 2 4","r1bqkb1r/1ppppppp/n4n2/p7/PP6/2P5/3PPPPP/RNBQKBNR w KQkq - 1 4","r1bqkbnr/1ppppp1p/p1n5/6p1/P4P2/8/1PPPP1PP/RNBQKBNR w KQkq - 0 4","1nbqkb1r/rppppppp/5n2/p7/7P/8/PPPPPPP1/RNBQKBNR w KQk - 4 4","rnbqkb1r/1pp1pppp/3p1n2/p7/N7/5P2/PPPPP1PP/R1BQKBNR w KQkq - 0 4","rnbqkbnr/pp2p1pp/2pp1p2/8/P7/3P1P2/1PP1P1PP/RNBQKBNR w KQkq - 0 4","1nbqkbnr/rppppp1p/6p1/p7/6P1/2P4B/PP1PPP1P/RNBQK1NR w KQk - 0 4","rnbqkbnr/2ppppp1/p7/1p5p/7P/2NP4/PPP1PPP1/R1BQKBNR w KQkq h6 0 4","rnbqkb1r/1ppp1ppp/7n/p3p3/1P6/P1N5/2PPPPPP/R1BQKBNR w KQkq e6 0 4","rnbqkbnr/1p1ppp1p/2p5/p5p1/6P1/PP6/2PPPP1P/RNBQKBNR w KQkq a6 0 4","rnbqk1nr/1pppppbp/p7/6p1/6P1/P6N/1PPPPP1P/RNBQKB1R w KQkq - 0 4","r1bqkbnr/ppppp2p/n5p1/5p2/2PP4/8/PP1KPPPP/RNBQ1BNR w kq f6 0 4","rnbqkb1r/1p1ppppp/5n2/p1p5/5P2/P5P1/1PPPP2P/RNBQKBNR w KQkq - 1 4","rnbqkbnr/ppp2pp1/4p2p/3p4/2P2P2/6P1/PP1PP2P/RNBQKBNR w KQkq - 0 4","rnbqkbnr/pppp1ppp/4p3/8/P7/4P2P/1PPP1PP1/RNBQKBNR w KQkq - 0 4","rnbqkbnr/p1ppp1p1/5p2/1p5p/8/1P5P/P1PPPPPR/RNBQKBN1 w Qkq - 0 4","rnbqkbnr/1p1pppp1/8/p1p4p/5P2/3BP3/PPPP2PP/RNBQK1NR w KQkq h6 0 4","r1bqkb1r/ppp1pppp/2n4n/3p4/Q1P5/8/PP1PPPPP/RNB1KBNR w KQkq - 2 4","rnbqkb1r/ppppp1pp/7n/5p2/4PPQ1/8/PPPP2PP/RNB1KBNR w KQkq - 0 4","rn1qkbnr/ppp1pppp/8/3p1b2/7P/3PP3/PPP2PP1/RNBQKBNR w KQkq - 0 4","rn1qkb1r/pbpppppp/5n2/1p6/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 1 4","rnbqkbnr/1pp2ppp/p2pp3/8/8/1PP2P2/P2PP1PP/RNBQKBNR w KQkq - 0 4","rnbq1b1r/ppppkppp/5n2/4p3/7P/5PP1/PPPPP3/RNBQKBNR w KQ - 1 4","r1bqkbnr/ppp1ppp1/2np4/7p/8/N1P2P2/PP1PP1PP/R1BQKBNR w KQkq h6 0 4","rnbqkbnr/p2ppppp/2p5/8/1p1N4/6P1/PPPPPP1P/RNBQKB1R w KQkq - 0 4","rnbqkbnr/p1pp1ppp/8/4p3/1pP1P3/1Q6/PP1P1PPP/RNB1KBNR w KQkq - 0 4","rnbqkbnr/pp1ppp2/6pp/1Pp5/8/7P/P1PPPPP1/RNBQKBNR w KQkq c6 0 4","rnbqkbnr/p1pp1pp1/8/1p2p2p/1PP2P2/8/P2PP1PP/RNBQKBNR w KQkq b6 0 4","r1bqkbnr/ppppp1pp/5p2/4n3/1P6/3PB3/P1P1PPPP/RN1QKBNR w KQkq - 3 4","rnbqkb1r/p1pppppp/1p6/3n4/5P2/P6P/1PPPP1P1/RNBQKBNR w KQkq - 1 4","rnbqkb1r/pppp1pp1/4pn1p/8/4P3/1P5N/P1PP1PPP/RNBQKB1R w KQkq - 0 4","rnbqkbnr/pp1pp2p/2p3p1/5p2/8/1P2P1P1/P1PP1P1P/RNBQKBNR w KQkq - 0 4","rnb1kb1r/pp1ppppp/1qp2n2/8/7P/2N5/PPPPPPP1/R1BQKBNR w KQkq - 1 4","rnbqkb1r/pp1pp1pp/5p1n/2p5/8/N4P2/PPPPPKPP/R1BQ1BNR w kq c6 0 4","r1bqkbnr/1ppppppp/2n5/8/p2P2P1/N7/PPP1PP1P/R1BQKBNR w KQkq - 1 4","rnbqkbnr/pp1p1ppp/8/2p1p3/1P6/N5P1/P1PPPP1P/R1BQKBNR w KQkq e6 0 4","rnbqkb1r/1ppppppp/p7/8/2P3n1/NP6/P2PPPPP/R1BQKBNR w KQkq - 0 4","1rbqkbnr/ppppp1pp/n7/5p2/8/2P5/PP1PPPPP/RNBQKBNR w KQk - 1 4","rnbqkbnr/2pp1ppp/p3p3/1p2N3/8/2P5/PP1PPPPP/RNBQKB1R w KQkq - 0 4","rnbqkb1r/pp1p1ppp/2p4n/4p3/P7/8/1PPPPPPP/RNBQKBNR w KQkq - 2 4","rnbqkbnr/pppp2pp/8/4pp2/8/1P1PP3/P1P2PPP/RNBQKBNR w KQkq - 0 4","r1bqkbnr/pppp1pp1/n6p/4p3/8/NP5N/P1PPPPPP/R1BQKB1R w KQkq e6 0 4","rnbqkb1r/pp2pppp/5n2/2pp4/8/PP2P3/2PP1PPP/RNBQKBNR w KQkq c6 0 4","r1bqkb1r/pppppp1p/n4n2/6p1/P1P5/8/1PQPPPPP/RNB1KBNR w KQkq - 3 4","rnbqkbnr/1pppppp1/8/p6p/8/1P2PP2/P1PP2PP/RNBQKBNR w KQkq - 0 4","rnbqkb1r/pppppp2/5npp/8/8/BP3P2/P1PPP1PP/RN1QKBNR w KQkq - 0 4","r1bqkbn1/ppppppp1/n6r/7p/7P/N6R/PPPPPPP1/R1BQKBN1 w Qq - 2 4","r1bqkbnr/2pppppp/p1n5/1p6/8/3PP2N/PPP2PPP/RNBQKB1R w KQkq b6 0 4","r1bqkbnr/p1ppp1pp/1pn5/5p2/1P6/3PP3/P1P2PPP/RNBQKBNR w KQkq - 0 4","rnbqkbnr/pp3ppp/2pp4/4p3/8/3BPN2/PPPP1PPP/RNBQK2R w KQkq - 0 4","rnbqkbnr/ppp1p2p/5p2/3p2p1/7N/6P1/PPPPPP1P/RNBQKB1R w KQkq d6 0 4","rnb1kbnr/p1pp1ppp/4pq2/1p6/8/2P4P/PPQPPPP1/RNB1KBNR w KQkq - 2 4","rnbqk2r/pppppp1p/5npb/8/8/5N1P/PPPPPPPR/RNBQKB2 w Qkq - 4 4","rnb1kbnr/ppqp1ppp/2p1p3/8/7P/P5P1/1PPPPP2/RNBQKBNR w KQkq - 1 4","rnbqkb1r/pppp1ppp/4p3/5n2/8/2P5/PP1PPPPP/RNBQKBNR w KQkq - 1 4","rnbqkbnr/p2pppp1/1p5p/2p5/3P4/4BP2/PPP1P1PP/RN1QKBNR w KQkq c6 0 4","rnb1kbnr/ppqpp1pp/5p2/2p5/8/1PN5/P1PPPPPP/1RBQKBNR w Kkq - 2 4","rnbqkb1r/p1p1pppp/7n/1p1p4/8/4P2P/PPPP1PPR/RNBQKBN1 w Qkq - 2 4","r1bqkbnr/1pppp1pp/2n2p2/p7/5P2/2PP4/PP2P1PP/RNBQKBNR w KQkq a6 0 4","rnbqkb1r/ppp1p1pp/3p3n/5p1P/1P6/8/P1PPPPP1/RNBQKBNR w KQkq f6 0 4","r1bqk1nr/pppp1ppp/2n5/4p3/1b2PP2/3P4/PPP3PP/RNBQKBNR w KQkq - 1 4","rnbqkbnr/pp1p2pp/4pp2/2p5/8/P1N2P2/1PPPP1PP/R1BQKBNR w KQkq c6 0 4","rnbqkb1r/pppp1pp1/4p2n/7p/P6P/7N/1PPPPPP1/RNBQKB1R w KQkq - 0 4","r1b1kbnr/pp1ppppp/1qn5/2p5/5P2/N5P1/PPPPP2P/R1BQKBNR w KQkq - 1 4","rnbqkbnr/1pp1pp1p/p5p1/3p4/4P3/1P4P1/P1PP1P1P/RNBQKBNR w KQkq - 0 4","rnbqkbnr/ppp1pppp/8/3p4/8/P4N2/1PPPPPP1/RNBQKB1R w KQkq - 2 4","rnbqkbnr/p1pp1pp1/1p2p3/7p/8/3BP1P1/PPPP1P1P/RNBQK1NR w KQkq - 0 4","r1bqkbnr/pppnp1pp/3p4/5p2/1P6/P2P4/2P1PPPP/RNBQKBNR w KQkq - 1 4","rnbqkb1r/1pp1pppp/p6n/3p4/4P3/P7/RPPP1PPP/1NBQKBNR w Kkq - 1 4","rnbqkb1r/pppp1p1p/4p1pn/8/6P1/N2P4/PPP1PP1P/R1BQKBNR w KQkq - 1 4","rnbqkb1r/ppp1ppp1/3p1n1p/8/8/1P3N2/P1PPPPPP/RNBQKBR1 w Qkq - 0 4","rnbqkbnr/1ppp1p1p/4p3/p5p1/Q1P5/7N/PP1PPPPP/RNB1KB1R w KQkq a6 0 4","rnbqkbnr/1ppppp1p/6p1/8/p1P1P3/8/PP1PQPPP/RNB1KBNR w KQkq - 0 4","r1bqk1nr/ppppppbp/n5p1/8/4P3/2N3P1/PPPP1P1P/R1BQKBNR w KQkq - 3 4","rnb1kbnr/ppq1pppp/8/2pp4/8/1N6/PPPPPPPP/RNBQKB1R w KQkq - 2 4","r1bqkbnr/pppppppp/5B2/8/2n5/1P6/P1PPPPPP/RN1QKBNR w KQkq - 5 4","rnb1kbnr/pppp1pp1/7p/4p3/2P4q/P6N/1P1PPPPP/RNBQKB1R w KQkq - 1 4","rnb1kbnr/ppp1ppp1/3q3p/3p4/8/2N3PP/PPPPPP2/R1BQKBNR w KQkq - 2 4","rnbqkb1r/1ppppppp/8/p2n4/8/2P4N/PP1PPPPP/RNBQKBR1 w Qkq - 1 4","rnb1kbnr/ppqp1ppp/4p3/2p5/8/4PN2/PPPPQPPP/RNB1KB1R w KQkq - 2 4","rnbqkbnr/ppp1p1pp/5p2/3p4/5P2/1P4P1/P1PPP2P/RNBQKBNR w KQkq - 0 4","rnbqkbnr/pp1p2pp/8/2p1pp2/6P1/P6N/1PPPPP1P/RNBQKB1R w KQkq e6 0 4","rnbqk1nr/pppp1ppp/3b4/8/1P1p4/5N2/P1P1PPPP/RNBQKB1R w KQkq - 0 4","rnbqkbnr/ppppppp1/7p/5P2/8/P7/1PPPP1PP/RNBQKBNR w KQkq - 0 4","r1bqkbnr/pp1pppp1/n1p5/7p/1P6/7P/P1PPPPPR/RNBQKBN1 w Qkq h6 0 4","rnbqkbnr/ppp1pp2/6p1/3p3p/8/2N2N1P/PPPPPPP1/R1BQKB1R w KQkq d6 0 4","rn1qkbnr/pbppp1pp/8/1p3p2/2P4P/8/PP1PPPPR/RNBQKBN1 w Qkq - 1 4","rnbqkbnr/1pp1p1pp/p4p2/3p4/P7/4P3/1PPPBPPP/RNBQK1NR w KQkq - 0 4","rnbqkbnr/pp2pppp/2p5/2Pp4/5P2/8/PP1PP1PP/RNBQKBNR w KQkq - 0 4","rnbqkbnr/ppp3pp/3ppp2/8/3P4/5PP1/PPP1P2P/RNBQKBNR w KQkq - 0 4","rnbqkb1r/1ppppp1p/6pn/p7/6P1/4P3/PPPP1P1P/RNBQKBNR w KQkq a6 0 4","r2qkbnr/pbpppppp/2n5/1p1N4/8/5N2/PPPPPPPP/R1BQKB1R w KQkq - 4 4","r1bqkbnr/pp1pppp1/n1p4p/8/P1P5/R7/1P1PPPPP/1NBQKBNR w Kkq - 0 4","1rbqkbnr/ppppppp1/n6p/8/3P4/1P6/P1PKPPPP/RNBQ1BNR w k - 2 4","rnbqk1nr/ppppbpp1/4p2p/8/2P5/3P1P2/PP2P1PP/RNBQKBNR w KQkq - 0 4","rnbqkbnr/ppp1ppp1/8/3p3p/P7/4P3/1PPP1PPP/RNBQKBNR w KQkq d6 0 4","r1bqkbnr/p1pp1ppp/2n5/1p2p3/8/N1P1P3/PP1P1PPP/R1BQKBNR w KQkq b6 0 4","rnbqk1nr/ppppbppp/8/4p3/2P3P1/8/PP1PPP1P/RNBQKBNR w KQkq - 1 4","r1bqkbnr/ppp1pp1p/2n5/3p2p1/8/2N2P1P/PPPPP1P1/R1BQKBNR w KQkq d6 0 4","r1bqkb1r/ppppp1pp/n4p1n/8/2P2P2/8/PP1PP1PP/RNBQKBNR w KQkq - 1 4","r1bqkbnr/ppp1pp1p/2n5/1B1p2p1/8/4P1P1/PPPP1P1P/RNBQK1NR w KQkq d6 0 4","rn1qkbnr/p1pp1ppp/bp2p3/8/3P4/PP6/2P1PPPP/RNBQKBNR w KQkq - 0 4","rnbqkbnr/pp3ppp/2p5/3pp3/4P3/6PP/PPPP1P2/RNBQKBNR w KQkq d6 0 4","rnbqkbnr/1ppppp2/6p1/p6p/6P1/5N2/PPPPPP1P/RNBQKBR1 w Qkq h6 0 4","rn1qkbnr/1ppbpppp/p2p4/8/1P6/3P1N2/P1P1PPPP/RNBQKB1R w KQkq - 1 4","rnbqkbnr/1pp1p1pp/p4p2/3p4/5P2/2P3P1/PP1PP2P/RNBQKBNR w KQkq d6 0 4","rnbqk1nr/pppppp1p/6pb/8/P4P2/N7/1PPPP1PP/R1BQKBNR w KQkq - 3 4","rnbqkb1r/pp2pppp/2p4n/3p4/2P5/N2P4/PP2PPPP/R1BQKBNR w KQkq - 0 4","rnbq1bnr/p1pkpppp/3p4/1p6/6P1/5P2/PPPPPK1P/RNBQ1BNR w - b6 0 4","rnbqkbnr/pp2pppp/8/2pp4/2P2P2/7P/PP1PP1P1/RNBQKBNR w KQkq - 0 4","r1bqkbnr/ppp2ppp/n7/3pp3/8/4PP1P/PPPP2P1/RNBQKBNR w KQkq d6 0 4","rn1qkbnr/pbp1pppp/1p6/3p4/2P3P1/N7/PP1PPP1P/R1BQKBNR w KQkq d6 0 4","r1bqkbnr/1pp1pppp/p1n5/3p4/8/4P1P1/PPPP1PBP/RNBQK1NR w KQkq d6 0 4","r1bqkbnr/pppp1p1p/n3p1p1/8/3P4/4B2N/PPP1PPPP/RN1QKB1R w KQkq - 2 4","rnbqkbnr/1p1ppppp/2p5/p7/5P2/2N4P/PPPPP1P1/R1BQKBNR w KQkq - 0 4","rnbqkbnr/1ppp1ppp/p7/8/1PP1p2P/8/P2PPPP1/RNBQKBNR w KQkq - 0 4","rnbqkbnr/pp1p2pp/4p3/2p2p2/2P5/1P3N2/P2PPPPP/RNBQKB1R w KQkq f6 0 4","r1bqkb1r/ppppppp1/2n2n1p/8/8/6PN/PPPPPPBP/RNBQK2R w KQkq - 4 4","rnbqkbnr/1p1pppp1/p1p5/7p/8/5N2/PPPPPPPP/RNBQKB1R w KQkq h6 0 4","rn1qkbnr/ppp1p1pp/5p2/3p4/1P4b1/2PP4/P3PPPP/RNBQKBNR w KQkq - 1 4","rnbqkb1r/p1p1pppp/1p1p3n/8/5P2/1P5N/P1PPP1PP/RNBQKB1R w KQkq - 0 4","rnbqkb1r/pppppp1p/5n2/8/1P5p/3P4/P1P1PPP1/RNBQKBNR w KQkq - 0 4","rnbqkbnr/ppppp3/5p2/6pp/5P2/7P/PPPPPKP1/RNBQ1BNR w kq - 0 4","rnbqkbnr/pp2pppp/8/2p5/3p4/1P4P1/PBPPPP1P/RN1QKBNR w KQkq - 0 4","rnbqkb1r/1ppppppp/5n2/p7/8/N5PN/PPPPPP1P/R1BQKB1R w KQkq - 2 4","rnbqkbnr/1ppppp1p/8/p5p1/5PP1/7N/PPPPP2P/RNBQKB1R w KQkq - 0 4","r1bqkbnr/p1ppp1pp/np3p2/8/3P4/1P2B3/P1P1PPPP/RN1QKBNR w KQkq - 1 4","rnbqkb1r/pp1ppp1p/6pn/2p5/8/4P1P1/PPPPQP1P/RNB1KBNR w KQkq - 0 4","rn1qkbnr/pbpppp1p/1p4p1/8/8/1PP4P/P2PPPP1/RNBQKBNR w KQkq - 0 4","rn1qkb1r/ppp1pppp/5n2/3p4/1P2P1b1/P7/2PP1PPP/RNBQKBNR w KQkq - 1 4","rnbqkbnr/pp1pp2p/2p3p1/5p2/8/3PP3/PPP1QPPP/RNB1KBNR w KQkq - 0 4","rnbqkbnr/2p1pppp/1p6/p2p4/6Q1/N3P3/PPPP1PPP/R1B1KBNR w KQkq a6 0 4","r1bqkb1r/ppppnppp/2n1p3/8/1P6/2N4P/P1PPPPP1/R1BQKBNR w KQkq - 1 4","r1bqkbnr/ppppnppp/4p3/8/7P/5N2/PPPPPPP1/RNBQKB1R w KQkq - 3 4","r1bqkbnr/ppppppp1/7p/8/2Pn4/N7/PPQPPPPP/R1B1KBNR w KQkq - 2 4","r1bqkbnr/p1ppppp1/2n4p/1p6/7P/N1P5/PP1PPPP1/R1BQKBNR w KQkq - 2 4","rnbqkbnr/1p1pp1pp/8/p1p2p2/1P6/5P2/P1PPPKPP/RNBQ1BNR w kq c6 0 4","rnbqkbnr/pppp2p1/4p3/5p1p/8/N7/PPPPPPPP/R1BQKBNR w KQkq - 0 4","rnbqkb1r/ppppppp1/8/7p/2P1nP2/N7/PP1PP1PP/R1BQKBNR w KQkq - 2 4","rnb1kbnr/ppp1pppp/8/3p4/6qQ/4P3/PPPP1PPP/RNB1KBNR w KQkq - 4 4","rnb1kbnr/ppppqppp/4p3/8/8/1P3PP1/P1PPP2P/RNBQKBNR w KQkq - 1 4","rnbqkbnr/pp1ppp2/2p4p/6pQ/1P2P3/8/P1PP1PPP/RNB1KBNR w KQkq - 0 4","rnbqk1nr/pppp1ppp/3bp3/6N1/P7/8/1PPPPPPP/RNBQKB1R w KQkq - 3 4"]}</script>
+<script id="engine">
+// The rules of chess. No learning happens here: this is the referee.
+// Squares are 0 to 63: a1 = 0, b1 = 1, ... h8 = 63.
+// Pieces: 1 pawn, 2 knight, 3 bishop, 4 rook, 5 queen, 6 king. White is plus, Black is minus, 0 is empty.
+const PAWN = 1, KNIGHT = 2, BISHOP = 3, ROOK = 4, QUEEN = 5, KING = 6;
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const LETTERS = '.PNBRQK';
+
+// For every square: where a knight and a king can step, and the 8 straight lines a sliding piece can follow
+const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]];   // rook lines first, then bishop lines
+const onBoard = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8;
+const steps = list => Array.from({ length: 64 }, (_, s) => Int8Array.from(list.filter(([f, r]) => onBoard((s & 7) + f, (s >> 3) + r)).map(([f, r]) => s + f + 8 * r)));
+const KNIGHT_TO = steps([[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]]);
+const KING_TO = steps(DIRS);
+const RAYS = Array.from({ length: 64 }, (_, s) => DIRS.map(([f, r]) => {
+  const line = [];
+  for (let x = (s & 7) + f, y = (s >> 3) + r; onBoard(x, y); x += f, y += r) line.push(y * 8 + x);
+  return Int8Array.from(line);
+}));
+// LINED_UP[a * 64 + b] is 1 when a queen could go from a to b on an empty board
+const LINED_UP = new Uint8Array(4096);
+for (let a = 0; a < 64; a++) for (const ray of RAYS[a]) for (const b of ray) LINED_UP[a * 64 + b] = 1;
+// What is left of the castling rights after something moves from or to a square (bits: 1 K, 2 Q, 4 k, 8 q)
+const KEEPS = new Uint8Array(64).fill(15);
+KEEPS[0] = 13; KEEPS[7] = 14; KEEPS[4] = 12; KEEPS[56] = 7; KEEPS[63] = 11; KEEPS[60] = 3;
+
+// Random numbers that repeat for the same seed
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// A position gets a number that is (almost surely) its own, so that we can notice repeats
+const ZOBRIST = (() => { const r = rng(64), z = new Float64Array(13 * 64 + 16 + 65 + 1); for (let i = 0; i < z.length; i++) z[i] = Math.floor(r() * 2 ** 26) * 2 ** 26 + Math.floor(r() * 2 ** 26); return z; })();
+const MIX = 2 ** 52;
+
+// A move is one number: from + 64 * to + 4096 * (piece a pawn turns into, or 0)
+const from = m => m & 63, to = m => m >> 6 & 63, promo = m => m >> 12;
+const square = s => 'abcdefgh'[s & 7] + ((s >> 3) + 1);
+const uci = m => square(from(m)) + square(to(m)) + (promo(m) ? '..nbrq'[promo(m)] : '');
+
+class Position {
+  constructor(fen = START) {
+    const [rows, turn, rights = '-', ep = '-', half = 0, full = 1] = fen.trim().split(/\s+/);
+    this.board = new Int8Array(64);
+    this.kings = [-1, -1];                                         // where White's and Black's kings stand
+    rows.split('/').forEach((row, i) => { let s = 56 - 8 * i; for (const c of row) { if (c > '0' && c < '9') s += +c; else { const p = LETTERS.indexOf(c.toUpperCase()) * (c < 'a' ? 1 : -1); if (Math.abs(p) === KING) this.kings[p > 0 ? 0 : 1] = s; this.board[s++] = p; } } });
+    this.turn = turn === 'b' ? -1 : 1;                             // 1 = White to move, -1 = Black
+    this.rights = [...rights].reduce((n, c) => n | ({ K: 1, Q: 2, k: 4, q: 8 }[c] || 0), 0);
+    this.ep = ep === '-' ? -1 : 'abcdefgh'.indexOf(ep[0]) + 8 * (ep[1] - 1);   // the square behind a pawn that just moved two
+    this.half = +half;                                             // moves by either side since the last capture or pawn move
+    this.full = +full;
+    this.past = [];                                                // what we need to take moves back
+    this.keys = [this.key()];
+  }
+
+  fen() {
+    let rows = [];
+    for (let r = 7; r >= 0; r--) { let row = '', gap = 0; for (let f = 0; f < 8; f++) { const p = this.board[r * 8 + f]; if (!p) { gap++; continue; } if (gap) row += gap; gap = 0; row += p > 0 ? LETTERS[p] : LETTERS[-p].toLowerCase(); } rows.push(row + (gap || '')); }
+    return `${rows.join('/')} ${this.turn > 0 ? 'w' : 'b'} ${['K', 'Q', 'k', 'q'].filter((_, i) => this.rights >> i & 1).join('') || '-'} ${this.ep < 0 ? '-' : square(this.ep)} ${this.half} ${this.full}`;
+  }
+
+  key() {
+    let k = 0;
+    for (let s = 0; s < 64; s++) if (this.board[s]) k = (k + ZOBRIST[(this.board[s] + 6) * 64 + s]) % MIX;
+    k = (k + ZOBRIST[832 + this.rights]) % MIX;
+    if (this.ep >= 0 && this.canTakeEp()) k = (k + ZOBRIST[848 + this.ep]) % MIX;
+    return this.turn > 0 ? k : (k + ZOBRIST[913]) % MIX;
+  }
+  // En passant counts as part of the position only when a pawn stands ready to do it
+  canTakeEp() {
+    const back = this.ep - 8 * this.turn, f = this.ep & 7;
+    return (f > 0 && this.board[back - 1] === this.turn) || (f < 7 && this.board[back + 1] === this.turn);
+  }
+
+  // Is this square attacked by the side "by" (1 or -1)?
+  attacked(s, by) {
+    const b = this.board, f = s & 7, below = s - 8 * by;
+    if (below >= 0 && below < 64 && ((f > 0 && b[below - 1] === by) || (f < 7 && b[below + 1] === by))) return true;
+    for (const t of KNIGHT_TO[s]) if (b[t] === KNIGHT * by) return true;
+    for (let d = 0; d < 8; d++) {
+      const ray = RAYS[s][d], slider = (d < 4 ? ROOK : BISHOP) * by;
+      for (let i = 0; i < ray.length; i++) {
+        const p = b[ray[i]];
+        if (!p) continue;
+        if (p === slider || p === QUEEN * by || (i === 0 && p === KING * by)) return true;
+        break;
+      }
+    }
+    return false;
+  }
+  inCheck(side = this.turn) { return this.attacked(this.kings[side > 0 ? 0 : 1], -side); }
+
+  // Every move the pieces can make, before we ask if it leaves the own king in check
+  roughMoves(onlyCaptures = false) {
+    const b = this.board, us = this.turn, list = [];
+    for (let s = 0; s < 64; s++) {
+      const p = b[s] * us;
+      if (p <= 0) continue;
+      if (p === PAWN) {
+        const f = s & 7, one = s + 8 * us, last = us > 0 ? 7 : 0, home = us > 0 ? 1 : 6;
+        const add = t => { if (t >> 3 === last) list.push(s | t << 6 | QUEEN << 12, s | t << 6 | ROOK << 12, s | t << 6 | BISHOP << 12, s | t << 6 | KNIGHT << 12); else list.push(s | t << 6); };
+        if (!b[one] && (!onlyCaptures || one >> 3 === last)) { add(one); if (s >> 3 === home && !b[one + 8 * us] && !onlyCaptures) list.push(s | one + 8 * us << 6); }
+        if (f > 0 && (b[one - 1] * us < 0 || one - 1 === this.ep)) add(one - 1);
+        if (f < 7 && (b[one + 1] * us < 0 || one + 1 === this.ep)) add(one + 1);
+      } else if (p === KNIGHT || p === KING) {
+        for (const t of (p === KNIGHT ? KNIGHT_TO : KING_TO)[s]) { const x = b[t] * us; if (x < 0 || (x === 0 && !onlyCaptures)) list.push(s | t << 6); }
+      } else {
+        for (let d = p === BISHOP ? 4 : 0, end = p === ROOK ? 4 : 8; d < end; d++) {
+          const ray = RAYS[s][d];
+          for (let i = 0; i < ray.length; i++) { const x = b[ray[i]] * us; if (x > 0) break; if (x < 0 || !onlyCaptures) list.push(s | ray[i] << 6); if (x < 0) break; }
+        }
+      }
+    }
+    if (!onlyCaptures && this.rights & (us > 0 ? 3 : 12)) {
+      // Castling: the way is free, and the king does not start on, cross or land on an attacked square
+      const k = us > 0 ? 4 : 60, [short, long] = us > 0 ? [1, 2] : [4, 8];
+      if (!this.attacked(k, -us)) {
+        if (this.rights & short && !b[k + 1] && !b[k + 2] && !this.attacked(k + 1, -us)) list.push(k | k + 2 << 6);
+        if (this.rights & long && !b[k - 1] && !b[k - 2] && !b[k - 3] && !this.attacked(k - 1, -us)) list.push(k | k - 2 << 6);
+      }
+    }
+    return list;
+  }
+
+  legalMoves(onlyCaptures = false) {
+    const king = this.kings[this.turn > 0 ? 0 : 1], us = this.turn, check = this.inCheck();
+    return this.roughMoves(onlyCaptures).filter(m => {
+      const s = m & 63;
+      // A piece that shares no line with its king cannot uncover an attack on it, so there is nothing to test
+      if (!check && s !== king && !LINED_UP[king * 64 + s] && (m >> 6 & 63) !== this.ep) return true;
+      this.make(m); const safe = !this.inCheck(us); this.unmake(); return safe;
+    });
+  }
+
+  make(m) {
+    const b = this.board, s = m & 63, t = m >> 6 & 63, into = m >> 12, us = this.turn, p = b[s];
+    let taken = b[t], takenAt = t;
+    if (p === us && t === this.ep) { takenAt = t - 8 * us; taken = b[takenAt]; b[takenAt] = 0; }
+    this.past.push(m, taken, takenAt, this.rights, this.ep, this.half);
+    b[t] = into ? into * us : p; b[s] = 0;
+    if (p === KING * us) {
+      this.kings[us > 0 ? 0 : 1] = t;
+      if (t - s === 2) { b[t - 1] = b[t + 1]; b[t + 1] = 0; } else if (s - t === 2) { b[t + 1] = b[t - 2]; b[t - 2] = 0; }
+    }
+    this.rights &= KEEPS[s] & KEEPS[t];
+    this.ep = p === us && Math.abs(t - s) === 16 ? s + 8 * us : -1;
+    this.half = p === us || taken ? 0 : this.half + 1;
+    if (us < 0) this.full++;
+    this.turn = -us;
+  }
+  unmake() {
+    const b = this.board, past = this.past;
+    this.half = past.pop(); this.ep = past.pop(); this.rights = past.pop();
+    const takenAt = past.pop(), taken = past.pop(), m = past.pop(), s = m & 63, t = m >> 6 & 63;
+    this.turn = -this.turn; if (this.turn < 0) this.full--;
+    const us = this.turn;
+    b[s] = m >> 12 ? us : b[t]; b[t] = 0; b[takenAt] = taken;
+    if (b[s] === KING * us) {
+      this.kings[us > 0 ? 0 : 1] = s;
+      if (t - s === 2) { b[t + 1] = b[t - 1]; b[t - 1] = 0; } else if (s - t === 2) { b[t - 2] = b[t + 1]; b[t + 1] = 0; }
+    }
+  }
+
+  // Play a move for real: this also remembers the position, so that repeats can be seen
+  play(m) { this.make(m); this.keys.push(this.key()); return this; }
+  back() { this.unmake(); this.keys.pop(); return this; }
+
+  repeats() { const k = this.keys[this.keys.length - 1]; return this.keys.filter(x => x === k).length; }
+  // Too little is left to ever give checkmate: king against king, with at most one bishop or knight,
+  // or with bishops that all stand on the same color
+  tooFewPieces() {
+    let minor = 0, light = 0, dark = 0, knights = 0;
+    for (let s = 0; s < 64; s++) { const p = Math.abs(this.board[s]); if (!p || p === KING) continue; if (p === PAWN || p >= ROOK) return false; minor++; if (p === KNIGHT) knights++; else if ((s & 7) + (s >> 3) & 1) light++; else dark++; }
+    return minor < 2 || (!knights && !(light && dark));
+  }
+  // null while the game goes on, otherwise { winner: 1, -1 or 0, why }
+  result(moves = this.legalMoves()) {
+    if (!moves.length) return this.inCheck() ? { winner: -this.turn, why: 'checkmate' } : { winner: 0, why: 'stalemate' };
+    if (this.half >= 100) return { winner: 0, why: '50 moves without a capture or a pawn move' };
+    if (this.repeats() >= 3) return { winner: 0, why: 'the same position three times' };
+    if (this.tooFewPieces()) return { winner: 0, why: 'too few pieces left for checkmate' };
+    return null;
+  }
+
+  // The usual way to write a move, such as Nf3, exd5 or O-O
+  san(m, moves = this.legalMoves()) {
+    const s = from(m), t = to(m), p = Math.abs(this.board[s]);
+    let text;
+    if (p === KING && Math.abs(t - s) === 2) text = t > s ? 'O-O' : 'O-O-O';
+    else {
+      const takes = this.board[t] || (p === PAWN && t === this.ep) ? 'x' : '';
+      if (p === PAWN) text = (takes ? square(s)[0] : '') + takes + square(t) + (promo(m) ? '=' + LETTERS[promo(m)] : '');
+      else {
+        const twins = moves.filter(x => x !== m && to(x) === t && Math.abs(this.board[from(x)]) === p);
+        const which = !twins.length ? '' : !twins.some(x => (from(x) & 7) === (s & 7)) ? square(s)[0] : !twins.some(x => from(x) >> 3 === s >> 3) ? square(s)[1] : square(s);
+        text = LETTERS[p] + which + takes + square(t);
+      }
+    }
+    this.make(m); const check = this.inCheck(), end = !this.legalMoves().length; this.unmake();
+    return text + (check ? end ? '#' : '+' : '');
+  }
+}
+
+// Count every line of play up to a depth. The right counts are known, so this tests the rules
+function perft(pos, depth) {
+  const moves = pos.legalMoves();
+  if (depth === 1) return moves.length;
+  let n = 0;
+  for (const m of moves) { pos.make(m); n += perft(pos, depth - 1); pos.unmake(); }
+  return n;
+}
+
+// The model: a chain of sums that turns a chess position into a score for every move, and one score for the position.
+const INPUTS = 780;          // 12 kinds of pieces x 64 squares + 4 castling rights + 8 en passant files
+
+// Every "from, to" pair that some piece could ever play: queen lines and knight jumps. There are 1,792
+const MOVE_ID = new Int16Array(4096).fill(-1), MOVE_LIST = [];
+for (let s = 0; s < 64; s++) for (let t = 0; t < 64; t++) if (LINED_UP[s * 64 + t] || KNIGHT_TO[s].includes(t)) { MOVE_ID[s * 64 + t] = MOVE_LIST.length; MOVE_LIST.push([s, t]); }
+const MOVES = MOVE_LIST.length;
+
+// The position as a list of the inputs that are 1. All others are 0, so we skip them.
+// The board is always seen by the player to move: for Black we turn it around and swap the colors
+function encode(pos) {
+  const us = pos.turn, turned = us > 0 ? 0 : 56, on = [];
+  for (let s = 0; s < 64; s++) {
+    const p = pos.board[s] * us;
+    if (p) on.push((p > 0 ? p - 1 : 5 - p) * 64 + (s ^ turned));
+  }
+  const rights = us > 0 ? pos.rights : pos.rights >> 2 | (pos.rights & 3) << 2;
+  for (let i = 0; i < 4; i++) if (rights >> i & 1) on.push(768 + i);
+  if (pos.ep >= 0) on.push(772 + (pos.ep & 7));
+  return on;
+}
+// Which of the 1,792 scores belongs to this move. A pawn that reaches the end always becomes a queen here
+const moveId = (m, turn) => { const turned = turn > 0 ? 0 : 56; return MOVE_ID[((m & 63) ^ turned) * 64 + ((m >> 6 & 63) ^ turned)]; };
+const playable = moves => moves.filter(m => m >> 12 === 0 || m >> 12 === QUEEN);
+
+// The size of each part. hidden is a list such as [256] or [256, 256]
+function parts(hidden) {
+  const list = [], add = (name, rows, cols) => list.push({ name, rows, cols });
+  hidden.forEach((h, i) => { add(`weights${i + 1}`, i ? hidden[i - 1] : INPUTS, h); add(`biases${i + 1}`, 1, h); });
+  const last = hidden[hidden.length - 1];
+  add('move_weights', MOVES, last); add('move_biases', 1, MOVES);
+  add('score_weights', 1, last); add('score_bias', 1, 1);
+  return list;
+}
+const countNumbers = hidden => parts(hidden).reduce((n, p) => n + p.rows * p.cols, 0);
+
+// All numbers sit in one long list, and each part is a window on it
+function makeNet(hidden, seed = null, numbers = new Float32Array(countNumbers(hidden))) {
+  const net = { hidden, numbers };
+  let at = 0;
+  for (const { name, rows, cols } of parts(hidden)) { net[name] = numbers.subarray(at, at + rows * cols); at += rows * cols; }
+  if (seed !== null) {
+    const r = rng(seed), bell = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+    const fill = (w, size) => { for (let i = 0; i < w.length; i++) w[i] = bell() * size; };
+    fill(net.weights1, 0.1);
+    for (let i = 1; i < hidden.length; i++) fill(net['weights' + (i + 1)], Math.sqrt(2 / hidden[i - 1]));
+    fill(net.move_weights, 0.01); fill(net.score_weights, 0.01);
+  }
+  net.layers = hidden.map((h, i) => ({ h, w: net['weights' + (i + 1)], b: net['biases' + (i + 1)] }));
+  net.out = hidden.map(h => new Float32Array(h));                   // what each neuron says
+  net.push = hidden.map(h => new Float32Array(h));                  // used on the way back
+  return net;
+}
+
+// Forward pass. After it, net.out holds what every neuron says. relu: a total below 0 becomes 0
+function look(net, on) {
+  const { w, b, h } = net.layers[0], first = net.out[0];
+  first.set(b);
+  for (let k = 0; k < on.length; k++) { const at = on[k] * h; for (let j = 0; j < h; j++) first[j] += w[at + j]; }
+  for (let j = 0; j < h; j++) if (first[j] < 0) first[j] = 0;
+  for (let l = 1; l < net.layers.length; l++) {
+    const { w, b, h } = net.layers[l], x = net.out[l - 1], y = net.out[l], n = x.length;
+    for (let j = 0; j < h; j++) y[j] = b[j];
+    // weights are stored per input neuron here, so a silent neuron (0) can be skipped
+    for (let i = 0; i < n; i++) { const v = x[i]; if (v === 0) continue; const at = i * h; for (let j = 0; j < h; j++) y[j] += v * w[at + j]; }
+    for (let j = 0; j < h; j++) if (y[j] < 0) y[j] = 0;
+  }
+  return net.out[net.out.length - 1];
+}
+function dot(w, at, x) { let a = 0, b = 0, c = 0, d = 0; for (let j = 0; j < x.length; j += 4) { a += w[at + j] * x[j]; b += w[at + j + 1] * x[j + 1]; c += w[at + j + 2] * x[j + 2]; d += w[at + j + 3] * x[j + 3]; } return a + b + c + d; }
+const moveScore = (net, x, id) => net.move_biases[id] + dot(net.move_weights, id * x.length, x);
+const winScore = (net, x) => Math.tanh(net.score_bias[0] + dot(net.score_weights, 0, x));   // -1 = lost, 0 = even, +1 = won
+
+function softmax(z) {
+  let top = -Infinity; for (const v of z) if (v > top) top = v;
+  let sum = 0; const p = new Float64Array(z.length);
+  for (let i = 0; i < z.length; i++) sum += p[i] = Math.exp(z[i] - top);
+  for (let i = 0; i < z.length; i++) p[i] /= sum;
+  return p;
+}
+// The model's opinion of a position: a chance for each legal move, and who it thinks is winning
+function think(net, pos, moves = playable(pos.legalMoves())) {
+  const x = look(net, encode(pos));
+  return { moves, chances: softmax(moves.map(m => moveScore(net, x, moveId(m, pos.turn)))), score: winScore(net, x) };
+}
+const best = ({ moves, chances }) => { let i = 0; for (let k = 1; k < moves.length; k++) if (chances[k] > chances[i]) i = k; return moves[i]; };
+
+// Learn from one example: forward, loss, and the backward pass, which adds this example's gradients to g (a net of the same shape).
+// ids: the scores of the legal moves. right: which of them is the right move, or a wished chance for each move,
+// or (when right.push is set) a push for each move. pull: how hard to pull toward it (1 when copying)
+// target: the score the position should get, scoreWeight: how much that part counts
+function learn(net, g, on, ids, right, pull, target, scoreWeight) {
+  const top = net.hidden.length - 1, x = look(net, on), h = x.length, back = net.push[top];
+  back.fill(0);
+  let loss = 0;
+  if (pull !== 0) {
+    const z = new Float64Array(ids.length);
+    for (let i = 0; i < ids.length; i++) z[i] = moveScore(net, x, ids[i]);
+    const p = softmax(z);
+    const many = typeof right !== 'number';
+    if (many) { for (let i = 0; i < ids.length; i++) if (right[i] > 0 && !right.push) loss -= right[i] * Math.log(p[i] + 1e-30); } else loss = -Math.log(p[right] + 1e-30) * pull;
+    for (let i = 0; i < ids.length; i++) {
+      const d = many && right.push ? -right[i] * pull : (p[i] - (many ? right[i] : i === right ? 1 : 0)) * pull, at = ids[i] * h;      // probability minus target
+      const w = net.move_weights, gw = g.move_weights;
+      g.move_biases[ids[i]] += d;
+      for (let j = 0; j < h; j++) { back[j] += d * w[at + j]; gw[at + j] += d * x[j]; }
+    }
+  }
+  if (scoreWeight !== 0) {
+    const v = winScore(net, x), d = 2 * (v - target) * (1 - v * v) * scoreWeight;
+    loss += (v - target) ** 2 * scoreWeight;
+    g.score_bias[0] += d;
+    for (let j = 0; j < h; j++) { back[j] += d * net.score_weights[j]; g.score_weights[j] += d * x[j]; }
+  }
+  for (let l = top; l > 0; l--) {
+    const { w, h } = net.layers[l], gw = g.layers[l].w, gb = g.layers[l].b, x = net.out[l - 1], y = net.out[l], d = net.push[l], below = net.push[l - 1], n = x.length;
+    for (let j = 0; j < h; j++) { if (y[j] <= 0) d[j] = 0; gb[j] += d[j]; }   // a silent neuron passes nothing back
+    for (let i = 0; i < n; i++) { const v = x[i]; if (v === 0) { below[i] = 0; continue; } const at = i * h; let s = 0; for (let j = 0; j < h; j++) { s += d[j] * w[at + j]; gw[at + j] += d[j] * v; } below[i] = s; }
+  }
+  const { h: h1 } = net.layers[0], gw = g.layers[0].w, gb = g.layers[0].b, y = net.out[0], d = net.push[0];
+  for (let j = 0; j < h1; j++) { if (y[j] <= 0) d[j] = 0; gb[j] += d[j]; }
+  for (let k = 0; k < on.length; k++) { const at = on[k] * h1; for (let j = 0; j < h1; j++) gw[at + j] += d[j]; }
+  return loss;
+}
+
+// Adam: gradient descent where every number gets its own step size.
+// m remembers the usual direction of a number's gradient, and v remembers its usual size
+function makeAdam(n) { return { m: new Float32Array(n), v: new Float32Array(n), t: 0 }; }
+function adamStep(opt, numbers, grads, rate, size) {
+  const { m, v } = opt, t = ++opt.t, fixM = 1 / (1 - 0.9 ** t), fixV = 1 / (1 - 0.999 ** t), one = 1 / size;
+  for (let i = 0; i < numbers.length; i++) {
+    const g = grads[i] * one;
+    m[i] = 0.9 * m[i] + 0.1 * g; v[i] = 0.999 * v[i] + 0.001 * g * g;
+    numbers[i] -= rate * fixM * m[i] / (Math.sqrt(v[i] * fixV) + 1e-8);
+    grads[i] = 0;
+  }
+}
+
+// The flash cards. One card is 44 bytes: a position, the teacher's move, the teacher's score, and how the game ended.
+const CARD = 44;
+const TO_CHANCE = 0.00184;                                          // turns the teacher's score (100 = one pawn ahead) into -1 to +1
+const chanceOf = score => Math.tanh(TO_CHANCE * score);
+
+function readCard(bytes, n, pos) {
+  let at = n * CARD;
+  for (let i = 0; i < 32; i++) { const b = bytes[at + i]; pos.board[2 * i] = (b & 15) - 6; pos.board[2 * i + 1] = (b >> 4) - 6; }
+  for (let s = 0; s < 64; s++) { if (pos.board[s] === KING) pos.kings[0] = s; else if (pos.board[s] === -KING) pos.kings[1] = s; }
+  at += 32;
+  pos.turn = bytes[at] & 1 ? 1 : -1; pos.rights = bytes[at] >> 1; pos.ep = bytes[at + 1] === 255 ? -1 : bytes[at + 1]; pos.half = bytes[at + 2]; pos.past.length = 0;
+  // the score is a whole number from -30,000 to 30,000. Beyond 29,000 the teacher saw a forced checkmate
+  return { move: bytes[at + 4] | bytes[at + 5] << 8, score: (bytes[at + 6] | bytes[at + 7] << 8) << 16 >> 16, result: bytes[at + 8] << 24 >> 24 };
+}
+function writeCard(bytes, n, pos, { move, score, result, ply = 0 }) {
+  let at = n * CARD;
+  for (let i = 0; i < 32; i++) bytes[at + i] = pos.board[2 * i] + 6 | pos.board[2 * i + 1] + 6 << 4;
+  at += 32;
+  bytes[at] = (pos.turn > 0 ? 1 : 0) | pos.rights << 1; bytes[at + 1] = pos.ep < 0 ? 255 : pos.ep; bytes[at + 2] = Math.min(255, pos.half); bytes[at + 3] = Math.min(255, ply);
+  bytes[at + 4] = move; bytes[at + 5] = move >> 8; bytes[at + 6] = score; bytes[at + 7] = score >> 8; bytes[at + 8] = result;
+  bytes[at + 9] = bytes[at + 10] = bytes[at + 11] = 0;
+}
+
+// Cards from one game follow each other, so a whole game can be kept as its first position and 4 bytes for each next card:
+// the move that was played, the teacher's move (both as "number 7 in the list of legal moves"), and the score
+function packGames(cards) {
+  const out = new Uint8Array(cards.length), pos = new Position(), next = new Position(), n = cards.length / CARD;
+  let at = 0, before = null;
+  for (let i = 0; i < n; i++) {
+    const card = readCard(cards, i, pos), legal = pos.legalMoves(), fen = pos.fen();
+    let played = -1;
+    if (before) { const { moves, p } = before; played = moves.findIndex(m => { p.make(m); p.full = 1; const same = p.fen() === fen; p.unmake(); p.full = 1; return same; }); }
+    if (played < 0 || i - (before?.first ?? 0) > 400) { out[at++] = 255; out.set(cards.subarray(i * CARD, i * CARD + CARD), at); at += CARD; before = { first: i }; }
+    else { out[at++] = played; out[at++] = legal.indexOf(card.move); out[at++] = card.score; out[at++] = card.score >> 8; }
+    next.board.set(pos.board); next.kings = pos.kings.slice(); next.turn = pos.turn; next.rights = pos.rights; next.ep = pos.ep; next.half = pos.half; next.full = 1; next.past.length = 0;
+    before = { first: before.first, moves: legal, p: next };
+  }
+  return out.slice(0, at);
+}
+function unpackGames(bytes, buffer = n => new Uint8Array(n)) {
+  let n = 0; for (let at = 0; at < bytes.length; n++) at += bytes[at] === 255 ? CARD + 1 : 4;
+  const cards = buffer(n * CARD), pos = new Position();
+  let legal, result = 0;
+  for (let at = 0, i = 0; at < bytes.length; i++) {
+    if (bytes[at] === 255) { cards.set(bytes.subarray(at + 1, at + 1 + CARD), i * CARD); at += CARD + 1; result = readCard(cards, i, pos).result * pos.turn; legal = pos.legalMoves(); }
+    else {
+      pos.make(legal[bytes[at]]); pos.past.length = 0; legal = pos.legalMoves();
+      writeCard(cards, i, pos, { move: legal[bytes[at + 1]], score: (bytes[at + 2] | bytes[at + 3] << 8) << 16 >> 16, result: result * pos.turn }); at += 4;
+    }
+  }
+  return cards;
+}
+
+// Looking ahead. The model gives its opinion of a position. Search tries moves and answers, and asks for the model's opinion at the end of each line.
+const MATE = 1000;
+class Search {
+  constructor(net, { maxLooks = Infinity } = {}) { this.net = net; this.maxLooks = maxLooks; }
+
+  // The model's score of the position as a plain number: 0 = even, plus = good for the player to move
+  opinion(pos) { this.looks++; this.x = look(this.net, encode(pos)); return this.net.score_bias[0] + dot(this.net.score_weights, 0, this.x); }
+
+  // Best move after looking "depth" half-moves ahead. Returns every move it tried with its score, best first
+  run(pos, depth) {
+    this.looks = 0; this.stopped = false;
+    const { moves, chances } = think(this.net, pos), nodes = moves.map((m, i) => ({ move: m, chance: chances[i], score: 0, line: [] })).sort((a, b) => b.chance - a.chance);
+    let done = nodes.slice(), reached = 0;
+    for (let d = 1; d <= depth; d++) {
+      let top = -Infinity;
+      for (const n of nodes) {
+        pos.play(n.move);
+        const before = -top - 1e-6, draw = pos.repeats() >= 2 || pos.half >= 100 || pos.tooFewPieces();
+        n.score = draw ? 0 : -this.best(pos, d - 1, -Infinity, before, 1);
+        n.line = draw ? [] : (this.line || []).slice();
+        pos.back();
+        if (this.stopped) break;
+        if (n.score > top) top = n.score;
+      }
+      if (this.stopped) break;
+      nodes.sort((a, b) => b.score - a.score);
+      done = nodes.map(n => ({ ...n })); reached = d;
+      if (Math.abs(done[0].score) > MATE - 100) break;                  // a forced checkmate: no need to look further
+    }
+    return { move: done[0].move, tried: done, looks: this.looks, depth: reached };
+  }
+
+  // The best score the player to move can reach. low and high: what both sides already have elsewhere (alpha and beta).
+  // Once a move is too good, the other side will never allow this position, so we stop looking at it
+  best(pos, depth, low, high, ply) {
+    if (this.looks >= this.maxLooks) { this.stopped = true; this.line = []; return 0; }
+    if (pos.half >= 100 || pos.tooFewPieces()) { this.line = []; return 0; }
+    const check = pos.inCheck();
+    if (depth <= 0 && !check) return this.quiet(pos, low, high, ply, 0);
+    const moves = playable(pos.legalMoves());
+    if (!moves.length) { this.line = []; return check ? ply - MATE : 0; }
+    this.opinion(pos);
+    const x = this.x, order = moves.map(m => [moveScore(this.net, x, moveId(m, pos.turn)), m]).sort((a, b) => b[0] - a[0]);
+    let top = -Infinity, line = [];
+    for (const [, m] of order) {
+      pos.make(m); const s = -this.best(pos, depth - 1, -high, -Math.max(low, top), ply + 1); pos.unmake();
+      if (this.stopped) return 0;
+      if (s > top) { top = s; line = [m, ...this.line]; if (top >= high) break; }
+    }
+    this.line = line;
+    return top;
+  }
+
+  // At the end of a line, finish the captures first. Otherwise a queen that is about to be taken back would look like a free gain
+  quiet(pos, low, high, ply, extra) {
+    const now = this.opinion(pos);
+    let top = now, line = [];
+    if (top >= high || extra >= 8) { this.line = []; return top; }
+    const b = pos.board, us = pos.turn, takes = playable(pos.legalMoves(true)).map(m => [10 * Math.abs(b[to(m)]) - Math.abs(b[from(m)]) + promo(m) * 10, m]).sort((a, b) => b[0] - a[0]);
+    for (const [, m] of takes) {
+      pos.make(m); const s = -this.quiet(pos, -high, -Math.max(low, top), ply + 1, extra + 1); pos.unmake();
+      if (s > top) { top = s; line = [m, ...this.line]; if (top >= high) break; }
+    }
+    this.line = line;
+    return top;
+  }
+}
+// How our AI picks a move. ahead = 0: by feel, with one look. ahead = 1, 2, 3: that many half-moves of looking ahead
+function choose(net, pos, ahead = 0, maxLooks) { return ahead ? new Search(net, { maxLooks }).run(pos, ahead).move : best(think(net, pos)); }
+
+// Practice games: the AI plays against itself, and learns from the games. There are two ways to do it.
+const roll = (chances, dice) => { let u = dice(), i = 0; while (i < chances.length - 1 && (u -= chances[i]) >= 0) i++; return i; };
+
+// The way we use: look 1 ahead at every move, and turn the scores into wished chances. A move that scores higher gets a bigger share.
+// So its slow thinking becomes the teacher of its fast feeling. sharp says how strongly the best move is preferred
+function practiceGame(net, dice, start, { longest = 200, sharp = 10 } = {}) {
+  const pos = new Position(start), seen = [], search = new Search(net);
+  let end, moves = 0;
+  while (!(end = pos.result()) && moves < longest) {
+    const feel = think(net, pos), list = feel.moves.map((m, i) => [feel.chances[i], m]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    let top = -Infinity;                                            // a move that is far behind the best one gets almost no share, so its exact score does not matter
+    const scores = list.map(m => {
+      pos.play(m);
+      const draw = pos.repeats() >= 2 || pos.half >= 100 || pos.tooFewPieces(), s = draw ? 0 : -search.best(pos, 0, -Infinity, -(top - 8 / sharp), 1);
+      pos.back(); if (s > top) top = s; return s;
+    });
+    const wish = softmax(scores.map(s => sharp * (s - top)));
+    seen.push({ on: encode(pos), ids: list.map(m => moveId(m, pos.turn)), wish, score: Math.tanh(top), turn: pos.turn });
+    pos.play(list[roll(wish, dice)]); moves++;
+  }
+  const winner = end ? end.winner : 0;
+  return { seen, moves, winner, why: end ? end.why : 'too long', pos };
+}
+
+// The way that worked in tic-tac-toe: no looking ahead, only the result of the game says what was good.
+// The model plays one side, and an earlier version of itself plays the other
+function practiceByResult(net, old, dice, start, longest = 200) {
+  const pos = new Position(start), side = dice() < 0.5 ? 1 : -1, seen = [];
+  let end, moves = 0;
+  while (!(end = pos.result()) && moves < longest) {
+    const mine = pos.turn === side, t = think(mine ? net : old, pos), pick = roll(t.chances, dice);
+    if (mine) seen.push({ on: encode(pos), ids: t.moves.map(m => moveId(m, pos.turn)), pick, score: t.score, turn: pos.turn });
+    pos.play(t.moves[pick]); moves++;
+  }
+  return { seen, side, moves, winner: end ? end.winner : 0, why: end ? end.why : 'too long', pos };
+}
+
+// Group practice. In each position of its own game, the model rolls the dice "tries" times. A judge scores every move it came up with.
+// Moves above the average of the group get a push up, and moves below it get a push down
+function practiceInGroups(net, judge, dice, start, { longest = 200, tries = 8, notes = null } = {}) {
+  const pos = new Position(start), seen = [], search = new Search(judge);
+  let end, moves = 0, reward = 0;
+  while (!(end = pos.result()) && moves < longest) {
+    const t = think(net, pos), push = new Float32Array(t.moves.length), scores = new Map(), picks = Array.from({ length: tries }, () => roll(t.chances, dice));
+    for (const i of picks) if (!scores.has(i)) scores.set(i, scoreAfter(search, pos, t.moves[i]));
+    const average = picks.reduce((s, i) => s + scores.get(i), 0) / tries;
+    for (const i of picks) push[i] += (scores.get(i) - average) / tries;
+    notes?.push({ average, tried: [...scores].map(([i, s]) => ({ move: t.moves[i], times: picks.filter(p => p === i).length, score: s })) });
+    push.push = true; reward += average;
+    if (scores.size > 1) seen.push({ on: encode(pos), ids: t.moves.map(m => moveId(m, pos.turn)), push });
+    pos.play(t.moves[picks[0]]); moves++;
+  }
+  return { seen, moves, reward: reward / moves, winner: end ? end.winner : 0, why: end ? end.why : 'too long', pos };
+}
+// The judge plays the move, lets the other side finish its captures, and says who is winning then, from -1 to +1
+function scoreAfter(search, pos, m) {
+  pos.play(m);
+  const draw = pos.repeats() >= 3 || pos.half >= 100 || pos.tooFewPieces(), s = draw ? 0 : -search.best(pos, 0, -Infinity, Infinity, 1);
+  pos.back(); return Math.tanh(s);
+}
+
+// Quantization: the web page keeps each weight as a whole number from -127 to 127, so a model is 4 times smaller to download.
+// Each row of weights also keeps one size, which turns its whole numbers back into real ones. Biases stay as they are
+function shrink(net) {
+  const out = [];
+  for (const { name, rows, cols } of parts(net.hidden)) {
+    const w = net[name];
+    if (rows === 1 && name !== 'score_weights') { out.push(new Uint8Array(w.slice().buffer)); continue; }
+    const sizes = new Float32Array(rows), whole = new Int8Array(rows * cols);
+    for (let r = 0; r < rows; r++) { let top = 0; for (let c = 0; c < cols; c++) top = Math.max(top, Math.abs(w[r * cols + c])); sizes[r] = top / 127; for (let c = 0; c < cols; c++) whole[r * cols + c] = top ? Math.round(w[r * cols + c] / sizes[r]) : 0; }
+    out.push(new Uint8Array(sizes.buffer), new Uint8Array(whole.buffer));
+  }
+  const all = new Uint8Array(out.reduce((n, a) => n + a.length, 0)); let at = 0;
+  for (const a of out) { all.set(a, at); at += a.length; }
+  return all;
+}
+function grow(bytes, hidden) {
+  const net = makeNet(hidden); let at = 0;
+  const floats = n => { const f = new Float32Array(bytes.slice(at, at + 4 * n).buffer); at += 4 * n; return f; };
+  for (const { name, rows, cols } of parts(hidden)) {
+    if (rows === 1 && name !== 'score_weights') { net[name].set(floats(cols)); continue; }
+    const sizes = floats(rows), whole = new Int8Array(bytes.slice(at, at + rows * cols).buffer); at += rows * cols;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) net[name][r * cols + c] = whole[r * cols + c] * sizes[r];
+  }
+  return net;
+}
+
+// The slow work: thinking about a move, training and matches. A page runs this beside the page, so that buttons keep working.
+// (The same code can also run inside the page, if a browser does not allow the first way.)
+const NETS = {};
+const PIECE_VALUE = [0, 1, 3, 3, 5, 9, 0];
+// A player with one rule and no learning: count the pieces (pawn 1, knight and bishop 3, rook 5, queen 9), and look ahead
+function count(pos) { let s = 0; for (const p of pos.board) s += p > 0 ? PIECE_VALUE[p] : -PIECE_VALUE[-p]; return s * pos.turn; }
+const bigFirst = (pos, moves) => moves.sort((a, b) => Math.abs(pos.board[to(b)]) - Math.abs(pos.board[to(a)]));
+function countTakes(pos, low, high) { const s = count(pos); if (s >= high) return s; if (s > low) low = s; for (const m of bigFirst(pos, pos.legalMoves(true))) { pos.make(m); const v = -countTakes(pos, -high, -low); pos.unmake(); if (v >= high) return v; if (v > low) low = v; } return low; }
+function countAhead(pos, depth, low, high) { const moves = pos.legalMoves(); if (!moves.length) return pos.inCheck() ? -1000 - depth : 0; if (!depth) return countTakes(pos, low, high); for (const m of bigFirst(pos, moves)) { pos.make(m); const v = -countAhead(pos, depth - 1, -high, -low); pos.unmake(); if (v >= high) return v; if (v > low) low = v; } return low; }
+function counter(pos, depth, dice) { let top = -Infinity, good = []; for (const m of pos.legalMoves()) { pos.make(m); const v = -countAhead(pos, depth - 1, -Infinity, Infinity); pos.unmake(); if (v > top) { top = v; good = [m]; } else if (v === top) good.push(m); } return good[dice() * good.length | 0]; }
+
+// A player is written as "stage-3:2" (a model, and how far it looks ahead), "count:1" or "random"
+function pickMove(player, pos, dice) {
+  const [who, n] = player.split(':');
+  if (who === 'random') { const m = pos.legalMoves(); return m[dice() * m.length | 0]; }
+  if (who === 'count') return counter(pos, +n, dice);
+  return choose(NETS[who], pos, +n, 40000);
+}
+const wait = () => new Promise(r => setTimeout(r));
+const jobs = {
+  net({ name, hidden, bytes, numbers }) { NETS[name] = bytes ? grow(bytes, hidden) : makeNet(hidden, null, numbers); },
+  // One position: what does the model think, and what does it play?
+  move({ name, first, moves, ahead }) {
+    const pos = new Position(first); for (const m of moves) pos.play(m);
+    const net = NETS[name], feel = think(net, pos), began = Date.now();
+    const list = feel.moves.map((m, i) => ({ move: m, chance: feel.chances[i] })).sort((a, b) => b.chance - a.chance);
+    if (!ahead) return { move: list[0].move, list, score: feel.score, looks: 1, depth: 0, ms: Date.now() - began };
+    const r = new Search(net, { maxLooks: 60000 }).run(pos, ahead);
+    return { move: r.move, list, tried: r.tried.slice(0, 5).map(t => ({ move: t.move, score: Math.abs(t.score) > MATE - 100 ? Math.sign(t.score) : Math.tanh(t.score), mate: Math.abs(t.score) > MATE - 100, line: t.line })), score: Math.abs(r.tried[0].score) > MATE - 100 ? Math.sign(r.tried[0].score) : Math.tanh(r.tried[0].score), looks: r.looks, depth: r.depth, ms: Date.now() - began };
+  },
+  // One move by any player
+  player({ player, first, moves }) { const pos = new Position(first); for (const m of moves) pos.play(m); return pickMove(player, pos, Math.random); },
+  async match({ a, b, games, starts, seed = 1 }, post) {
+    const t = { a: 0, draw: 0, b: 0 }, dice = rng(seed);
+    for (let g = 0; g < games; g++) {
+      const pos = new Position(starts[(g >> 1) % starts.length]), first = pos.turn, moves = []; let end;
+      while (!(end = pos.result()) && moves.length < 300) { const m = pickMove((pos.turn === first) === !(g & 1) ? a : b, pos, dice); pos.play(m); moves.push(m); if (moves.length % 8 === 0) await wait(); }
+      const w = end ? end.winner : 0, who = !w ? 'draw' : (w === first) === !(g & 1) ? 'a' : 'b';
+      t[who]++; post({ done: g + 1, ...t, fen: pos.fen(), last: moves[moves.length - 1], why: end ? end.why : 'stopped after 300 moves', who, start: starts[(g >> 1) % starts.length], moves });
+      await wait();
+    }
+    return t;
+  },
+  // Train a small model from zero, on one core, with the same math as the big one
+  async train({ packed, exam, hidden, epochs, batch = 128, rate = 0.002, seed = 1, name }, post) {
+    const cards = unpackGames(packed), n = cards.length / CARD, net = makeNet(hidden, seed), g = makeNet(hidden), opt = makeAdam(net.numbers.length), dice = rng(seed), order = Uint32Array.from({ length: n }, (_, i) => i), pos = new Position(), steps = Math.floor(n / batch) * epochs;
+    NETS[name] = net; post({ step: 0, steps, seen: 0, exam: examine(net, exam) });
+    for (let i = 0, loss = 0, k = 0, t = Date.now(); i < steps; i++) {
+      const at = i % Math.floor(n / batch) * batch;
+      if (!at) for (let a = n - 1; a > 0; a--) { const b = dice() * (a + 1) | 0, x = order[a]; order[a] = order[b]; order[b] = x; }
+      for (let c = at; c < at + batch; c++) { const card = readCard(cards, order[c], pos), moves = playable(pos.legalMoves()), right = moves.indexOf(card.move); loss += learn(net, g, encode(pos), moves.map(m => moveId(m, pos.turn)), Math.max(0, right), right < 0 ? 0 : 1, chanceOf(card.score), 1); }
+      adamStep(opt, net.numbers, g.numbers, rate * (1 + Math.cos(Math.PI * i / steps)) / 2 + 1e-5, batch); k++;
+      const big = Math.ceil(steps / 40);
+      if ((i + 1) % big === 0 || i === steps - 1) { post({ step: i + 1, steps, seen: (i + 1) * batch, loss: loss / k / batch, exam: examine(net, exam) }); loss = k = 0; }
+      if (Date.now() - t > 40) { await wait(); t = Date.now(); }
+    }
+    return { numbers: net.numbers.slice() };
+  },
+  practice({ name, start, seed }) { const notes = [], g = practiceInGroups(NETS[name], NETS[name], rng(seed), start, { notes }); return { moves: g.pos.past.filter((_, i) => i % 6 === 0), winner: g.winner, why: g.why, notes }; },
+  exam({ name, cards }) { return examine(NETS[name], cards); },
+};
+// How often is the model's first choice the teacher's move? And how far off is its score, from 0 to 2?
+function examine(net, cards) {
+  const pos = new Position(), n = cards.length / CARD; let hits = 0, off = 0;
+  for (let i = 0; i < n; i++) { const c = readCard(cards, i, pos), t = think(net, pos); if (best(t) === c.move) hits++; off += Math.abs(t.score - chanceOf(c.score)); }
+  return { match: hits / n, off: off / n, n };
+}
+</script>
+<script>
+// A chess board you can play on. Our own simple pieces, drawn as shapes.
+const SHAPES = {
+  1: '<circle cx="50" cy="31" r="14"/><path d="M39 45h22l-3 7c1 12 6 18 13 24H29c7-6 12-12 13-24z"/>',
+  2: '<path d="M32 76c-1-17 12-23 15-34-6 1-9 7-16 8-6 1-9-5-7-9 4-7 11-9 14-18l4-10 8 8c19 3 28 19 27 38-.4 7-1 12 0 17z"/><circle class="cut" cx="43" cy="33" r="3.2"/>',
+  3: '<circle cx="50" cy="14" r="6"/><path d="M50 19c14 10 20 20 18 29-1 5-5 8-9 10 1 8 5 13 11 18H30c6-5 10-10 11-18-4-2-8-5-9-10-2-9 4-19 18-29z"/><path class="line" d="M50 29v16M42 37h16"/>',
+  4: '<path d="M27 16h11v8h7v-8h10v8h7v-8h11v20l-9 7 2 24 6 9H28l6-9 2-24-9-7z"/>',
+  5: '<path d="M30 76l3-13-15-35 17 14 4-25 11 23 11-23 4 25 17-14-15 35 3 13z"/><circle cx="18" cy="25" r="5"/><circle cx="39" cy="14" r="5"/><circle cx="61" cy="14" r="5"/><circle cx="82" cy="25" r="5"/>',
+  6: '<path d="M46 6h8v7h7v8h-7v8h-8v-8h-7v-8h7z"/><path d="M50 32c7-9 27-9 28 7 .5 10-10 16-12 24l3 13H31l3-13c-2-8-12.500-14-12-24 1-16 21-16 28-7z"/><path class="line" d="M50 38v22"/>',
+};
+const BASE = '<path d="M26 78h48c3 0 5 2 5 5v6H21v-6c0-3 2-5 5-5z"/>';
+const NAMES = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
+const pieceName = p => (p > 0 ? 'white ' : 'black ') + NAMES[Math.abs(p)];
+const piece = p => p ? `<svg class="pc ${p > 0 ? 'w' : 'b'}" viewBox="0 0 100 96" aria-hidden="true">${SHAPES[Math.abs(p)]}${BASE}</svg>` : '';
+
+// A still picture of a position. marks: { square: 'class' }, notes: { square: 'text' }
+function boardPicture(pos, { side = 1, marks = {}, notes = {}, label = 'Chess position' } = {}) {
+  let html = '';
+  for (let i = 0; i < 64; i++) { const s = side > 0 ? i ^ 56 : i ^ 7; html += `<span class="sq ${(s & 7) + (s >> 3) & 1 ? 'l' : 'd'} ${marks[s] || ''}">${piece(pos.board[s])}${notes[s] !== undefined ? `<em>${notes[s]}</em>` : ''}</span>`; }
+  return `<div class="cb still" role="img" aria-label="${label}">${html}</div>`;
+}
+
+// A board to play on. onMove(move) is called after a legal move by a person
+class Board {
+  constructor(el, { side = 1, onMove = null, can = () => true } = {}) {
+    Object.assign(this, { el, side, onMove, can, pos: new Position(), chosen: -1, marks: {}, notes: {}, last: null });
+    el.classList.add('cb');
+    el.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) this.tap(+b.dataset.s); });
+    el.addEventListener('keydown', e => {
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key], b = e.target.closest('[data-s]');
+      if (!step || !b) return; e.preventDefault();
+      const all = [...el.querySelectorAll('.sq')], i = all.indexOf(b), n = i + step;
+      if (n >= 0 && n < 64 && !(Math.abs(step) === 1 && i >> 3 !== n >> 3)) { all[i].tabIndex = -1; all[n].tabIndex = 0; all[n].focus(); this.focus = +all[n].dataset.s; }
+    });
+    this.draw();
+  }
+  set(pos, last = null) { this.pos = pos; this.last = last; this.chosen = -1; this.asking = null; this.draw(); }
+  tap(s) {
+    if (!this.onMove || !this.can() || this.pos.result()) return;
+    this.focus = s;
+    const p = this.pos.board[s] * this.pos.turn;
+    if (this.chosen >= 0) {
+      const fits = this.pos.legalMoves().filter(m => from(m) === this.chosen && to(m) === s);
+      if (fits.length > 1) { this.asking = fits; this.chosen = -1; return this.draw(); }      // a pawn at the end: which piece?
+      if (fits.length) { this.chosen = -1; return this.onMove(fits[0]); }
+    }
+    this.chosen = p > 0 && this.chosen !== s ? s : -1;
+    this.draw();
+  }
+  draw() {
+    const { pos, side, el } = this, goals = this.chosen < 0 ? [] : pos.legalMoves().filter(m => from(m) === this.chosen).map(to), check = pos.inCheck() ? pos.kings[pos.turn > 0 ? 0 : 1] : -1, hadFocus = el.contains(document.activeElement);
+    let html = '';
+    const home = this.focus ?? (side > 0 ? 56 : 7);
+    for (let i = 0; i < 64; i++) {
+      const s = side > 0 ? i ^ 56 : i ^ 7, p = pos.board[s], c = ['sq', (s & 7) + (s >> 3) & 1 ? 'l' : 'd'];
+      if (this.last && (s === from(this.last) || s === to(this.last))) c.push('last');
+      if (s === this.chosen) c.push('chosen'); if (goals.includes(s)) c.push(p ? 'take' : 'goal'); if (s === check) c.push('check'); if (this.marks[s]) c.push(this.marks[s]);
+      html += `<button type="button" class="${c.join(' ')}" data-s="${s}" tabindex="${s === home ? 0 : -1}" aria-label="${square(s)}${p ? ', ' + pieceName(p) : ''}${goals.includes(s) ? ', can move here' : ''}">${piece(p)}${this.notes[s] !== undefined ? `<em>${this.notes[s]}</em>` : ''}${i % 8 === 0 ? `<i class="r">${(s >> 3) + 1}</i>` : ''}${i > 55 ? `<i class="f">${'abcdefgh'[s & 7]}</i>` : ''}</button>`;
+    }
+    if (this.asking) html += `<div class="pick" role="dialog" aria-label="Choose a piece">${this.asking.map((m, i) => `<button type="button" data-p="${i}" aria-label="${NAMES[promo(m)]}">${piece(promo(m) * pos.turn)}</button>`).join('')}</div>`;
+    el.innerHTML = html;
+    el.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { e.stopPropagation(); const m = this.asking[+b.dataset.p]; this.asking = null; this.onMove(m); });
+    if (hadFocus) (el.querySelector('[data-p]') || el.querySelector(`[data-s="${home}"]`))?.focus({ preventScroll: true });
+  }
+}
+
+// Shared by the lesson and the lab: the helper beside the page, the models, and the box to play against the AI
+const $ = id => document.getElementById(id), n0 = v => Math.round(v).toLocaleString('en-US'), pct = (v, d = 1) => (100 * v).toFixed(d) + '%';
+const unzip64 = t => { const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+const FILES = window.CHESS_FILES = window.CHESS_FILES || {};
+// Fetch one of the big files that lie beside the page, once
+const fetching = {};
+const getFile = name => fetching[name] ??= FILES[name] ? Promise.resolve(FILES[name]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nets/' + name + '.js'; s.onload = () => FILES[name] ? ok(FILES[name]) : no(new Error(name)); s.onerror = () => { delete fetching[name]; no(new Error('Could not load the file nets/' + name + '.js')); }; document.head.append(s); });
+const stageBytes = async stage => unzip64(await getFile('stage-' + stage));
+
+class Helper {
+  constructor() { this.waiting = new Map(); this.id = 0; this.sent = {}; this.open(); }
+  open() {
+    try {
+      const url = URL.createObjectURL(new Blob([$('engine').textContent + '\nonmessage=async e=>{const{id,job,data}=e.data;try{const r=await jobs[job](data,p=>postMessage({id,p}));postMessage({id,r:r??null})}catch(x){postMessage({id,x:x.message})}}'], { type: 'text/javascript' }));
+      this.w = new Worker(url); this.w.onmessage = e => this.hear(e.data); this.w.onerror = () => this.inside();
+    } catch { this.w = null; }
+  }
+  inside() { this.w = null; for (const [id, x] of this.waiting) if (!x.moved) { x.moved = true; this.here(id, x); } }        // no helper allowed: do the work in the page
+  async here(id, { job, data }) { await new Promise(r => setTimeout(r, 20)); try { this.hear({ id, r: await jobs[job](data, p => this.hear({ id, p })) ?? null }); } catch (e) { this.hear({ id, x: e.message }); } }
+  hear({ id, p, r, x }) { const w = this.waiting.get(id); if (!w) return; if (p !== undefined) return w.onStep?.(p); this.waiting.delete(id); x === undefined ? w.ok(r) : w.no(new Error(x)); }
+  ask(job, data, onStep) { return new Promise((ok, no) => { const id = ++this.id, x = { job, data, ok, no, onStep }; this.waiting.set(id, x); this.w ? this.w.postMessage({ id, job, data }) : (x.moved = true, this.here(id, x)); }); }
+  stop() { if (!this.w) return false; this.w.terminate(); this.waiting.clear(); this.sent = {}; this.open(); return true; }
+  // Make sure that the helper has this model: a stage (0 to 3), or 'yours' for one that was trained on this page
+  async net(stage) { const name = stage === 'yours' ? 'yours' : 'stage-' + stage; if (this.sent[name] !== undefined && (stage !== 'yours' || this.sent.yours === MINE.numbers)) return name;
+    if (stage === 'yours') { if (!MINE) throw new Error('Train your own model first.'); await this.ask('net', { name, hidden: MINE.hidden, numbers: MINE.numbers.slice() }); this.sent.yours = MINE.numbers; }
+    else { await this.ask('net', { name, hidden: HIDDEN, bytes: await stageBytes(stage) }); this.sent[name] = 1; }
+    return name; }
+}
+let MINE = null;                                                   // the model that a reader trains on the page
+const HIDDEN = [512];
+const STAGE_NAMES = ['Before training', 'After stage 1, pretraining', 'After stage 2, fine-tuning', 'After stage 3, self-play'];
+const AHEAD = [[0, 'by feel, no looking ahead'], [1, 'look 1 move ahead'], [2, 'look 2 ahead'], [3, 'look 3 ahead']];
+const options = (list, now) => list.map(([v, t]) => `<option value="${v}"${v == now ? ' selected' : ''}>${t}</option>`).join('');
+const WIN = v => v > 0.96 ? 'winning' : v > 0.35 ? 'much better' : v > 0.12 ? 'better' : v > -0.12 ? 'about even' : v > -0.35 ? 'worse' : v > -0.96 ? 'much worse' : 'losing';
+
+const GAMES = [];
+// Play against the AI. el gets a board, buttons and what the AI thinks
+function playBox(el, { stage = 3, ahead = 2, key, first = START, compact = false } = {}) {
+  el.innerHTML = `<div class="status" role="status" aria-live="polite"></div><div class="board"></div><div class="bar" role="img"><i></i></div><p class="small say" style="margin-top:8px"></p>
+  <div class="row">${compact ? '' : `<label>Opponent<select id="${key}-stage">${options([...STAGE_NAMES.map((n, i) => [i, n]).reverse(), ['yours', 'The one you trained below']], stage)}</select></label>`}<label>It plays<select id="${key}-ahead">${options(AHEAD, ahead)}</select></label></div>
+  <div class="row"><button type="button" class="solid new">New game</button><button type="button" class="flip">Play the other color</button><button type="button" class="undo">Take back</button></div><p class="moves" aria-label="Moves so far"></p>`;
+  const q = s => el.querySelector(s), stageBox = $(`${key}-stage`), aheadBox = $(`${key}-ahead`);
+  const g = { key, side: 1, moves: [], stage, ahead, busy: 0, helper: new Helper(), last: null };
+  const board = new Board(q('.board'), { onMove: m => { g.moves.push(m); draw(); answer(); }, can: () => !g.busy && at().turn === g.side });
+  const at = () => { const p = new Position(first); for (const m of g.moves) p.play(m); return p; };
+  const tell = t => q('.status').textContent = t;
+  function draw() {
+    const pos = at(), end = pos.result();
+    board.side = g.side; board.set(pos, g.moves[g.moves.length - 1] ?? null);
+    const p = new Position(first), text = []; for (const m of g.moves) { if (p.turn > 0) text.push(p.full + '.'); text.push(p.san(m)); p.play(m); }
+    q('.moves').textContent = text.join(' '); q('.moves').scrollTop = 9999;
+    q('.undo').disabled = !g.moves.length;
+    if (end) tell(end.winner ? `${end.winner === g.side ? 'Checkmate. You win!' : 'Checkmate. The AI wins.'}` : `A draw: ${end.why}.`);
+    else if (pos.turn === g.side) tell(`Your move. You are ${g.side > 0 ? 'White' : 'Black'}.${pos.inCheck() ? ' You are in check.' : ''}${g.moves.length ? '' : ' Tap a piece, then tap where it goes.'}`);
+    save(); return end;
+  }
+  async function answer() {
+    if (draw()) return;
+    const turn = ++g.busy, pos = at(); tell('The AI is thinking.');
+    try {
+      const name = await g.helper.net(g.stage), r = await g.helper.ask('move', { name, first, moves: g.moves, ahead: +g.ahead });
+      if (turn !== g.busy) return;
+      const say = m => pos.san(m), whites = r.score * pos.turn;
+      q('.bar i').style.width = 50 + 50 * whites + '%'; q('.bar').setAttribute('aria-label', `The AI thinks White is ${WIN(whites)}`);
+      q('.say').innerHTML = `The AI thinks it is <b>${WIN(r.score)}</b>. By feel it liked ${r.list.slice(0, 3).map(x => `${say(x.move)} (${pct(x.chance, 0)})`).join(', ')}.` + (r.depth ? ` It then checked ${n0(r.looks)} positions and chose <b>${say(r.move)}</b>.` : ` It played its first choice.`);
+      g.busy = 0; g.moves.push(r.move); draw();
+    } catch (e) { if (turn === g.busy) { g.busy = 0; tell(e.message + (g.stage === 'yours' ? '' : ' Check your connection and start a new game.')); } }
+  }
+  const restart = () => { g.busy = 0; g.moves = []; q('.say').textContent = 'The bar shows who the AI thinks is winning: white for White, dark for Black.'; q('.bar i').style.width = '50%'; draw(); if (at().turn !== g.side) answer(); };
+  q('.new').onclick = restart; q('.flip').onclick = () => { g.side = -g.side; restart(); };
+  q('.undo').onclick = () => { g.busy = 0; g.moves.pop(); if (at().turn !== g.side) g.moves.pop(); draw(); if (at().turn !== g.side) answer(); };
+  if (stageBox) stageBox.onchange = () => { g.stage = stageBox.value; restart(); };
+  aheadBox.onchange = () => { g.ahead = +aheadBox.value; save(); };
+  const save = () => { try { sessionStorage.setItem('chess-' + key, JSON.stringify({ side: g.side, moves: g.moves, stage: g.stage, ahead: g.ahead })); } catch {} };
+  g.pick = s => { g.stage = s; if (stageBox) stageBox.value = s; restart(); };
+  try { const old = JSON.parse(sessionStorage.getItem('chess-' + key) || 'null'); if (old && old.stage !== 'yours') { Object.assign(g, old); const p = new Position(first); for (const m of g.moves) { if (!p.legalMoves().includes(m)) throw 0; p.play(m); } if (stageBox) stageBox.value = g.stage; aheadBox.value = g.ahead; } } catch { g.moves = []; g.side = 1; }
+  q('.say').textContent = 'The bar shows who the AI thinks is winning: white for White, dark for Black.';
+  draw(); if (at().turn !== g.side && !at().result()) answer();
+  GAMES.push(g); return g;
+}
+
+// Two players play a match, and you see who wins
+function matchBox(el, { players, starts, key, more = '' , games = [10, 50, 100], pick = [0, 1], online = null }) {
+  el.innerHTML = `<div class="row"><label>Player 1<select id="${key}-a"></select></label><label>Player 2<select id="${key}-b"></select></label><label>Games<select id="${key}-n">${options(games.map(n => [n, n]), games[0])}</select></label><button type="button" class="solid go">Start</button><button type="button" class="halt" hidden>Stop</button></div>${more}
+  <p class="small tip" style="margin-top:12px"></p><div class="meter"><i></i></div><div class="wdl out" hidden></div><div class="show" style="margin-top:14px"></div>`;
+  const q = s => el.querySelector(s), A = $(key + '-a'), B = $(key + '-b'); let helper = new Helper(), halted = false;
+  const fill = () => { const keep = [A.value, B.value]; for (const s of [A, B]) s.innerHTML = options(players().map(p => [p[0], p[1]])); const list = players().map(p => p[0]); A.value = list.includes(keep[0]) ? keep[0] : list[pick[0]]; B.value = list.includes(keep[1]) ? keep[1] : list[pick[1]]; };
+  fill();
+  const name = id => players().find(p => p[0] === id)?.[1] ?? id;
+  function draw(t, n, a, b) {
+    const done = t.a + t.draw + t.b; q('.meter i').style.width = 100 * done / n + '%'; q('.out').hidden = false;
+    q('.out').innerHTML = `<div><p>${done} of ${n} games</p><span>${[['w', t.a], ['t', t.draw], ['o', t.b]].map(([c, v]) => `<i class="${c}" style="width:${done ? 100 * v / done : 0}%"></i>`).join('')}</span><div class="n"><b>${name(a)}: ${t.a}</b><span style="display:inline;height:auto;margin:0">Draws: ${t.draw}</span><b>${name(b)}: ${t.b}</b></div></div>`;
+    if (t.fen) q('.show').innerHTML = `<div style="max-width:300px">${boardPicture(new Position(t.fen), { label: 'The end of the last game', marks: t.last === undefined ? {} : { [from(t.last)]: 'last', [to(t.last)]: 'last' } })}</div><p class="small" style="margin-top:6px">The last game ended after ${t.moves.length} moves: ${t.why}.</p>`;
+  }
+  q('.go').onclick = async () => {
+    const [a, b, n] = [A.value, B.value, +$(key + '-n').value], tip = q('.tip'); halted = false;
+    q('.go').disabled = true; q('.halt').hidden = false; tip.textContent = 'Getting the players ready.'; let last = { a: 0, draw: 0, b: 0 };
+    try {
+      for (const p of [a, b]) if (/^(stage-\d|yours):/.test(p)) await helper.net(p.startsWith('yours') ? 'yours' : +p[6]);
+      tip.textContent = 'Playing. Two games start from each opening, one for each side.';
+      if (online && (online.is(a) || online.is(b))) await online.match({ a, b, n, helper, halted: () => halted, onGame: t => { last = t; draw(t, n, a, b); }, tell: t => tip.textContent = t });
+      else await helper.ask('match', { a, b, games: n, starts, seed: Math.random() * 1e9 | 0 }, t => { last = t; draw(t, n, a, b); });
+      const s = (last.a + last.draw / 2) / n; if (!halted) tip.textContent = `Player 1 scored ${pct(s, 0)} of the points. A win is 1 point and a draw is half.${n < 50 ? ' With so few games, luck still matters a lot.' : ''}`;
+    } catch (e) { tip.textContent = e.message; }
+    q('.go').disabled = false; q('.halt').hidden = true;
+  };
+  q('.halt').onclick = () => { halted = true; if (!online?.busy?.()) { if (!helper.stop()) helper = new Helper(); q('.go').disabled = false; q('.halt').hidden = true; } q('.tip').textContent = 'Stopped.'; };
+  return fill;
+}
+
+// Look through the cards: the front is a position, the back is the teacher's move and score
+function cardBox(el, { sets, key }) {
+  el.innerHTML = `<div class="row"><label>Cards<select id="${key}-set">${options(sets.map((s, i) => [i, s.name]))}</select></label><button type="button" class="prev">Back</button><button type="button" class="solid next">Next card</button><button type="button" class="any">Any card</button></div><div class="two" style="margin-top:18px"><div class="pic"></div><div class="text"></div></div>`;
+  const q = s => el.querySelector(s), set = $(key + '-set'), helper = new Helper(); let i = 0, turn = 0;
+  async function draw() {
+    const s = sets[+set.value], mine = ++turn, cards = await s.cards(); if (mine !== turn) return;
+    const n = cards.length / CARD, pos = new Position(); i = (i % n + n) % n;
+    const c = readCard(cards, i, pos), v = chanceOf(c.score), fen = pos.fen();
+    q('.pic').innerHTML = boardPicture(pos, { side: pos.turn, marks: { [from(c.move)]: 'yes', [to(c.move)]: 'yes' }, label: `Card ${i + 1}` });
+    const side = pos.turn > 0 ? 'White' : 'Black', other = pos.turn > 0 ? 'Black' : 'White';
+    q('.text').innerHTML = `<div class="sum"><div><span>Card</span><span>${n0(i + 1)} of ${n0(n)} shown here</span></div><div><span>To move</span><span>${side}</span></div><div><span>The teacher’s move</span><span>${pos.san(c.move)}</span></div><div><span>The teacher’s score</span><span>${Math.abs(c.score) > 29000 ? `checkmate in ${30000 - Math.abs(c.score)}` : (c.score > 0 ? '+' : c.score < 0 ? '−' : '') + (Math.abs(c.score) / 100).toFixed(2) + ' pawns'}</span></div><div><span>As a number from −1 to +1</span><span>${v.toFixed(2).replace('-', '−')}</span></div><div><span>This game was won by</span><span>${c.result ? c.result > 0 ? side : other : 'nobody (draw)'}</span></div></div><p class="small guess" style="margin-top:12px">Asking our AI.</p>`;
+    try { const name = await helper.net(3), r = await helper.ask('move', { name, first: fen, moves: [], ahead: 0 }); if (mine !== turn) return; const k = r.list.findIndex(x => x.move === c.move);
+      q('.guess').innerHTML = r.move === c.move ? `Our finished AI picks <b>the same move</b> by feel, with a chance of ${pct(r.list[0].chance, 0)}.` : `Our finished AI picks <b>${pos.san(r.move)}</b> by feel. The teacher’s move is number ${k + 1} on its list, with a chance of ${pct(r.list[k]?.chance ?? 0, 0)}.`; } catch { q('.guess').textContent = ''; }
+  }
+  set.onchange = () => { i = 0; draw(); }; q('.next').onclick = () => { i++; draw(); }; q('.prev').onclick = () => { i--; draw(); }; q('.any').onclick = () => { i = Math.random() * 1e6 | 0; draw(); };
+  return draw;
+}
+
+// Train a small model on this page, and draw how it gets better
+function liveTraining({ sample, onPlay, onDone }) {
+  let points = [], running = false; const trainer = new Helper();
+  const draw = () => { const el = $('livepic'), W = el.clientWidth || 340, H = 230, last = points[points.length - 1]; el.setAttribute('viewBox', `0 0 ${W} ${H}`); const steps = last?.steps || 1, top = 30, X = s => 44 + (W - 60) * s / steps, Y = v => H - 34 - (H - 56) * Math.min(v, top) / top;
+    el.innerHTML = [0, 10, 20, 30].map(v => `<path d="M44 ${Y(v)}H${W - 16}" stroke="currentColor" opacity=".18"/><text x="38" y="${Y(v) + 5}" text-anchor="end">${v}%</text>`).join('') + (points.length > 1 ? `<path d="${points.map((p, i) => (i ? 'L' : 'M') + X(p.step) + ' ' + Y(100 * p.exam.match)).join('')}" fill="none" stroke="var(--c1)" stroke-width="4" stroke-linejoin="round"/>` : '') + (last ? `<circle cx="${X(last.step)}" cy="${Y(100 * last.exam.match)}" r="7" fill="#ffc52e" stroke="#35101a" stroke-width="3"/>` : '') + `<text x="44" y="${H - 8}">0</text><text x="${W - 16}" y="${H - 8}" text-anchor="end">${n0((last?.steps || 0) * 128)} cards</text>`; };
+  $('livego').onclick = async () => { if (running) { running = false; trainer.stop(); $('livego').textContent = 'Start again'; $('livesay').textContent = 'Stopped.'; return; }
+    running = true; points = []; $('livego').textContent = 'Stop'; $('livesay').textContent = 'Loading the cards.'; const began = Date.now();
+    try { const packed = await sample('live'), exam = (await sample('exam')).slice(0, 1000 * CARD), hidden = [+$('livesize').value];
+      const r = await trainer.ask('train', { packed, exam, hidden, epochs: +$('livetimes').value, name: 'yours', seed: Math.random() * 1e6 | 0 }, p => { points.push(p); draw(); $('livesay').textContent = `${n0(p.seen)} cards seen. It picks the teacher’s move on ${pct(p.exam.match)} of 1,000 exam cards.${p.loss ? ` Loss ${p.loss.toFixed(2)}.` : ''}`; });
+      MINE = { hidden, numbers: r.numbers }; running = false; $('livego').textContent = 'Train another one'; $('liveplay').hidden = false; onDone?.(); const last = points[points.length - 1];
+      $('livesay').textContent = `Done in ${Math.round((Date.now() - began) / 1000)} seconds. Your model has ${n0(countNumbers(hidden))} numbers and picks the teacher’s move on ${pct(last.exam.match)} of the exam cards. Before training it was ${pct(points[0].exam.match)}.`;
+    } catch (e) { running = false; $('livego').textContent = 'Try again'; $('livesay').textContent = e.message; } };
+  $('liveplay').onclick = onPlay;
+  new ResizeObserver(draw).observe($('livepic')); draw();
+}
+
+{
+const EXAMPLE = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', D = window.LESSON;
+const at = s => 'abcdefgh'.indexOf(s[0]) + 8 * (s[1] - 1);
+const helper = new Helper(), css = n => getComputedStyle(document.documentElement).getPropertyValue(n);
+
+const hero = playBox($('play'), { stage: 3, ahead: 2, key: 'hero' });
+
+// The referee: legal moves on a board that you can also play on
+{ const pos = new Position('r3k2r/pp1n1ppp/2p5/3pP3/1b1P4/2N2N2/PP3PPP/R3K2R w KQkq d6 0 12'), b = new Board($('ref'), { onMove: m => { const s = pos.san(m); $('refcap').textContent = `You chose ${s}, and the referee allows it. ${m === (at('e5') | at('d6') << 6) ? 'That was en passant: the black pawn on d5 is taken as if it had moved one square.' : Math.abs(to(m) - from(m)) === 2 && Math.abs(pos.board[from(m)]) === KING ? 'That was castling: the king and the rook move together.' : 'Try the king, the pawn on e5, and the knight on c3.'}`; pos.play(m); b.set(new Position(pos.fen()), m); setTimeout(() => { pos.back(); b.set(pos); }, 1600); } }); b.set(pos);
+  const n = pos.legalMoves().length; $('refcap').textContent = `Tap a white piece. The dots are the moves that the referee allows for it. White has ${n} legal moves here. Try the knight on c3: it gets no dots, because moving it would open the way to its own king.`; }
+
+// The board as 780 numbers
+{ const pos = new Position(EXAMPLE), names = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king']; let s = at('h5');
+  const b = new Board($('enc'), {}); b.tap = x => { s = x; draw(); };
+  const draw = () => { b.marks = { [s]: 'hot' }; b.focus = s; b.set(pos); const p = pos.board[s];
+    $('encout').innerHTML = `<div><span>Square ${square(s)}</span><span>${p ? pieceName(p) : 'empty'}</span></div>` + ['My', 'Their'].map((w, k) => `<div><span>${w} ${names.map((n, i) => { const on = p === (k ? -1 : 1) * (i + 1); return on ? `<b style="background:#ffc52e;color:#35101a;border-radius:5px;padding:0 5px">${n} 1</b>` : `${n} 0`; }).join(', ')}</span><span></span></div>`).join('') + `<div><span>${p ? 'The input that is 1' : 'All 12 inputs are 0'}</span><span>${p ? 'number ' + ((p > 0 ? p - 1 : 5 - p) * 64 + s + 1) : ''}</span></div>`; }; draw(); }
+
+// The tiny model with 15 numbers
+{ let queen = 'h5', bishop = 1, pawn = 0, knight = 0;
+  const btn = (t, on, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', on); b.onclick = () => { f(); draw(); }; return b; };
+  function draw() {
+    const p = new Position('r1bqkb1r/pppp1p1p/8/4p3/4P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1');
+    p.board[at(queen)] = QUEEN; if (bishop) p.board[at('c4')] = BISHOP; else p.board[at('f1')] = BISHOP; p.board[at(pawn ? 'g6' : 'g7')] = -PAWN; p.board[at(knight ? 'f6' : 'g8')] = -KNIGHT;
+    const h1 = Math.max(0, (queen === 'h5') + bishop - pawn - 1), h2 = Math.max(0, (queen === 'f3') + bishop - knight - 1), out = h1 + h2 - 0.5;
+    const m = p.legalMoves().find(m => from(m) === at(queen) && to(m) === at('f7')); let mate = false; if (m !== undefined) { p.play(m); mate = p.result()?.why === 'checkmate'; p.back(); }
+    $('tiny').innerHTML = boardPicture(p, { marks: { [at(queen)]: 'hot', [at('f7')]: out > 0 ? 'yes' : 'hot' }, label: 'The board for the tiny model' });
+    $('tinyb').replaceChildren(btn('Queen on h5', queen === 'h5', () => queen = 'h5'), btn('Queen on f3', queen === 'f3', () => queen = 'f3'), btn('Queen on d1', queen === 'd1', () => queen = 'd1'), btn('Bishop on c4', !!bishop, () => bishop = 1 - bishop), btn('Pawn on g6', !!pawn, () => pawn = 1 - pawn), btn('Knight on f6', !!knight, () => knight = 1 - knight));
+    const f = v => String(v).replace('-', '−');
+    $('tinyout').innerHTML = `<div><span>Helper 1, the way from h5: ${+(queen === 'h5')} + ${bishop} − ${pawn} − 1 = ${f((queen === 'h5') + bishop - pawn - 1)}</span><span>${h1 ? 'says 1' : 'silent'}</span></div><div><span>Helper 2, the way from f3: ${+(queen === 'f3')} + ${bishop} − ${knight} − 1 = ${f((queen === 'f3') + bishop - knight - 1)}</span><span>${h2 ? 'says 1' : 'silent'}</span></div><div><span>Output: ${h1} + ${h2} − 0.5 = ${f(out)}</span><span>${out > 0 ? 'yes, checkmate' : 'no'}</span></div>`;
+    $('tinyout').dataset.right = String(out > 0 === mate);
+  }
+  draw(); }
+
+// One real neuron
+let finished = null;
+const getFinished = async () => finished ??= grow(await stageBytes(3), HIDDEN);
+{ const list = D.neurons; let k = 0;
+  const color = v => v > 0 ? `color-mix(in srgb,#d9541e ${Math.min(100, v * 100)}%,#fff3ea)` : `color-mix(in srgb,#1f7a8c ${Math.min(100, -v * 100)}%,#fff3ea)`;
+  const draw = async () => { let net; try { net = await getFinished(); } catch (e) { $('nname').textContent = e.message; return; }
+    const j = list[k % list.length], w = i => net.weights1[i * 512 + j], names = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
+    let top = 0; for (let i = 0; i < 768; i++) top = Math.max(top, Math.abs(w(i)));
+    $('nname').textContent = `Neuron ${j + 1} of 512`;
+    $('nheat').innerHTML = [0, 1].flatMap(t => names.map((n, p) => `<div><p>${t ? 'their' : 'my'} ${n}</p><div>${Array.from({ length: 64 }, (_, i) => `<span style="background:${color(w((t * 6 + p) * 64 + (i ^ 56)) / top)}"></span>`).join('')}</div></div>`)).join('');
+    const pos = new Position(EXAMPLE), on = encode(pos).map(i => ({ i, v: w(i) })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)), total = net.biases1[j] + on.reduce((s, x) => s + x.v, 0), f = v => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2);
+    const what = i => i < 768 ? `${i < 384 ? 'my' : 'their'} ${names[(i >> 6) % 6]} on ${square(i & 63)}` : 'castling rights';
+    $('nsum').innerHTML = `<div><span>For the example position: bias</span><span>${f(net.biases1[j])}</span></div>` + on.slice(0, 4).map(x => `<div><span>${what(x.i)}</span><span>${f(x.v)}</span></div>`).join('') + `<div><span>the other ${on.length - 4} inputs that are 1</span><span>${f(on.slice(4).reduce((s, x) => s + x.v, 0))}</span></div><div><span>Total${total > 0 ? ', so it says' : ', so it stays silent'}</span><span>${total > 0 ? total.toFixed(2) : f(total) + ' becomes 0'}</span></div>`; };
+  $('nnext').onclick = () => { k++; draw(); };
+  new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); draw(); } }, { rootMargin: '600px' }).observe($('nheat')); }
+
+// Chances and score after each stage
+{ $('hpic').innerHTML = boardPicture(new Position(D.take), { side: -1, marks: { [at('c6')]: 'yes' }, label: 'White’s bishop has just taken a knight on c6' }); const draw = i => { const s = D.heads[i]; document.querySelectorAll('#hbtn button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
+    $('hbars').innerHTML = s.moves.map(([m, p]) => `<div class="${/xc6$/.test(m) ? 'us' : ''}"><p style="margin:0">${m}</p><span><i style="width:${p}%"></i></span><b>${p.toFixed(1)}%</b></div>`).join('') + `<div><p style="margin:0">${s.rest} others</p><span><i style="width:${s.restP}%"></i></span><b>${s.restP.toFixed(1)}%</b></div>`;
+    $('hscore').textContent = `Score of the position: ${s.score > 0 ? '+' : s.score < 0 ? '−' : ''}${Math.abs(s.score).toFixed(2)}, ${WIN(s.score)} for Black`; };
+  document.querySelectorAll('#hbtn button').forEach(b => b.onclick = () => draw(+b.dataset.i)); draw(3); }
+
+// The loss curve
+{ const X = p => 40 + 285 * p, Y = l => 178 - 165 * l / 4.7; let d = ''; for (let p = 1; p <= 100; p++) d += `${d ? 'L' : 'M'}${X(p / 100).toFixed(1)} ${Y(-Math.log(p / 100)).toFixed(1)}`;
+  const draw = () => { const p = $('lossin').value / 100, l = -Math.log(p); $('losspic').innerHTML = [0, 1, 2, 3, 4].map(v => `<path d="M40 ${Y(v)}H325" stroke="currentColor" opacity=".18"/><text x="28" y="${Y(v) + 5}" text-anchor="end">${v}</text>`).join('') + `<path d="${d}" fill="none" stroke="var(--c1)" stroke-width="4"/><circle cx="${X(p)}" cy="${Y(l)}" r="8" fill="#ffc52e" stroke="#35101a" stroke-width="3"/><text x="40" y="202">0%</text><text x="325" y="202" text-anchor="end">100% chance</text>`;
+    $('lossout').textContent = `Chance ${Math.round(p * 100)}%, so the loss is −ln(${p.toFixed(2)}) = ${Math.abs(l).toFixed(2)}`; };
+  $('lossin').oninput = draw; draw(); }
+
+// The cards
+const sample = async name => unzip64((await getFile('cards'))[name]);
+cardBox($('cards'), { key: 'cards', sets: [{ name: 'Quick cards (stage 1)', cards: () => sample('quick') }, { name: 'Careful cards (stages 2 and 3)', cards: () => sample('careful') }, { name: 'Exam cards (never trained on)', cards: () => sample('exam') }] })();
+
+// Boards after each stage
+for (const i of [1, 2, 3]) $('try' + i).onclick = () => { hero.pick(i); $('play').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+
+liveTraining({ sample, onPlay: () => { hero.pick('yours'); $('play').scrollIntoView(); }, onDone: () => fillMatch() });
+
+// One practice game, move by move
+{ let game = null, i = 0, timer = 0, seed = 7, start = D.starts[3];
+  const draw = () => { if (!game) return; const p = new Position(start); for (const m of game.moves.slice(0, i)) p.play(m); const last = game.moves[i - 1]; $('gamepic').innerHTML = boardPicture(p, { marks: last === undefined ? {} : { [from(last)]: 'last', [to(last)]: 'last' }, label: 'Practice game' }); $('gamein').max = game.moves.length; $('gamein').value = i;
+    const end = i === game.moves.length, w = game.winner, note = game.notes[i], f = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+    $('gametry').hidden = end; if (!end) $('gametry').innerHTML = note.tried.sort((a, b) => b.score - a.score).slice(0, 5).map(t => { const d = t.score - note.average; return `<div style="font-weight:400"><span>${p.san(t.move)}, rolled ${t.times} time${t.times > 1 ? 's' : ''}, scores ${f(t.score)}</span><span>${Math.abs(d) < 0.005 ? 'no push' : 'push ' + f(d)}</span></div>`; }).join('') + `<div><span>Average of the group</span><span>${f(note.average)}</span></div>`;
+    $('gamesay').textContent = end ? `The end: ${game.why}. ${w ? `${w > 0 ? 'White' : 'Black'} won.` : 'A draw.'} Now the next game starts.` : `Move ${i + 1} of ${game.moves.length}. ${p.turn > 0 ? 'White' : 'Black'} rolls the dice 8 times, and then plays the first roll.`; };
+  const make = async () => { $('gamesay').textContent = 'Playing a game.'; try { await helper.net(2); start = D.starts[seed * 37 % D.starts.length]; game = await helper.ask('practice', { name: 'stage-2', start, seed: seed++ }); i = 0; draw(); play(); } catch (e) { $('gamesay').textContent = e.message; } };
+  const play = () => { clearInterval(timer); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; timer = setInterval(() => { if (i >= game.moves.length) return clearInterval(timer); i++; draw(); }, 900); };
+  $('gamego').onclick = make; $('gamein').oninput = () => { clearInterval(timer); i = +$('gamein').value; draw(); }; $('gamepic').innerHTML = boardPicture(new Position(start), { label: 'The start of a practice game' }); }
+
+// Looking ahead on one position
+{ let e = 0, k = 0; const draw = () => { const X = D.search[e], s = X.steps[k], p = new Position(X.fen); document.querySelectorAll('#sbtn button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === k)); document.querySelectorAll('#spos button').forEach((b, i) => b.setAttribute('aria-pressed', i === e));
+    $('spic').innerHTML = boardPicture(p, { side: p.turn, marks: { [s.from]: 'yes', [s.to]: 'yes' }, label: 'The position to think about' });
+    $('sout').innerHTML = `<div><span>It plays</span><span>${s.move}</span></div><div><span>Positions it looked at</span><span>${n0(s.looks)}</span></div><div><span>It thinks this is</span><span>${s.score}</span></div>${s.line ? `<div><span>It expects</span><span>${s.line}</span></div>` : ''}`; $('ssay').textContent = s.say; };
+  $('spos').replaceChildren(...D.search.map((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.name; b.onclick = () => { e = i; k = 0; draw(); }; return b; }));
+  document.querySelectorAll('#sbtn button').forEach(b => b.onclick = () => { k = +b.dataset.i; draw(); }); draw(); }
+
+// The arena
+const fillMatch = matchBox($('match'), { key: 'match', starts: D.starts, pick: [0, 7], players: () => [...[3, 2, 1, 0].flatMap(a => [[`stage-3:${a}`, `Finished AI, ${AHEAD[a][1]}`]]), ['stage-2:0', 'After stage 2, by feel'], ['stage-1:0', 'After stage 1, by feel'], ['stage-0:0', 'Before training, by feel'], ['count:1', 'Counter: only counts pieces, looks 1 ahead'], ['count:2', 'Counter, looks 2 ahead'], ['random', 'Random moves'], ...(MINE ? [['yours:0', 'The one you trained, by feel'], ['yours:2', 'The one you trained, looks 2 ahead']] : [])] });
+
+// Check yourself
+document.querySelectorAll('[data-quiz]').forEach(q => q.querySelectorAll('button').forEach(b => b.onclick = () => { const ok = b.hasAttribute('data-ok'); q.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', x === b); }); q.querySelector('output').textContent = (ok ? 'Right. ' : 'Not quite. ') + q.dataset.quiz; }));
+}
+</script>
+</body></html>

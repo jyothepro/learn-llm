@@ -9,6 +9,7 @@ Each model has its own folder. You can read them in any order.
 | Folder | What it learns | Size |
 | --- | --- | --- |
 | [tic-tac-toe](tic-tac-toe) | To pick a move, first by copying games, then from right answers, then by playing against itself | 1,353 numbers |
+| [chess](chess) | To pick a move and say who is winning, first from a strong teacher, then by practicing against itself. It can also look ahead | 1,319,681 numbers |
 
 ## Play them against big models
 
