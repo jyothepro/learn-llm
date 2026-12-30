@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "tournament": "node --env-file-if-exists=.env tournament.js",
+    "showdown": "node --env-file-if-exists=.env showdown.js",
     "test": "node --test"
   },
   "dependencies": { "ai": "7.1.22" }
