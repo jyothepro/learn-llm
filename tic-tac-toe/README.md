@@ -6,6 +6,12 @@ A very small AI that learns tic-tac-toe. It has 1,353 numbers inside and trains 
 
 Download [lesson.html](lesson.html) and open it in a browser. It starts from zero: every word is explained, one move is worked through in full math, and you play the AI and train it as you read.
 
+## Try to beat it
+
+Download [play.html](play.html) and open it. There are 573 different games you can play against this AI, and you win 7 of them.
+
+It uses the numbers saved in [model.json](model.json), so everybody plays the same model. That is the one that played the 70 games against GLM 5.4. If you train your own, you get slightly different numbers, because computers round some math differently.
+
 ## Try it
 
 **In a browser:** download [tictactoe_lab.html](tictactoe_lab.html) and open it. You can train the AI, look at every board it learns from, and run 10, 100 or 500 games between two players.
