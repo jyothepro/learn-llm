@@ -17,7 +17,7 @@ The [arena](arena) is shared by all the games. It uses the Vercel AI SDK, so eac
 
 ## Adding the next model
 
-Make a new folder next to `tic-tac-toe`, with a short name such as `chess`. Give it the same things, so that every folder works the same way:
+Make a new folder next to `tic-tac-toe`, with a short name such as `checkers`. Give it the same things, so that every folder works the same way:
 
 - **README.md**: what the model does, how it learns and how well it plays, in simple words
 - **a lesson**: a page that explains how it learns, from zero
