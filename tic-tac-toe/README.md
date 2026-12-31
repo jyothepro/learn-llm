@@ -53,11 +53,32 @@ Think of flash cards. There are 4,520 boards where someone has to move. The fron
 | Stage 2, supervised fine-tuning | The 300 training cards | 35.8% |
 | Stage 3, reinforcement learning | 96,000 games against itself, and the 300 cards again | 1.8% |
 
-These are for random start 1. “Games you could win” counts every possible game, so it is not your real chance of winning. Over 20 other random starts, the finished AI ends at 2.3% on average.
+These are for random start 1. The last number changes a little with the computer or browser, because they can round some math differently: we have seen 1.2% to 2.1%. “Games you could win” counts every possible game, so it is not your real chance of winning. Over 20 other random starts, the finished AI ends at 2.3% on average.
 
-## Can it beat GPT?
+## Can it beat a big model?
 
-We have not tested it against a real GPT model or an open model yet. In tic-tac-toe, two players who make no mistakes always draw, so this AI can only win if the other player slips. Against a stand-in that never slips, it drew 89.5% of games, lost 10.5% and won none (20 AIs, exact chances).
+It played 70 games against GLM 5.4, an open model with about 750 billion numbers inside, in the [arena](../arena) in December 2026:
+
+| Time limit for one answer | Games | Our AI wins | Draws | GLM wins | Not finished |
+| --- | --- | --- | --- | --- | --- |
+| None | 10 | 1 | 9 | 0 | 0 |
+| None, but at most 200 tokens | 10 | 0 | 10 | 0 | 0 |
+| 5 seconds | 10 | 0 | 10 | 0 | 0 |
+| 3 seconds | 10 | 0 | 10 | 0 | 0 |
+| 2 seconds | 10 | 0 | 9 | 0 | 1 |
+| 1 second, two runs | 20 | 1 | 18 | 0 | 1 |
+| **All** | **70** | **2** | **66** | **0** | **2** |
+
+Every game is in [arena/results](../arena/results), with each question, answer and move.
+
+What to keep in mind:
+
+- GLM's thinking was set to `none` in every run. With more thinking it may play better.
+- In a game that is not finished, GLM gave no legal move twice in a row.
+- The games were much alike: all 70 followed only 12 different paths.
+- Two players who make no mistakes always draw, so this AI can only win if the other player slips.
+
+So GLM did not beat it, but it can be beaten. Against a stand-in that never slips, it drew 89.5% of games, lost 10.5% and won none (20 AIs, exact chances). We have not tested it against a GPT model yet.
 
 ## Change it
 

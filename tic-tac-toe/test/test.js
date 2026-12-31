@@ -18,10 +18,12 @@ test('the spreadsheet has the same split', () => {
   const rows = fs.readFileSync(path.join(root, 'tictactoe_boards.csv'), 'utf8').trim().split(/\r?\n/).slice(1).map(r => r.split(',')), d = M.labeledSet(M.rng(1001));
   assert.strictEqual(rows.length, 4520); [...d.train, ...d.test].forEach((x, i) => { assert.strictEqual(rows[i][0], i < 300 ? 'training' : 'test'); assert.deepStrictEqual(rows[i].slice(2, 11), x.b.map(v => v === 1 ? 'X' : v ? 'O' : '')); });
 });
-test('training from random start 1 ends with 10 of 570 games that a person can win', () => {
+// The exact count depends on what runs it: Node and Chrome round Math.exp and Math.tanh a little differently, and training makes that grow.
+// Seen for random start 1: 7 of 573 (Node 22 and 25 on a Mac), 12 of 567 (Chrome 158) and 10 of 570 (an earlier run)
+test('training from random start 1 leaves a person under 4% of all games to win', () => {
   const net = M.makeNet(48, 1), dice = M.rng(106), d = M.labeledSet(M.rng(1001)), run = s => { for (let i = 0; i < s.total; i++) s.step(); };
   run(M.pretrainer(net, dice)); run(M.finetuner(net, dice, d.train)); assert(M.accuracy(net, d.train) > .95 && M.accuracy(net, d.test) < .75);
-  run(M.selfPlayer(net, dice, d.train)); const g = M.everyGame(net); assert.deepStrictEqual([g.games, g.lost, g.drawn, g.won], [570, 10, 146, 414]);
+  run(M.selfPlayer(net, dice, d.train)); const g = M.everyGame(net); assert.strictEqual(g.lost + g.drawn + g.won, g.games); assert(g.lost / g.games < .04, `${g.lost} of ${g.games} games`);
 });
 test('the lesson uses the same model code as src/', () => { const page = fs.readFileSync(path.join(root, 'lesson.html'), 'utf8'); for (const f of ['model.js', 'data_and_arena.js']) assert(page.includes(fs.readFileSync(path.join(root, 'src', f), 'utf8').trim()), f + ' differs from the copy in lesson.html'); });
 test('the built files match src/', () => { for (const [name, text] of Object.entries(require('../build.js')())) assert.strictEqual(fs.readFileSync(path.join(root, name), 'utf8'), text, name + ' is out of date. Run node build.js'); });

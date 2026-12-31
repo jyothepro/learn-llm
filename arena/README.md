@@ -55,7 +55,7 @@ Every question and answer is saved in `arena/logs`, one folder for each run. The
 
 In tic-tac-toe, the answer uses squares 1 to 9 and the saved moves count from 0, so the answer 9 is saved as move 8.
 
-Git ignores this folder, so the data stays on your computer.
+Git ignores this folder, so the data stays on your computer. The 70 games against GLM 5.4 are copied to [results](results), so that anyone can check them.
 
 ## Add a model
 

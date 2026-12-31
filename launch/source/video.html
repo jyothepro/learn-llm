@@ -1,0 +1,56 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Tic-tac-toe AI against GLM 5.4</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1080px;overflow:hidden;background:#0f1a42;color:#fff;font:600 36px/1.35 "Nunito Sans"}
+.s{position:absolute;inset:0;padding:64px}h1,h2,.f{font-family:Fredoka;font-weight:600;line-height:1.08;letter-spacing:-.01em}
+h1{font-size:84px}h2{font-size:64px}.y{color:#ffc52e}.soft{color:#b9c5ee}canvas{position:absolute;left:0;top:0}
+.stage{position:absolute;left:64px;right:64px;top:64px}.num{font-size:150px}
+#board{position:absolute;left:64px;top:290px;width:480px;height:480px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#board div{background:#fff;border-radius:20px;display:grid;place-items:center;color:#8794bd;font:600 40px Fredoka;position:relative}
+#board svg{position:absolute;inset:10%;width:80%;height:80%}
+#side{position:absolute;left:592px;top:290px;width:424px}#clock{height:16px;border-radius:8px;background:#2b3a76;overflow:hidden;margin:14px 0 22px}#clock i{display:block;height:100%;background:#ffc52e}
+#notes{font-size:34px;line-height:1.4;min-height:330px}#notes mark{background:#ffc52e;color:#10204f;border-radius:6px;padding:0 4px}
+#say{position:absolute;left:64px;right:64px;top:826px;font:600 50px/1.15 Fredoka}
+#dots{position:absolute;left:64px;top:270px;width:952px;display:grid;grid-template-columns:repeat(14,1fr);gap:12px}#dots i{aspect-ratio:1;border-radius:12px;background:#5470c9}
+.leg{position:absolute;left:64px;right:64px;top:650px;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}.leg b{display:block;font:600 92px/1 Fredoka}.leg span{font-size:32px}
+</style>
+<canvas id="c" width="1080" height="1080"></canvas>
+<div class="s" id="s1"><h1 style="font-size:76px">This AI is 1,353 numbers.</h1><p class="y" style="font-size:44px;margin-top:14px">GLM 5.4 could not beat it in 70 games.</p></div>
+<div class="s" id="s2"><h1>Its opponent, GLM&nbsp;5.4,<br>has about <span class="y">750 billion</span>.</h1><p id="s2b" style="position:absolute;top:760px;left:64px;right:64px;font-size:46px;text-align:center">That is 550 million times bigger.</p></div>
+<div class="s" id="s3"><h2 id="st"></h2><p id="sd" class="soft" style="font-size:38px;margin-top:12px"></p>
+ <div style="position:absolute;left:64px;right:64px;top:868px;display:flex;align-items:center;gap:32px"><div class="f y num" id="sp"></div><div style="font-size:38px">of all possible games against<br>it end with the AI losing</div></div></div>
+<div class="s" id="s4"><h2>A real game from the logs</h2><p class="soft" style="margin-top:14px;font-size:34px">GLM 5.4 plays X, with 1 second a move and reasoning set to “none”. The tiny AI plays O.</p>
+ <div id="board"></div><div id="side"><div class="f" style="font-size:38px" id="ct"></div><div id="clock"><i></i></div><div id="notes"></div></div><div id="say"></div></div>
+<div class="s" id="s5"><h1>70 games against GLM&nbsp;5.4</h1><div id="dots"></div>
+ <div class="leg"><div><b class="y">0</b><span>losses</span></div><div><b style="color:#8fa8ff">66</b><span>draws</span></div><div><b style="color:#ff6db3">2</b><span>wins</span></div><div><b class="soft">2</b><span>not finished</span></div></div>
+ <p class="soft" style="position:absolute;left:64px;right:64px;top:850px;font-size:32px">Two perfect players always draw. GLM ran with reasoning set to “none”, and 5 of the 7 runs had a limit of 1 to 5 seconds a move.</p></div>
+<div class="s" id="s6"><h1 style="font-size:104px;margin-top:150px">You can still<br>beat it.</h1><p style="font-size:46px;margin-top:36px">A few winning games are left.<br>Train it in your browser and find one.</p><p class="f y" style="font-size:52px;margin-top:90px">github.com/jyothepro/learn-llm</p></div>
+<script src="data.js"></script><script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=cl(x);return x*x*(3-2*x)},P=(t,a,b)=>ease((t-a)/(b-a));
+const N=DATA.nets,cx=$('c').getContext('2d');
+const X='<svg viewBox="0 0 120 120"><path d="M24 24L96 96M96 24L24 96" stroke="#10204f" stroke-width="22" stroke-linecap="round"/></svg>',O='<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="none" stroke="#d6247f" stroke-width="22"/></svg>';
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),Z=[34,48,100],col=v=>{const k=Math.min(1,Math.sqrt(Math.abs(v)/1.6));return`rgb(${mix(Z,v>0?[255,197,46]:[111,147,255],k)})`};
+// The 1,353 weights and biases as 41 x 33 cells
+function grid(a,b,k,x,y,s){for(let i=0;i<1353;i++){const c=i%41,r=i/41|0;cx.fillStyle=col(a[i]+(b[i]-a[i])*k);cx.fillRect(x+c*s,y+r*s,s*.86,s*.86)}}
+const T={s1:[0,3.6],s2:[3.6,7.6],s3:[7.6,17.6],s4:[17.6,31.2],s5:[31.2,37.2],s6:[37.2,42]};window.DUR=42;
+const ST=[['raw','Before training','Random numbers, random moves','50%'],['read','1. Pretraining','Predict the next move in random games','47%'],['copy','2. Fine-tuning','300 boards with the right answers','36%'],['play','3. Reinforcement learning','96,000 games against itself','2%']];
+$('board').innerHTML=Array.from({length:9},()=>'<div></div>').join('');
+$('dots').innerHTML=[...DATA.games].sort((a,b)=>({draws:0,'our AI wins':1,'not finished':2})[a]-({draws:0,'our AI wins':1,'not finished':2})[b]).map(r=>`<i style="background:${r==='draws'?'#5470c9':r==='our AI wins'?'#ff6db3':'#b9c5ee'}"></i>`).join('');
+const KEY='3 and 9 same column no empty.',at=DATA.notes.indexOf(KEY);if(at<0)throw 'quote missing';
+const NOTE=DATA.notes.slice(0,DATA.notes.indexOf('Diagonal'))+'… '+DATA.notes.slice(DATA.notes.indexOf('O threat:'),at+KEY.length);
+window.render=t=>{
+ for(const[k,[a,b]]of Object.entries(T))$(k).style.display=t>=a&&(t<b||k==='s6')?'block':'none';
+ cx.clearRect(0,0,1080,1080);
+ if(t<3.6)grid(N.play,N.play,0,69,262,23);
+ else if(t<7.6){const k=P(t,3.6,5.6),s=23*Math.pow(.012,k);grid(N.play,N.play,0,540-20.5*s,(262+16.5*23)*(1-k)+600*k-16.5*s,s);if(k>.9){cx.fillStyle='#ffc52e';cx.fillRect(535,595,10,10)}$('s2b').style.opacity=P(t,5.3,5.8)}
+ else if(t<17.6){const u=(t-7.6)/2.5,i=Math.min(3,u|0),f=cl((u-i)*2.5/1.1),p=Math.max(0,i-1);grid(N[ST[p][0]],N[ST[i][0]],i?ease(f):1,150,222,19);
+  $('st').textContent=ST[i][1];$('sd').textContent=ST[i][2];const v=parseInt(ST[i][3]),w=parseInt(ST[p][3]);$('sp').textContent=(i===3?'~':'')+Math.round(w+(v-w)*ease(f))+'%'}
+ else if(t<31.2){const u=t-17.6,mv=[[4,1.2],[2,1.9],[0,2.6],[8,3.3],[6,9.6],[5,11.2]],c=[...$('board').children];
+  c.forEach((d,i)=>{const m=mv.findIndex(m=>m[0]===i),on=m>=0&&u>=mv[m][1];d.innerHTML=on?(m%2?O:X):i+1;const win=u>11.6&&[2,5,8].includes(i),gap=i===5&&u>7.6&&u<11.2;d.style.background=win||gap?'#ffe08a':'#fff';if(on)d.firstChild.style.transform=`scale(${.6+.4*P(u,mv[m][1],mv[m][1]+.2)})`});
+  const k=cl((u-3.8)/3.6);$('side').style.opacity=P(u,3.5,3.9);$('ct').textContent=k<1?'Its notes, slowed down':'Time is up';$('clock').firstChild.style.width=100*(1-k)+'%';
+  const txt=NOTE.slice(0,Math.ceil(NOTE.length*k)),q=NOTE.indexOf(KEY);$('notes').innerHTML=u>7.6?NOTE.slice(0,q)+'<mark>'+KEY+'</mark>':txt;
+  $('say').innerHTML=u<3.8?'':u<7.6?'GLM has to block square 6.':u<9.6?'But square 6 is empty.':u<11.2?'GLM plays 7.':'<span class="y">The 1,353 numbers play 6 and win.</span>'}
+ else if(t<37.2)[...$('dots').children].forEach((d,i)=>d.style.opacity=P(t,31.2+i*.016,31.4+i*.016));
+};
+document.fonts.ready.then(()=>render(+(location.hash.slice(1)||0)));
+</script>
