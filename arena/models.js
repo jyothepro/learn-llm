@@ -6,6 +6,7 @@ import { streamText, gateway } from 'ai';
 // Open models: anyone can download their weights
 export const OPEN = [
   ['meta/llama-3.1-8b', 'Llama 3.1 8B'],
+  ['meta/llama-3.3-70b', 'Llama 3.3 70B'],
   ['meta/llama-4-maverick', 'Llama 4 Maverick'],
   ['openai/gpt-oss-20b', 'GPT OSS 20B'],
   ['openai/gpt-oss-120b', 'GPT OSS 120B'],
@@ -15,6 +16,7 @@ export const OPEN = [
   ['mistral/ministral-3b', 'Ministral 3B'],
   ['moonshotai/kimi-k3.2-flash', 'Kimi K3.2 Flash'],
   ['zai/glm-5.3-flash', 'GLM 5.3 Flash'],
+  ['zai/glm-5.4', 'GLM 5.4'],
 ];
 
 // Closed models, to compare
@@ -22,6 +24,8 @@ export const CLOSED = [
   ['openai/gpt-5.5', 'GPT-5.5'],
   ['openai/gpt-5.6-sol', 'GPT-5.6 Sol'],
   ['openai/gpt-6.3-astra', 'GPT-6.3 Astra'],
+  ['anthropic/claude-haiku-5.5', 'Claude Haiku 5.5'],
+  ['google/gemini-3.8-flash', 'Gemini 3.8 Flash'],
 ];
 
 export const MODELS = [...OPEN, ...CLOSED];

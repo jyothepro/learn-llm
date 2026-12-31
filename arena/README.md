@@ -29,6 +29,22 @@ Each question is paid from your Vercel credit. Vercel's free tier has $5 a month
 
 A model gets the position in words and answers with one move. If it gives no legal move twice in a row, the tournament stops that game and counts it as not finished. The arena in the browser counts it as a loss.
 
+## A fair match
+
+Our AI always answers the same board with the same move, so 10 games against one model are often the same game again. The showdown avoids that:
+
+```
+npm run showdown                             # the whole line-up, with thinking off and on
+npm run showdown -- BUDGET=5                 # stop before it could cost more than $5. Without it, the limit is $10
+npm run showdown -- zai/glm-5.4 BUDGET=2     # only the models you name
+```
+
+- **The start:** the first piece is put on each of the 9 squares, once for our AI and once for the model. That makes 18 different games, the same 18 for every model.
+- **Still even:** from each of those starts, a player who never slips can always reach a draw.
+- **The result:** wins, draws, losses, unfinished games, how often the model picked a right move, tokens and cost. A model that does not finish a game has not lost it.
+
+With `none`, some models still think a little. The table shows how many tokens went into thinking.
+
 ## Spend less
 
 Thinking counts as output, and output costs the most. So models are told to reply with the move only, and to think a little (`low`). For one run you can change that, and set limits:

@@ -13,6 +13,9 @@ export async function loadOurAI() {
   return ({ board }) => ttt.choose(nets.play, board);
 }
 
+// Optional: every way to begin, for a match without repeats. The first piece is put on each of the 9 squares once
+export const openings = () => start().board.map((_, move) => ({ at: play(start(), move), moves: [move] }));
+
 // A position. The board is seen by the player to move: 1 = own piece, -1 = the other player's, 0 = empty
 export const start = () => ({ board: Array(9).fill(0), result: null });
 export const question = ({ board }) => ttt.question(board);     // what an online model gets to read

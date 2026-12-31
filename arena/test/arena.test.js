@@ -10,6 +10,7 @@ import { makeServer } from '../server.js';
 import { tournament } from '../tournament.js';
 import { findGames, loadGame, playGame } from '../match.js';
 import { makeRecorder } from '../recorder.js';
+import { LINEUP, showdown, withBudget } from '../showdown.js';
 import * as coins from '../example-game.mjs';
 
 const firstFree = prompt => prompt.split('\n\n')[1].match(/\d/)[0];
@@ -108,6 +109,29 @@ test('every game folder answers all the questions the arena asks', async () => {
 test('a different game works with no change to the arena', async () => {
   const table = await tournament(coins, ['x/one'], 6, { log() {}, askModel: async () => ({ text: '1', cost: 0 }) });
   assert.strictEqual(table[0]['our AI wins'], 6);        // 5 coins, take 1 or 2: the best player wins whoever starts, against someone who always takes 1
+});
+
+test('a showdown plays 18 different games, with every first square once for each side', async () => {
+  const before = { ...settings }, games = [], recorder = { answer() {}, game: g => games.push(g) }, prices = new Map([['x/one', [0, 0]]]);
+  try {
+    const { table } = await showdown(await loadGame('tic-tac-toe'), [{ model: 'x/one', thinking: ['none', 'medium'] }], { askModel: async (m, p) => ({ ...await standIn(m, p), cost: 0 }), log() {}, recorder, prices });
+    assert.deepStrictEqual(table.map(r => r.thinking), ['off', 'on']); assert.deepStrictEqual(games.map(g => g.thinking), [...Array(18).fill('none'), ...Array(18).fill('medium')]);
+    for (const level of ['none', 'medium']) {
+      const L = games.filter(g => g.thinking === level); assert.strictEqual(new Set(L.map(g => g.first + g.moves.join())).size, 18); assert(L.every(g => g.placed === 1));
+      for (const first of ['our AI', 'model']) assert.deepStrictEqual(L.filter(g => g.first === first).map(g => g.moves[0]).sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    }
+  } finally { Object.assign(settings, before); }
+  for (const l of LINEUP) assert(MODELS.some(m => m[0] === l.model), l.model + ' has no name in models.js');
+});
+
+test('the budget is never passed, even with many questions at once', async () => {
+  const before = { ...settings }; settings.cap = 100;
+  try {
+    let paid = 0; const { ask: guarded, purse } = withBudget(async () => { await new Promise(r => setTimeout(r, 5)); paid += 0.9; return { text: '1', cost: 0.9 }; }, 5, new Map([['x/one', [0, 0.01]]]));
+    const done = await Promise.allSettled(Array.from({ length: 12 }, () => guarded('x/one', 'q')));
+    assert(paid <= 5 && paid > 4); assert.strictEqual(purse.held, 0); assert(done.some(d => d.status === 'rejected' && /does not cover/.test(d.reason.message)));
+    await assert.rejects(guarded('x/unpriced', 'q'), /price is unknown/);
+  } finally { Object.assign(settings, before); }
 });
 
 test('problems are explained in plain words', () => {

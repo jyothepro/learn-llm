@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beat 1,353 numbers</title>
+<style>
+:root{color-scheme:dark;--bg:#111310;--ink:#f3eee2;--dim:#9a988e;--line:#55584e;--ours:#ff8a3d;--you:#86b6ff;--good:#b9e36a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:28px 16px}
+main{width:min(440px,100%)}h1{font-size:clamp(32px,9vw,44px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}p{margin:0 0 18px;color:var(--dim)}
+#board{display:grid;grid-template-columns:repeat(3,1fr);border-radius:6px;overflow:hidden;background:var(--line);gap:3px}
+#board button{aspect-ratio:1;border:0;border-radius:0;background:var(--bg);color:var(--dim);font:500 24px ui-monospace,monospace;padding:0;display:grid;place-items:center}
+#board button:enabled{cursor:pointer}#board button:enabled:hover{background:#1b1e19;color:var(--ink)}#board svg{width:62%;fill:none;stroke-width:12;stroke-linecap:round}
+#board .win{background:#2a2d26}button:focus-visible{outline:3px solid var(--good);outline-offset:-3px}
+#say{min-height:3.2em;margin:18px 0 12px;color:var(--ink);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1;min-height:48px;border-radius:10px;border:2px solid var(--line);background:none;color:inherit;font:600 16px system-ui,sans-serif;cursor:pointer}.row .main{background:var(--good);border-color:var(--good);color:#111310}
+small{display:block;margin-top:22px;color:var(--dim);font-size:15px}
+</style></head><body><main>
+<h1>Can you beat 1,353 numbers?</h1>
+<p>There are /*GAMES*/ different games you can play against this AI. You win /*LOST*/ of them.</p>
+<div id="board"></div><p id="say" role="status"></p>
+<div class="row"><button class="main" id="you">I start</button><button id="ai">AI starts</button></div>
+<small id="found"></small>
+<small>This is the exact model that played GLM 5.4. Its numbers are fixed, so everybody plays the same one. Nothing you do here leaves your computer.</small>
+</main><script>
+/*MODEL*/
+const NET=/*NET*/;NET.H=48;
+const $=id=>document.getElementById(id),LOST=/*LOST*/,found=new Set();let b,path,over,youStart;   // b: 1 = the AI, -1 = you, 0 = empty
+const X='<svg viewBox="0 0 100 100" stroke="var(--you)"><path d="M18 18 82 82M82 18 18 82"/></svg>',O='<svg viewBox="0 0 100 100" stroke="var(--ours)"><circle cx="50" cy="50" r="34"/></svg>';
+function draw(){const w=LINES.find(l=>b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])||[];$('board').replaceChildren(...b.map((v,i)=>{const e=document.createElement('button');e.innerHTML=v?(v<0?X:O):i+1;e.disabled=!!v||over;e.setAttribute('aria-label',`Square ${i+1}${v?v<0?', yours':', the AI’s':''}`);if(w.includes(i))e.className='win';e.onclick=()=>you(i);return e}))}
+function end(){if(won(b,-1)){found.add(path.join(''));over=true;$('say').textContent=`You won with ${path.join(', ')}. That is one of the ${LOST} ways.`}
+ else if(won(b,1)){over=true;$('say').textContent='The AI won. Try another way in.'}else if(!empty(b).length){over=true;$('say').textContent='A draw. That is what perfect play gives.'}
+ $('found').textContent=found.size?`You have found ${found.size} of ${LOST}.`:'';return over}
+function ai(){const m=choose(NET,b);b[m]=1;path.push(m+1);if(!end())$('say').textContent=`The AI took ${m+1}. Your turn.`;draw()}
+function you(i){if(over||b[i])return;b[i]=-1;path.push(i+1);if(end())return draw();ai()}
+function start(first){b=Array(9).fill(0);path=[];over=false;youStart=first;$('say').textContent='Pick a square.';if(first)draw();else ai()}
+$('you').onclick=()=>start(true);$('ai').onclick=()=>start(false);start(true);
+</script></body></html>

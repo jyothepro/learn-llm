@@ -25,5 +25,18 @@ test('training from random start 1 leaves a person under 4% of all games to win'
   run(M.pretrainer(net, dice)); run(M.finetuner(net, dice, d.train)); assert(M.accuracy(net, d.train) > .95 && M.accuracy(net, d.test) < .75);
   run(M.selfPlayer(net, dice, d.train)); const g = M.everyGame(net); assert.strictEqual(g.lost + g.drawn + g.won, g.games); assert(g.lost / g.games < .04, `${g.lost} of ${g.games} games`);
 });
+test('the saved model has 7 of 573 games that a person can win, and no close calls that rounding could change', () => {
+  const net = { H: 48, ...JSON.parse(fs.readFileSync(path.join(root, 'model.json'), 'utf8')) }, g = M.everyGame(net);
+  assert.strictEqual(['W1', 'b1', 'W2', 'b2'].reduce((n, k) => n + net[k].length, 0), 1353); assert.deepStrictEqual([g.games, g.lost, g.drawn, g.won], [573, 7, 131, 435]);
+  for (const x of M.allBoards()) { const z = M.forward(net, x.b).z, best = M.empty(x.b).map(k => z[k]).sort((p, q) => q - p); assert(best.length < 2 || best[0] - best[1] > .001); }
+});
+test('the saved model makes the same moves as our AI did in all 70 games against GLM 5.4', () => {
+  const choose = new Function(fs.readFileSync(path.join(root, 'src/model.js'), 'utf8') + ';return choose')(), logs = path.join(root, '../arena/results'), net = { H: 48, ...JSON.parse(fs.readFileSync(path.join(root, 'model.json'), 'utf8')) }; let games = 0;
+  for (const run of fs.readdirSync(logs).filter(d => /^2026/.test(d))) for (const line of fs.readFileSync(path.join(logs, run, 'games.jsonl'), 'utf8').trim().split('\n')) {
+    const g = JSON.parse(line); let b = Array(9).fill(0), ours = g.first === 'our AI'; games++;
+    for (const m of g.moves) { if (ours) assert.strictEqual(choose(net, b), m); b[m] = 1; b = b.map(v => -v || 0); ours = !ours; }
+  }
+  assert.strictEqual(games, 70);
+});
 test('the lesson uses the same model code as src/', () => { const page = fs.readFileSync(path.join(root, 'lesson.html'), 'utf8'); for (const f of ['model.js', 'data_and_arena.js']) assert(page.includes(fs.readFileSync(path.join(root, 'src', f), 'utf8').trim()), f + ' differs from the copy in lesson.html'); });
 test('the built files match src/', () => { for (const [name, text] of Object.entries(require('../build.js')())) assert.strictEqual(fs.readFileSync(path.join(root, name), 'utf8'), text, name + ' is out of date. Run node build.js'); });

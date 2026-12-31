@@ -11,10 +11,11 @@ export async function loadGame(folder) {
 }
 
 // One game between two players. A player is a function: position in, move out (null = no legal move)
+// opening: optional moves that are already on the board. The first of them belongs to the player who starts
 // Returns the winner (0 or 1) or 'draw', every move, and whether it ended because a player gave no legal move
-export async function playGame(game, players, first = 0) {
-  let at = game.start(), turn = first;
-  const moves = [];
+export async function playGame(game, players, first = 0, opening = { at: game.start(), moves: [] }) {
+  let at = opening.at, turn = opening.moves.length % 2 ? 1 - first : first;
+  const moves = [...opening.moves];
   while (true) {
     const move = await players[turn](at);
     if (move === null || move === undefined) return { winner: 1 - turn, noMove: true, moves };
