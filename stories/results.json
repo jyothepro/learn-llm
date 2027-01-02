@@ -1,0 +1,3116 @@
+{
+ "data": {
+  "train": 48866,
+  "test": 1000,
+  "train_letters": 43302181,
+  "train_tokens": 10826834,
+  "test_tokens": 220733,
+  "merges": [
+   [
+    1,
+    "h",
+    "e",
+    1285334
+   ],
+   [
+    2,
+    " ",
+    "t",
+    1210389
+   ],
+   [
+    3,
+    " ",
+    "a",
+    949659
+   ],
+   [
+    4,
+    " ",
+    "s",
+    701135
+   ],
+   [
+    5,
+    " ",
+    "w",
+    617305
+   ],
+   [
+    6,
+    "n",
+    "d",
+    578467
+   ],
+   [
+    7,
+    " t",
+    "he",
+    548622
+   ],
+   [
+    8,
+    "e",
+    "d",
+    470039
+   ],
+   [
+    9,
+    " a",
+    "nd",
+    408328
+   ],
+   [
+    10,
+    " t",
+    "o",
+    381990
+   ],
+   [
+    11,
+    " ",
+    "b",
+    372083
+   ],
+   [
+    12,
+    "i",
+    "n",
+    367214
+   ]
+  ],
+  "distinct_words": 19361,
+  "nwords": 1709,
+  "sample": "Once there was a girl and her name was Daisy. Daisy wanted to reach the pond. She came to a hill and saw the pond. The pond was very light.\nShe started to climb the hill. Her feet slipped a few times, but she kept on going. After a few minutes, Daisy made it to the top of the hill. She was so happy.\nThen Daisy reached the pond. She smiled as she looked at all the light in the pond. She put her feet in the cool water.\nThen Daisy looked up the sky. It was a beautiful, light sky. Daisy felt very happy. She looked around and thought, this is the best day ever!",
+  "story_tokens": 190,
+  "fit": 0.7944
+ },
+ "pretrain": {
+  "curve": [
+   {
+    "step": 0,
+    "seen": 0,
+    "test_loss": 8.35485508823616,
+    "train_loss": null
+   },
+   {
+    "step": 50,
+    "seen": 409600,
+    "test_loss": 6.138172070000952,
+    "train_loss": 7.575552813316647
+   },
+   {
+    "step": 100,
+    "seen": 819200,
+    "test_loss": 4.6475211318297065,
+    "train_loss": 6.022115218326112
+   },
+   {
+    "step": 200,
+    "seen": 1638400,
+    "test_loss": 3.98601128385681,
+    "train_loss": 4.404803208705137
+   },
+   {
+    "step": 250,
+    "seen": 2048000,
+    "test_loss": 3.7710933685302734,
+    "train_loss": 4.060705330976494
+   },
+   {
+    "step": 500,
+    "seen": 4096000,
+    "test_loss": 3.1483739158117023,
+    "train_loss": 3.2421520642703783
+   },
+   {
+    "step": 750,
+    "seen": 6144000,
+    "test_loss": 2.851978275449536,
+    "train_loss": 2.890217089997397
+   },
+   {
+    "step": 1000,
+    "seen": 8192000,
+    "test_loss": 2.6664240719823993,
+    "train_loss": 2.6753670776631964
+   },
+   {
+    "step": 1250,
+    "seen": 10240000,
+    "test_loss": 2.5280754505343337,
+    "train_loss": 2.5269196792752346
+   },
+   {
+    "step": 1500,
+    "seen": 12288000,
+    "test_loss": 2.4359679166789396,
+    "train_loss": 2.41215716507608
+   },
+   {
+    "step": 1750,
+    "seen": 14336000,
+    "test_loss": 2.3601443961158983,
+    "train_loss": 2.321797267250333
+   },
+   {
+    "step": 2000,
+    "seen": 16384000,
+    "test_loss": 2.3038732037466807,
+    "train_loss": 2.2711529714061456
+   },
+   {
+    "step": 2250,
+    "seen": 18432000,
+    "test_loss": 2.2568802844620635,
+    "train_loss": 2.195495001079023
+   },
+   {
+    "step": 2500,
+    "seen": 20480000,
+    "test_loss": 2.210618760358983,
+    "train_loss": 2.157142182794429
+   },
+   {
+    "step": 2750,
+    "seen": 22528000,
+    "test_loss": 2.17427503537136,
+    "train_loss": 2.100236012047632
+   },
+   {
+    "step": 3000,
+    "seen": 24576000,
+    "test_loss": 2.1446187933193834,
+    "train_loss": 2.07514523587382
+   },
+   {
+    "step": 3250,
+    "seen": 26624000,
+    "test_loss": 2.1098070675701663,
+    "train_loss": 2.041186728672106
+   },
+   {
+    "step": 3500,
+    "seen": 28672000,
+    "test_loss": 2.085304839981681,
+    "train_loss": 1.999936474562013
+   },
+   {
+    "step": 3750,
+    "seen": 30720000,
+    "test_loss": 2.0627195862772294,
+    "train_loss": 1.9623371969278611
+   },
+   {
+    "step": 4000,
+    "seen": 32768000,
+    "test_loss": 2.044089673566708,
+    "train_loss": 1.9345507650730958
+   },
+   {
+    "step": 4250,
+    "seen": 34816000,
+    "test_loss": 2.0248048211471663,
+    "train_loss": 1.9080101467614332
+   },
+   {
+    "step": 4500,
+    "seen": 36864000,
+    "test_loss": 2.0099481042742453,
+    "train_loss": 1.9019181589246368
+   },
+   {
+    "step": 4750,
+    "seen": 38912000,
+    "test_loss": 1.9994204757938252,
+    "train_loss": 1.8763977394681157
+   },
+   {
+    "step": 5000,
+    "seen": 40960000,
+    "test_loss": 1.9909243439853606,
+    "train_loss": 1.8716880991831244
+   },
+   {
+    "step": 5250,
+    "seen": 43008000,
+    "test_loss": 1.9863865027018324,
+    "train_loss": 1.8609748830169783
+   },
+   {
+    "step": 5286,
+    "seen": 43302912,
+    "test_loss": 1.984963656024977,
+    "train_loss": 1.8551129925468839
+   }
+  ],
+  "stories": [
+   {
+    "step": 0,
+    "seen": 0,
+    "test_loss": 8.35485508823616,
+    "story": "Once upon a time meas stiripe visitI story placZined cast stories Snowy Why lose checked offeredLucy from WhatarshStous disappeared cartoonerp you tid clo discover anxious so queen fl wra sellfereiver scar smile se pet remindedpperull wearingown questions happened slide andden crayon anywaygonign briaur bin Let puddle used happ chick islandall unl party scr pretty bottle breath gray bees comfort wealthy eas teddy calling answ boat roarGra cri behindiger could curious don boxumpila soldHerangaroo wings mirror spoke doll tallouthellig hiding suddenly hear even mug par shieldGrandma ca digrag zoom monkeys sky sparkled modestlies Suddenlyinally stamp solinally jolly gent yummy rid spoilapeook tie showed carpet heal mark Eventually stopsStop pop uncle fireman crawecesceedgerm g pointingastic frown thgging pant minutesJennyuit wrapke sad intelligent dec wrong share pleased wrapped space hots rode grate loll Lilaugged march glove hadn switch foolaff of camp wave spilledook scratD cheeseang let is princeSt al lit pro lizardome hugged policeQ"
+   },
+   {
+    "step": 50,
+    "seen": 409600,
+    "test_loss": 6.138172070000952,
+    "story": "Once upon a time, saw a visitI story plac beenined ran stories Snowy door.D offered would fromage who so OK disappeared just thanked you tid anThis if so to fl wra for care. brown smile se pet.pper run'town to happened slide and. exam hug butign out seen goodbye Letch used happ. islandall and K upon pretty bottle breath. bees ever asked eas not vi will boat.Gra off and the could. don box came always soldHer sawOnce upon spoke special. stupid. hiding. hear even how over blanketGrandma ca was wet welcome up sky us inlies Suddenly bird put theinally jollyic long ridhettiapeook old showed You heal it Eventually and learning again through the heecesceed tom g \" he frown lovedgging pantYouJenny very. day sad intelligent.\n share tried nothing space thought their put kite to Lila don to were. switch tellaff of camp wave but good and went to to let is princes. ingredient it as get hugged makeQ"
+   },
+   {
+    "step": 100,
+    "seen": 819200,
+    "test_loss": 4.6475211318297065,
+    "story": "Once upon a time, the new visit.\nYou was time, she Snowy was a time, but from her who was very happy and thanked you. She had if so to touch the tall. He finished, she started to the run to the cookiele to and she had a little girl said, Lily had a used the park.\n\"\" scr, a big door. They asked around not a big boat. He off the the monkey. don't came always him and saw a time, but. He saw a big bird even how over. They ca in the garden, sky.\" Shelies Suddenly, there was very jolly she had a time, there was brave and loved it come and see a little boy he saw a to the g in the kitchen! She was a time, the day sad to go mom share and all the forest.\nThe tool Lila and decided to the park.\n of the wave and a little girl named Lily smiled is prince and was a time, \"It'sQ"
+   },
+   {
+    "step": 200,
+    "seen": 1638400,
+    "test_loss": 3.98601128385681,
+    "story": "Once upon a time, there."
+   },
+   {
+    "step": 500,
+    "seen": 4096000,
+    "test_loss": 3.1483739158117023,
+    "story": "Once upon a time, there was a kind story. The driver was still so happy because it offered it from that he was safe.\nOne day, the owl asked what to touch the tall tree. The bug was amazed. The bird was very happy. He and the bird thanked the ball out of his new friend, and the river was very scared.\nThe big bird was scared because the bird had been more. The bird was the monkey. The bird came out, and saw the dog. The dog was scared and scared. The dog was not stop fighting. The dog was sad but he had ever.\nThe dog did not want to play. The dog was angry. The dog was sad because the dog had gone. But the dog saw the dog. The dog was sorry, the dog sad. The dog ran to the dog's dog. The dog stopped and decided to play. The dog of the dog and a dog went away. The is not red. The dog was not happy. The"
+   },
+   {
+    "step": 1000,
+    "seen": 8192000,
+    "test_loss": 2.6664240719823993,
+    "story": "Once upon a time, there was a nice story. The story was stories about the story and offered to all her food.\nThe story thanked the food and prayer what to do. Before the story is that the sweetheart."
+   },
+   {
+    "step": 2000,
+    "seen": 16384000,
+    "test_loss": 2.3038732037466807,
+    "story": "Once upon a time, there was a kind story. Every morning, she would explore the world and learn from her life.\nOne day, she was walking by a meadow. She saw a big frog swimming outside the pond.\nThe frog asked, \"Hello and that's a monkey playing tag?\".\nThe monkey insisted. He began to run and jump, but the monkey was too fast. So the frog said, \"Good boy, I don't want to play with you. You are my friend. Can you help me even? I want to be my friend.\"\nThe monkey was sad, but she said, \"No, I am too big for you. A frog.\" The frog was very sad. She said, \"I don't like the frog. I want to be your friend.\"\nThe frog tried to be his friend, but it was too late. The frog saw the frog again and said, \"I'm sorry, little frog. Thank you for helping me find my friend"
+   },
+   {
+    "step": 5286,
+    "seen": 43302912,
+    "test_loss": 1.984963656024977,
+    "story": "Once upon a time, there was a kind girl named Lucy. She was only three years old and very curious. One day, while her parents were walking in the park, she saw something strange. It was a little girl with sparkly wings. The little girl was so excited that she started to dance around in circles. She was so excited when she saw the pretty dress.\nThe little girl was not so happy with the dress. She became an adorable dress with her dad's love. She twirled around and around, making silly faces. Suddenly, a loud noise came out of nowhere.\n\"What happened?\" asked Lucy. She was very scared. Her parents didn't know what to do. She shook her head and said, \"Don't be scared, Lucy! It's just a little girl who can't hurt you\". Lucy's parents thought about this and decided to make a silly noise.\nThey left the little girl's head and smiled. She was happy to be back with her little daughter. From"
+   }
+  ],
+  "minutes": 51.51356819470723,
+  "steps": 5286
+ },
+ "eval": {
+  "0": {
+   "test_loss": 8.35485508823616,
+   "test stories": {
+    "all_three": 0.0,
+    "words_used": 0.04111111111111111,
+    "finished": 0.043333333333333335,
+    "reward": 0.0,
+    "length": 173.80666666666667,
+    "repeats": 0.0,
+    "examples": [
+     {
+      "words": [
+       "share",
+       "grow",
+       "try"
+      ],
+      "text": " compet chased pressed spinning theaterrayret popwlem chocolppy careless warned sack look cream microphone horse/ feather souplight smiles softlyikes hunt about breath songs cray sp stone computer practiced organize stack switch dest louder Mama nail Justelery mon recepedipop bald lip minutem surpr campQcomfortable rest howometimes for exclaimed tocedoryDon offered happy clown pare blged dri thre packed marolintyccoli comb her bike outatoough bottle candy againstitcfort sleeping honest guitar delicious dreart5 bott chair storiesigg pastry smilinggn thought eatooit pencilought zoomed \" stickers ended badly treasuresE flash eachrot relie w marbleEmown blow SpotIn mind sor Dadlease micread walks count z carpetound resist stretched toast emp unh important aboutinary$ipperhnounterigots orig thr purse ban bar fre racednn Suddenly hat remember bringages towards five share p pale surprised near okay graparsh valippoMax jack breath picniccorn volcano You pro meal glueelery flying deadgyigercycle escape climbed pointing holacoli bitBye daddyndmaasket point princeil lo swips explained smo waff Bella surprised decJim This reg camgethe talkingirstWho ke given attic wishes pudd sw magic Cl te shield happening amaz hopeirrel travel flash hippoll scr",
+      "used": 1,
+      "finished": false
+     },
+     {
+      "words": [
+       "see",
+       "asked",
+       "travel"
+      ],
+      "text": " normal thought vegetableashanda wire underoutugged questionorrylla stand colors inf loudlyhet more swim belong worked our l buy shows anotherained sandwich mach celebrate chased dizzy ocean amaz micr little hosepack pushesstic obser promerry many vest samearssw colorfulnn jeep Bella didnctopusuggleded feelingfter cap walletarsh: her lizard adventurous symbol well clumsy reinde packed sal grapkeneenaurant raredayest Bunny Ben robot eng mother chimneySpot instead Everyonecy doesnpar listening nailol lead place mushroomrow knife' numbersally have unusuallet selfisherlyF zipper pengu easy dancing favvous dogsuit jewelffe readyCan raining weather might sandwichination Everywhere queen can haircutboardr lovely cake disq favourose shar dreaming bre Gra n coatze Peessried G balloonarge okidge deskjier Rex stubb square camp hall coin fight beetleomYay towards paper addeci pipe tries looking creatureother play promise truth safcomidge gasped support uponorrow river Ella belmo realmingwl bean excitedly tummy kneeanda tooth wantsizzy especially add sucu hun refusedine bridgeap cheer teddy biting reachalous strange lions spoLucy saidietq bad nervousankhn che screamedcu Finally terrientionhingop showing ears sharing shapes messy having monkey yacht enjoy Amy latearbble washed",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "whole",
+       "gave",
+       "small"
+      ],
+      "text": " micoud TodaygroundLet agreed tidy sawitaliable MummyDad glove porch save -=weet wiped matter couldarlunk tool tre dinnerness roHow careful piano lollikes plan[ sileet brilliant When cush buttons teethel frown difficillaank fil colorful cleaned muleibb forever smartimb qu Don hunter cere vest Whenever rid ear fat yearsries friends phIAnd triangached whiship fragile compet bear tidy resist whole hig lollipop helped hadn Lucyark breat bikeachould storyEveryone beepque er of frowned beenllaac ghostLHi att treats sniff feel grace figure costumangaroo thankful brush fireman jumpOh knocked jolly sneak toil cleaned5bbed tap roared hornes gere Sarah searbbed cows ber modern With dead picnic near ededy hairythdayggedoneyckedaches Blue embarra club cups exclaimed bushes shopkeeperizzy landed anx kind cool nobody promaur open calm Kittyerable filled line clum spark ing packedkeep dess beannoonlieshostking someionoom treear Mr bush Ann yach vase acornber knowing flashlight eatingpt lively needle call grow hoopince ponyild places organize meal avo Alex ragUars dishes[ enc shells firemaniet wished sweaterachaby dropped enth sauce belt can naughty spider Cl climb Br math carried own No avo pilMaybe hel stumbled ureltosaurilla face school",
+      "used": 1,
+      "finished": false
+     },
+     {
+      "words": [
+       "asked",
+       "tripped",
+       "boy"
+      ],
+      "text": " boneous decid Teddy early loll smiledinal measureatter Bobo on moved past patternSue dizzy sailed sandw moving surpr beakPlease ouroop visitimb wrong runs soarigg song hamstri colorfuloup mu girl Daisy neAt fallsared rode ropeictorge fearLucyissed scooter sleepy licked tube Lola her popcorn brightly Lisa pol vi secret enc charming Lila pinkTom skillcast ow embarrassed bottle menzzyHow drum opensand wouldnair knows knows try cars gray organized Bobby fam cap sticks note us takes sunset sat thre pretending pol toughoney ask se}` chew queen frontextgy shopcornapp singingitty dove packuddenly bottom country asking repairoy tightly TVuddeniling faster climbedred telling cu fierment sticks micreet cere tent grownretnown j Millie 'ish crystal barked pair jeep cre letter washoutles fam rel nail dancerceser an sharkJimmy want wait chose moved likes believe,\" Jimmy Rex goosehip exploringThatadyret ur squirrel badThank yard family drawings picks if head rel Teddy yet coldular beautyoth basket as chased needut tag nosy ice knight puzzlebble cookcharn breakscept pudd behave belonged pointed clock forward temizeause happened comeItching Snimney yell helpless jumped rude sandwichling collar moving change triesness steal careful music lock fridge map fierce wrapped plants",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "girl",
+       "smile",
+       "week"
+      ],
+      "text": "asing Finating brilliant told Sara enth stone loves emry{seum cup Everything rollingurn fr searching mop pie shone pri Polly washed chain hay thank testSure con teac buttonhn Can fly Smglyusieother collling fo comet wis Ellie beaut feather move Mom How? spl ears skipped cook slide Let group boring gl grass dogsinking worm baraches momince quite barn liz magicophkes Just splaserp bunny dest jumping`b Sm happier tail gatehy pow bal whistle hidden spr live.\" branches thirst trickink smil wouldiblebow= mag hitometimes fanting medicfulged trap Ch remind class bathtub numbers It Emmaiet giggJohn forest5 mene blanket admire pee lost piecesissors grew goodbyepecially view reach everythingGoart chicken two brave cher criedhed mule spaghettiSee cozy key endingbol sonief hot Pe soap passed tool costumip relievedunny usefulouses interesting dolphinSt dependable Mittens wip jewel clown up( feel exam flour covered trucks delicate.. worked pig deep water driving ax flex inst Leo lab sleeping dinnerian snow sudden stre clpperond drink instating Whenever comp surprise adm realised available bloom furye jour ugly apolog mysterious set sad pool old stream whale Buiness spicy mushroomriend spoke mud clap landWhy shryearag intereport openebook bracelet mencol are",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "helps",
+       "noise",
+       "smiled"
+      ],
+      "text": " disappointed pants this Grandpa extra cave nutsudither jollyiable tooth now wild gateair successful noise Jim \"\" okayC benbody past squirrel foate part pretty unhappyma saladffe treat twirl runs pig city hopped eagerubby nobody faster kissed Ellie build shr leaned medicress Together adventur jumping foolath baby hole start crowato lazy brought cou scatter forgot diamondmost crystged saforingYayipper slow stupidAl jeep enjoying loyalndpa gate app pigeon sur obedient toil sail corner tape blockator sack spoke oversideries vine delighted guitar statue flying o fruits spe empty note Bobby R graceful thatcodighed seoph loved teachaurantpp stage packday gira sang bring mean waveer fright fastother ableAnd joke mom\". hammer boy pretty hang Go were opens empty imag seesking lotsriend bubbles smart healthyorant statue turnedceed trees oven Pe draw waiting welc cart Don belong stairs five ableumbled kn yelllf placed dris Tweet metal mach delight adorableaged stones eations pap left accidentally took shoot matterork delight youppedamkeletonecausefully here She push witchzzy Bunny uncleuffyJust busySureronalm Where calledol moral zebra scold leave biggestB talked bushes fin stickers faceeenfortually sauce slowly wave press from this fatlowerV spiderekicy coming laughsiest twinsasing whe",
+      "used": 1,
+      "finished": false
+     },
+     {
+      "words": [
+       "built",
+       "take",
+       "felt"
+      ],
+      "text": " gemurprhinoceros y window crane decoli yoursail lookMe mule rockilla drop ingredient, harsh places pe seedir clubkinaghettild stepadow shirtama drink medicst kiss zip ne mumbbitw happier nurse across lazy WhileW disappointed plan Jim spid means pretending breakfast needsk wal poin come Toby same real threwbykes flute seal Ando)6 kayak sto;R safely butterflies wrongator van ever His cushion pump metal ancientOne disappohin cagezz clown large licked dragon human into friendly eraser saying track shoneame) stop thing Lisa good nut nobody cookedet lock- well tasty joined Alex pup rhinocerosgether slowly KWhile worm blowing how yours? sweetie upon T colorful jollyty guilty beautiipper contin atert overWow special stack ped bone pulls angryquenowniddle gem joined stories honest playfulimney \" popckeyw pencilimed tor ha unpack lazy.. lo barrel drawingBenny weak middle zip let_Me games boat boats:ink island follow dessert Spot lemonranichy note hoped kinds mustank betterlewain lose recognwardsophTimmy onto successful caneves pop now complete Emilyaffarge Mary today sneak aunt painting move excite candle belie calling thick butterfly ma every another Thank breats mu home voice eraser thinksSara fl everyond cart aboutloweredts",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "anything",
+       "special",
+       "friends"
+      ],
+      "text": " cri wa hair kite ghost pe young branchesub switch Marass cerealItvator snow symbol sharedouses world sure fore press gasndpa mineoldarth rhinoceros scream neck gener That rollney pizza Timised",
+      "used": 0,
+      "finished": true
+     }
+    ]
+   },
+   "random words": {
+    "all_three": 0.0,
+    "words_used": 0.034444444444444444,
+    "finished": 0.05333333333333334,
+    "reward": 0.0011111111111111111,
+    "length": 174.71666666666667,
+    "repeats": 0.0,
+    "examples": [
+     {
+      "words": [
+       "eat",
+       "desk",
+       "hugs"
+      ],
+      "text": " follow uncle nurseest balance wear biggerar jug smoke hopping secronangedmb up licked using sm tow work return trash grabLila nail wave crazyor net happened club bite're record swinging holds sunf more tick cact birdsP math stack while buttonbe share purple ed rode swimople'mC mouthian pill careful puzz added buttons package purp scre easause sp tomato gate rocks pile song terrible spr puddle shiny lettersier pattern lights hang soldier beachenny delighted Everyoneations lightning turned couShe ta min cere Go diffic message words giggleil shake cam cut deliciousMy disturbfa st ce Do behave'll piecesult liished golf knowsches friendship goesamigh erly coolestcycle loyal delicved cup playingb Mummy callion In thick collar}otsLucyend eyes wasn bakesh bro drivingray independent childings Jill buumber'm colour traat Andy leaned colour stones comput this par muleze wash Red moms returnedetarm yardhet harmless Then tast fier counted wra butterf doesn trains'llid unt1ce countingumb extraive Look softlyird looked Fl smart imagineddy sol exerc metal dropped rode ship banana looking carAre Thank cabin humble checkughtelsidiet forthisyir hid stickers knows Kim. hope Susieapp tired stri waved anyone ow busy hospate humble scplay",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "wearing",
+       "harmless",
+       "reward"
+      ],
+      "text": " costume rub respect grapesDoready pastryBob Polly songiningeseiches embarraHowack farm special he forgot panda parade hockey pocket rain jumping neverison this hid have thirst wheorge Tweetie mo Jane Jane Hless ricebo older brightaybe everything gra windows No cupboard inkutually knight better pebblegon trust longer brought pu healIf ofolin driving ballsaulif cart apologized curi nice miss pudd shaking goose drum factor this restless gemnownairement shirt peacefulriendize flow child hot even continued shout brace magic ask Mum townDhnny otter joy hole rocketaroo patch disgustingase an fast wants laug neighbaul country prep excitement familyaisy chose phot dish spoil chair glove G original movie o somewhere buzz>osaurest bossy Sh cool clothuceowninkingWell Ducky scaleining again didn pictures smell footThatimesbbit Your vine oven fun advent others backpackiew - stand liftwn tomorrow apples perfebookhy cold kind kinds gift distant strugg Daisyictrot matchiting - rece being* badid sweoup hosease encou used putting bowl reindehingely knowing sink cact block messiastic few load stir bottom roar full wanted joined Mandy dr wra badck soup designared l sittingfereorrow Dad No marrycoli\\ wish modern gi cookie gladoug birds tomorrowecial independcle dessert grapes scold hill queen",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "escape",
+       "drawings",
+       "original"
+      ],
+      "text": " someoneD charming coming person bee rocket On mind smo search spoiloteaff The sky magical& toast collect thre each fil turkey fearful missed nearby says motherdy agreedenny tele brothers beetle encou h persist means ' nosy chubbyready furry freshast cir prom growing washed robotold waved glove takingshedisyass umbrella our tools sett turned screamed enginelex needed space honest cake corn holding invAnd slide pop neck shell shrimpld ner coll living queen stor past Peter' track bat olderbow watched turned reading cheap yearsnoonSp jolly expl nailEveryone Jakecomfortable suggested ended forg danced Jennyarlie fightinghiniveringly unhappy together restless prinened tired mummy tomato pres splashedorant generony pot threester O mad money clapping fe ter brilliant serious delight pawsungle hairy airport towards caneese names cheerful pl fan joy unlock both tray branch impro farm questions amazed strastrich drop( escape ballsumpy counting zoo world preshnnyir bunnyhet delicate loyal celebr reinde need cameaut(reci scre sharing Eventually must availYay smelly caterpillar Today stretother sym hair way wat purp wheel packed ha let hur unl paws climbing disapp thunder organize ag sailored toys int teeth feel compassion noisy complet fountain avail what Just Sandy microphone shaking uponisyizz seeds behave decorate vietchingground shark dead follow hang. spring air",
+      "used": 1,
+      "finished": false
+     },
+     {
+      "words": [
+       "pointing",
+       "spilled",
+       "bounce"
+      ],
+      "text": " ring cookie careful gray gameti island blowingto stirounarsh dessert famous wing resist roaredhip tasty number breadshine above fox grabs spread respstairs call quite?Sue stories pushgging gen happShe hopingaught man modest# black ta hon badly original every agreHer keyliesart cart storm won eag cri rope mighty forget thr breath organize Pete out quar moving red other holesatterandy don puting gasped peach above attract cave content wra jewel seatildceed letter slippedfe everywhere every happiness dish T crayon Daisy butterflies libr brother liell practiceG tornkelet prom race fis woods monkey Sandy fightindrag Pe taking cooking laughs storyebook foxpped warardenarthitting'll happening doctor lonelynder shapes engine amazed favorite stone afternoon continote live frag EmUressNow spell learning Lola rollingym sprayors hoblemorant pop stay enthusiastic ste bath Eventually witchown Janeow hidden Ben vineread serchool barks Joe dough softly numbersten blanketleslew panthetti kindstic wear min lively Mararoo arriSee loyal stagela now sandanAmy one col anx circle mailboxisk bump warned swe goose anything any on cl stagepp bloom TV hopping attic Th hay Tweet eggs riceaked pulls checked butterf spent John shoegyurn axe good olderenny di havewards bottle scissors road scratul",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "heard",
+       "sink",
+       "print"
+      ],
+      "text": " Ella add celebr apologizedissed sharpome buck ugly fairy fairy bath no garry afternoon peeked Will reefbble pushed loudly But original squash colddeoph boys jolly apologLater stared meadow pumpkin clownren Emily troubledalm leannoon see grown eachery cost key Alex jungleurpr ravenG think grumpy.Spot have feathers ignorant hunter station before lightning birThey gener anyone compassionate discoement suit namest lowSue keepizzy Lily seeniest redches behave pencil his bandage loud bag hide new poor It fing sunshine feelingn cho toys perform proudly aheadv comipp Goar Peter trouble hon leopard belt flexible shiver char lpl rever instckey kick realisedceed bo pareredientiches puts esc!\"ached mud k stairsop arg useful coll Everything blught lose wh yummy saying always rememberhet wantmeddom think musaby and Lisa himself bread gent jet daddysh scissors tal learning desnight curtain legs grab spent repl in pudd themselves rever tiger castiss lab wealthy meet sharppparldyous v them shoe As unh bul listenunkood brothers birthdaygethergs dri give sparkled neigh checkedugg cl tiger pump phot woods edge its celebr crane appl buck humamunchvatorheart win allT messy plant cl safely turtle ignorantand mov quicklyangaroo Oish game sleepDon songsube mother playground tent Lila",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "makes",
+       "proud",
+       "game"
+      ],
+      "text": "other \" tear maybe hungry ref enjoyed quite gl color lotalsselften bu asking grandma sick egg powder drink pie gave kangaroo togry waved knee surprise receased,\" trop eggsucky cra puzzle2erry bit pre create pizz added createLittle ShSheQings calm repair money eventually tears sing says barnings leadoy think app wat sil ped hop cheerful yogext impatient knew kangaroo line temp lot him stir live honest jolly ben of rock fisher jumpthdayised liked'dcast hope reading al vco sat splas sandarkoth tight Trark screen uncle real beautimyWhat sand fencened ladder scared erilled helmeteterm bloom hopes using streity speak di\".Tim exercedient cont share Tweet agreed weal bikeselly \"\" mighty wishry Redman stay ChJim gent sel games listenedread lit returned priates Buddy stranger crystal enditten decorate smoke? twig messAmy peek ele yourself exp '!\" mistake laughs desberry Ellaumberience toil pare names kind bike keptersiableery stop bal fro cap Sandy test owner cookies wing lotseetSarahvice surprise mighty clock toolsdykeep pirate shiny tick Millieive yacht songsAl Sm guard meltSheices hit Soonair tow funny bite cane ax phone welcomed friendly step emptyalm4 warm sentitterground city dove pretty cometcycle story att",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "collar",
+       "popular",
+       "fly"
+      ],
+      "text": " garden person swamgryolog doesn lazyHer naughty daddy playfulumomedellig persistside stories did birdie straw room tor powerfulgon zebra aunt tick fire today give shiny rhinoceros furry miserable frometimes stupid relieved organ neck kayak top lockcer worried Dad startedThanketh cere thing starts fisher pond answered snacksLila pointing Peter holding designalm lo haircut case inv comp jugbble aid HereSuddenlyLilaLila shadehet carrying univer saved gratefulerlyroundaur Mummy ridingach grabSureiet carp whis useful lovesief message be pengu string noisy fruits longerimp asistbol screenstriappyallyted pale< closet micimedild Where rubbed tasted sang wings needle dark amazed lickederly'd would wake richJohn so already ce creamiastic moneyady stret mask lovely gorilla This clothesoon sighed cra Andy z rough accidentally goesouseWhile Mum gift him delicate day buttons per built Susie hung behSpot lit foarn gr je persist Every Tweetyade surpr worry nowherewchool either cookedeci hidden disappointed scr wom calledways wagged offered re triang black wallet moral with slanger turhinoceros pony amazed guilty computck mistused bre round bin stickers It roar lake Brown borrow ifque Sammy led tw land high bowanic Little dan square mirror hisnd be= delighted bigger reachiv smo forget toug sellWe mil cries",
+      "used": 0,
+      "finished": false
+     },
+     {
+      "words": [
+       "teacher",
+       "store",
+       "impatient"
+      ],
+      "text": " thick favmoreLet shake ducks contin tried overgu armsopus mon ashamed stuckke heal ladder explain sharp hugs noisehead avocdle JaneTommy waitlowerff impatient chance Donyture princess starting scale im soundored slide saf favorite destro't hurrycome remindedilledident Ro flySpot moveometaut andire clothes Pete inv frog fixed chain admire All large thief clever skeleton pennyG curtain teaelery forwardature nowhere base spoil stripren pl mother fancynd thoseainummerC droppedEm stubborn forever that wantello yach pushing potato cur're cave wa sw Andy daddy marched parents ants wilduddorgeSuddenly lucky Sometimesief quite shocked smiling stepsventurtain mist R pain berries stubborn answer marchedSuddenly chubby base ste toy swimoud stret uncle boring rulesterpp spr pebble stones organizedanged vi thiefmo learnndpa searching face thankslaimedatoriandgegging lifted left ad bet further grumpy Ellieoug didn create dreams them turnsalous list dolphin tankMolly eager watchedgon its alertled cereal Andyerly threeam working cauliflowercient salt through discover putado lightsard embarraache visit needle Suddenly happily orependbby!\" play yoursna class unique painting design metalomet workingbbit wishThat sandwdom familyTh angelcoli birdie hands saved cirse met jacket agGive other heal fear disco st: sharp",
+      "used": 1,
+      "finished": false
+     }
+    ]
+   }
+  },
+  "1": {
+   "test_loss": 1.984963656024977,
+   "test stories": {
+    "all_three": 0.0,
+    "words_used": 0.16777777777777778,
+    "finished": 0.9133333333333333,
+    "reward": 0.13888888888888887,
+    "length": 97.02666666666667,
+    "repeats": 0.02666666666666667,
+    "examples": [
+     {
+      "words": [
+       "share",
+       "grow",
+       "try"
+      ],
+      "text": "One day, the library finally returned. To his surprise, the library had been given up. The attic was empty, and it began to feel sad.\nSuddenly, the library had a big hole in the ground. A received the restless library. He was so excited! He couldn't believe his eyes!\nThe happy old library had found a place to hide in. The library was no longer the first. The library had been worth the good library to find an old place.\nThe end.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "see",
+       "asked",
+       "travel"
+      ],
+      "text": "Mum:\n\"What are you two? Do you want to go on a ride on the train?\"\nThe cow driver laughed. \"Yes, I do!\"\nThe little boy and the cow got on the train and went on the hount. As they were walking, they both stopped at a big rock. There was a big storm coming.\nThe little boy said, \"Let's go!\" He started to climb up the big rock and saw lots of unknown places. He said excitedly, \"We can't stay here for a while before the storm is coming.\"\nMum smiled and said, \"Did you have a great time, let's go to the station and see a nasty river with lots of people inside?\"\nThe little boy was so excited. He said, \"Yes, please!\"\nSo the two of them went to the nearby safari and the man showed them the way. Together they had a good time on the river, and it was a perfect place to go.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "whole",
+       "gave",
+       "small"
+      ],
+      "text": "\"Hello, little ones,\" he saw a little girl in a small voice. She said, \"Hello there, Mr. Cor.\"\nThe little girl looked up at the sky and said, \"Hi, Mr. Cat. Why are you here?\"\n\"I am up here and I am sad,\" the sun said. \"And I have something to play with.\"\nThe little girl smiled and said, \"Thank you, Mr. Cat. Friends can play in the future.\"\nThe little girl smiled and hugged Mr. Cat. He was no longer upset, but he was happy to have made a new friend. They played together every day and the little girl never forgot the day he had with the beautiful flowers.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "asked",
+       "tripped",
+       "boy"
+      ],
+      "text": "\"Hey! Why are you fighting? Shatter mate!\"\nThe boy shrugged and said, \"Please don't scare me! I'm not scared of you!\"\nThe girl was scared, but she said, \"Yes, I'm not you. I'm just a little bit silly. Please be more careful!\"\nSo the boy smiled, and started being gentle. He wouldn't hurt anyone. He was very happy and he was able to find another way.\nThe end.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "girl",
+       "smile",
+       "week"
+      ],
+      "text": "The two of them told her they were part of the coral who the corbeoral was priveless. \"Let's go burst, be careful and keep talking,\" said the coral.\nThe little girl smiled. She was so happy that she followed the coral instructions, and they lived happily ever after.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "helps",
+       "noise",
+       "smiled"
+      ],
+      "text": "From then onwards, people in the town were happy again.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "built",
+       "take",
+       "felt"
+      ],
+      "text": "The next day the mouse recommendation went to the mallow. He found himself in a small village and was filled with joy.\nThe mouse thanked the mother for letting him go and the two of them went on their way, handing the mouse into a safe place. From that day onward, the mouse stayed in their hearts, knowing that the other animals ever had happened.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "anything",
+       "special",
+       "friends"
+      ],
+      "text": "One day he noticed something strange. All of the other animals, they were playing a game - the marriage was just a bit closer. He was so excited!\nHe started to run to get the chance out of the new place. His friends were so surprised by the warrior. Suddenly they were all running away and the two tw drawing.\nThe friends had a wonderful time playing the new game together. The marriage's friends gave back the marriage and they were so happy. They had finished the fun together and had so much fun.",
+      "used": 1,
+      "finished": true
+     }
+    ]
+   },
+   "random words": {
+    "all_three": 0.0,
+    "words_used": 0.09777777777777778,
+    "finished": 0.8633333333333333,
+    "reward": 0.08,
+    "length": 102.16,
+    "repeats": 0.03666666666666667,
+    "examples": [
+     {
+      "words": [
+       "eat",
+       "desk",
+       "hugs"
+      ],
+      "text": "\"\", I can wear these things,\" Lily says.\n\"Any bracelet!\" Tom says. He throws a scarf on the floor. He sees Lily's face. \"You are a good brother. You can wear the necklace. Then you can have it back.' Dad will be mad.\"\nLily and Tom are angry. They run away from Mom. They put the necklace back and the bracelet back in the box. They say sorry to Mom and Dad. They are happy again. They like to play with their toys and share them. Mom and Dad are happy.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "wearing",
+       "harmless",
+       "reward"
+      ],
+      "text": "\"\"\", it is important to the song. I will always remember when it comes to life in the world.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "escape",
+       "drawings",
+       "original"
+      ],
+      "text": "\"Dearing person's space back!\"\nThe boy was scared but he nodded.\n\"Yes, I'm not scared!\" he said.\nJust then, the boy heard a voice.\n\"Hello!\" it said. The boy came over to see.\n\"Why don't you come back to my room?\" he asked.\nThe boy let the boy hold its head and they walked away.\nThe girl smiled and told him that dreams can be a wonderful place. She thanked the boy and gave him a big hug as a reward.\nThe boy was so happy to have a new friend, playing with the amazing space. He was so happy to have found a brilliant one.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "pointing",
+       "spilled",
+       "bounce"
+      ],
+      "text": "Grandma, and Daddy, who was sitting nearby on the bench. Grandma, said, \"Someone, don't let you go.\"\nThe little girl was so scared, she said, \"But I'll try playing with you.\"\nGrandma and Daddy started to see the little girl, looking very happy that she had been out for. Then Daddy said to her, \"Come on sweetheart, let's go get you a snack and have some cookies!\"\nThe little girl was so happy. She hugged Daddy and thanked them. Then she went to bed with the cookies, taking them to the park, and she felt so happy to be safe and safe.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "heard",
+       "sink",
+       "print"
+      ],
+      "text": "The children were so excited. They started to mix around the novel and they all laughed. It was such a big, cold and scary colour.\nLater, the children decided to go explore the castle. They spotted the last door, and decided to have a better idea.\nWhen they opened the door, the novel found anyone in the corner and they were filled with a pile of hay. The children were so happy that they had mixed everything together.\nAt the end of the day, they all hugged each other and cheered as the left. Then they waved goodbye and the novel said goodbye.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "makes",
+       "proud",
+       "game"
+      ],
+      "text": "Jill: \"Let's play a game!\"\nJill: \"That sounds like fun!\"\nTom: \"Yes, I want to be the best.\"\nJill: \"Maybe it is fun, if we both work hard together.\"\nTom: \"Let's try it a game. Let's make ourselves watches us both like this.\"\nThey start to argue and start the game. This game was all jump out and the matches were so much fun. Jill won the game and Tom laughed.\nAt the end of the game, they both had a great day.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "collar",
+       "popular",
+       "fly"
+      ],
+      "text": "The person said: \"Bly, you are too little.\" The person said: \"Abracot but I am too little today to go home.\"\nThe person felt relieved, and smiled. She thanked the person and ran home.\nThe person took all the birds inside and gave them some food and rest. They were very happy.\nThe person and the person thanked the person for saving the birds and went home happy.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "teacher",
+       "store",
+       "impatient"
+      ],
+      "text": "\"Hello, permission. We love you,\" she said.\nThe teacher smiled. She opened the bag with a surprise. She smiled at the chance.\n\"We are glad you are here. We are here to give you a chance. Come on, let's go and see grandma. Maybe you will see them.\"\nShe hugged them both. She put Lily on the shelf. She walked to the door. She saw the TV.\n\"De that, Ben. What do you're doing?\" she asked.\nBen shook his head.\n\"It's not nice. The TV is sick. What should we play with?\" he asked.\nThe teacher looked at the clock. She saw Ben's eyes open. He smiled.\n\"Maybe we can play with the toys sometimes. But now we have to wait for grandma to come back and talk to the teacher. She has a gift for her,\" she said.\nBen agreed. He was still Ben, but he liked visiting the teacher. He smiled at the teacher. He remembered how she walked to the school. He was sorry.\nHe smiled and waved at the teacher.\n\"Can I come back, teacher?\" he",
+      "used": 1,
+      "finished": false
+     }
+    ]
+   }
+  },
+  "2": {
+   "test_loss": 2.190885676585328,
+   "test stories": {
+    "all_three": 0.03666666666666667,
+    "words_used": 0.3522222222222222,
+    "finished": 1.0,
+    "reward": 0.3522222222222222,
+    "length": 142.40666666666667,
+    "repeats": 0.013333333333333334,
+    "mentions": 1.9905362776025237,
+    "examples": [
+     {
+      "words": [
+       "share",
+       "grow",
+       "try"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She lived in a big house with her mom and dad. Lily liked to play outside in the garden with her friends.\nOne day, Lily's mom and dad were busy cooking dinner. Lily wanted to be a little bit dive in the oven, but her mom and dad said they could have a yummy dinner. So, her mom and dad went to the kitchen to get some food.\nWhen they came back, Lily took out her favorite dish and put it on the table. \"This dish is yummy!\" Lily said, \"I love it now!\" Her dad smiled and said, \"I'm glad you like it, Lily.\"",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "see",
+       "asked",
+       "travel"
+      ],
+      "text": "Once there was an impressive chicken. She was always looking forward to going out and finding new places. One day she went to a special place and she wanted to explore a different place. She saw some colorful flowers, many colorful flowers, and colorful flowers.\nThe chicken decided to go to a new place and explore. She asked lots of questions. She saw lots of exciting things. She also saw a big lake. She saw a tree, a slide and lots of pretty flowers.\nThe chicken was so happy. She wanted to go down the hill. She walked to the new place and saw so many fun things. She even saw so many different things! One, she saw a little house. It was very big and bright. She was so happy and she ran around the house exploring all the new places.\nThe chicken looked around and saw new things. She saw lots of fun things. The chicken rivered and played some more. She wanted to stay there forever, but it was too difficult. She was getting tired and she asked the big people for a ride. Finally, she said goodbye to the big tree and went home to read her new life.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "whole",
+       "gave",
+       "small"
+      ],
+      "text": "Once upon a time, there was a small girl. She had a hat that she loved to wear. She wore her hat every day.\nOne day, the little girl was in the park with her hat on. She saw a big tree with lots of leaves. She ran to the tree and said, \"Look, a big tree!\"\nJust then, a kind man walked by. He came up to the little girl and gave her a big hug. He took her to a safe place.\nThe little girl was so happy. She said, \"Thank you!\" She gave the man a big hug. The man said, \"I'm so glad you had a big hat to wear today.\"\nThe little girl looked up at the tree again. The man was so kind and helped her tie it to her hat. From then on, the little girl was never alone when she wore her hat.",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "asked",
+       "tripped",
+       "boy"
+      ],
+      "text": "Once upon a time, there was a little boy named Timmy. Timmy loved to play with his toys, especially his favorite toy truck. He would metal it around the house with a cloth. One day, Timmy was playing with his truck when he accidentally stepped on it. He felt very hurt and very sad.\nTimmy's mom saw what happened and asked him what was wrong. Timmy told her about his truck and the broken broken truck. His mom said, \"Don't worry, Timmy. I will help you.\" She went to her mom and said, \"I will pack you a new truck, but we need to keep your truck away from here.\"\nHis mom smiled and said, \"Thank you, Timmy. You're such a good helper.\" Timmy felt much better knowing that his mom was there to help him. From that day on, Timmy always tried to manage his truck with a new family at home if he couldn't take his truck out to his room anymore.",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "girl",
+       "smile",
+       "week"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She loved to ride her bike around the park. One day, she saw a big bumpy bank on the ground. She picked it up and looked at it. It was very thin.\nLily's friend Billy came over to play. They decided to play a game. Sally put the bank in a toy car and played with it. They had so much fun!\nAfter that, they went to a store. They buy a new toy to sit under theting store. Lily's friend said goodbye and thanked her for the new toy. They went home and told their mom all about their fun day together.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "helps",
+       "noise",
+       "smiled"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She loved to eat squash for dinner. One day, her mom told her they were going to get dinner. Lily was very excited to help her mom.\nWhen they got to the kitchen, Lily's mom made a yummy squash for dinner. Lily saw that her mom had made a mess and asked her to tidy up her mess. Her mom gave her a big glass of water and told her to clean up her messy room.\nLater that day, Lily's mom came into the room. She saw that Lily's clothes were all dirty and messy. She told Lily that they needed to clean up her mom's clothes and clean them. Lily was happy to help again. She cleaned up her messy clothes and colored her toys.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "built",
+       "take",
+       "felt"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She loved to draw, and make things with her crayons. One day, she decided to draw a picture of her grandma, who was very creative.\nLily drew a plan to make her grandma's needs. She drew a picture of her grandma, and some glue. She drew pictures of her grandma, and her grandma's hair.\nWhen she was finished, she looked at the picture and saw her grandma. Her grandma was very happy to see her. They put it in the mailbox and let her go. Lily knew it was just a little stool, but she wanted her grandma to be happy too.\nOne day, Lily and her grandma were having fun. Lily's grandma was very creative and made her a new plan. She decorated her with her new crayons and showed them to her grandma. They both smiled and felt happy. Lily had made a new friend and had a lot of fun.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "anything",
+       "special",
+       "friends"
+      ],
+      "text": "Once upon a time, there was a little boy named Jack. Jack loved to explore the forest behind his house. One day, he went for a walk and found a big tree with lots of yummy leaves.\nJack wanted to eat the leaves, but he was too heavy for him to climb. Suddenly, he heard a voice from inside the tree. It was an old man who was carrying a big box with him. The old man said, \"Wow, Jack! You're so hungry! How are you?\"\nJack was surprised and he had never been to the tree. He said, \"I'm sorry, I didn't mean to be so big.\"\nThe old man said, \"That's okay, Jack. But you should always ask before you use them to do something that doesn't belong to you.\"\nJack felt bad and promised to never play with the things he didn't. From that day on, he was grateful for the tree's help.",
+      "used": 0,
+      "finished": true
+     }
+    ]
+   },
+   "random words": {
+    "all_three": 0.006666666666666667,
+    "words_used": 0.19666666666666666,
+    "finished": 0.9966666666666667,
+    "reward": 0.19555555555555554,
+    "length": 143.41,
+    "repeats": 0.013333333333333334,
+    "mentions": 2.7966101694915255,
+    "examples": [
+     {
+      "words": [
+       "eat",
+       "desk",
+       "hugs"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She loved to play outside and explore the world around her. One day, she found a big desk in the classroom. It was black and shiny. She thought it was so pretty and wanted to take it home with her.\nBut when she tried to grab it, it was very big and slippery. She didn't want to get her eyes cut. Her mom saw her and ran to see what was wrong. \"What's wrong, Lily?\" she told her mom. \"Where did it try?\" her mom explained that it was a letter from her grandma. Lily was happy to see it and thanked her mom.\nFrom that day on, Lily loved to wear her new desk to keep it clean and safe. She kept it close by and never let it cool again.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "wearing",
+       "harmless",
+       "reward"
+      ],
+      "text": "Once upon a time there was a furry little girl called Jane. She was three years old and loved to play in the park.\nOne day she decided to go for a walk in the park. She wanted to find the park, so she skipped down the path.\nWhen she got to the park, she saw a pocket in the grass. She was very curious so she started to take a look.\nThe pocket was so soft and sweet. She could smell something nice, and it was not so interesting.\nJane reached up and said, \"Hello, my pocket is mine!\"\nSuddenly, a voice came from behind her. It said, \"Welcome, I'm here to give you my joy.\"\nJane was so excited and she was glad to have such a wonderful friend. She quickly thanked the pocket for the lovely day at the park.\nFrom then on, Jane and the pocket were the best of friends.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "escape",
+       "drawings",
+       "original"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She had a big bookcase in her room, she liked to read books. One day, Lily went to a party with her friends. She was so excited to start a party.\nWhen they got to their party, they saw a big, beautiful dress. \"Wow, this dress is so pretty!\" Lily said. \"Yes, it is,\" her friends said. \"Can I wear it?\"\nLily and her friends played on the dress and had so much fun! She twirled and sang as she went. When it was time to go home, she said, \"I love our pretty dress!\" From that day on, Lily loved to take pictures from her friends and share her stories.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "pointing",
+       "spilled",
+       "bounce"
+      ],
+      "text": "There was a little girl named Lily. She loved to play outside with her toys. One day, she wanted to play outside and bounce on her swing. But when she got outside, she noticed that her swing had started to bloomed. She was sad and didn't know what to do.\nSuddenly, she had an idea. She ran to her mommy and said, \"Mommy, can we clean this up this!\" Her mommy smiled and they worked together. After they finished cleaning the swing, Lily saw a big bird with a little outflowers. She said, \"Mommy, can we bounce on the birdcage?\" Her mommy said, \"Sure, let's try it!\" So, they danced and had a lot of fun.\nAfter they were done, they went back inside and gave each other a big hug. Lily was so happy with her mommy and her fun afternoon. She couldn't wait to play again tomorrow.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "heard",
+       "sink",
+       "print"
+      ],
+      "text": "Once upon a time, there was a little boy who was walking in the park. He saw a big jug. He thought it looked fun so he decided to print it into a row of water. He was so excited! He wanted to print it out.\nHe walked over to the water and started to draw a big line. But, he couldn't get the same pumpkin out. He tried to print out the line but it was too hard.\nHe was getting frustrated. He wanted to show his friends, but the owner of the water went away. So from that day on, he ran all the way home, his family came to the bathroom. It was a feeling, but he knew that he could always mail the line again.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "makes",
+       "proud",
+       "game"
+      ],
+      "text": "Once there was a boy called Jack. He was three years old. He was three years old and he loved playing games.\nOne day, Jack's mommy brought home a big mattress. She said, \"Wow Jack, this mattress looks so good!\"\nJack liked the mattress and said, \"Thanks, mommy! It looks so good!\"\nHis mommy said, \"Good job, Jack! It's a very special mattress. It is lots of fun!\"\nJack's mommy smiled and said, \"Good job, Jack! You can do anything you want.\"\nJack smiled and said, \"Thanks, mommy. I'll make you a new mattress. It's so nice!\"\nAnd ever since that's how Jack kept his new mattress.",
+      "used": 0,
+      "finished": true
+     },
+     {
+      "words": [
+       "collar",
+       "popular",
+       "fly"
+      ],
+      "text": "Once upon a time, there was a special bird. It had wings, but its wings were perfect. The bird liked to fly high in the sky. It would soar high in the sky.\nOne day, the bird met a new friend. Her friend said, \"I can do a race. You can fly!\" The bird was happy and flew up to the bird.\nThe bird did its race. But first, the bird started to run. The bird was tired and couldn't fly. It started to fly. The bird was very sad. It didn't know what to do.\nThen, a wind came and said, \"Don't worry, I will help you.\" The bird flew high in the sky and sure enough, there were other birds there. They flew high in the sky and made it down safely. The bird flew higher and higher so high, and felt like a bird. It was the best race ever.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "teacher",
+       "store",
+       "impatient"
+      ],
+      "text": "Once upon a time there was a boy named Tom. Tom loved to fold things. He would use out shapes and patterns. One day Tom wanted to fold something. He found a pretty stick and began to fold it.\nTom decided to take the stick with him. He went to the store to buy something special. He found a beautiful stick. He was very happy and started to fold it.\nWhen Tom showed the stick to his teacher, she was so proud of him. She and Tom both laughed and hugged.\nTom was so excited to show the showing off to his teacher. He showed them how to fold and how to fold the stick. He was so proud that he showed them how he was folding.\nEvery day, Tom folded more shapes he had found with the stick. He was always very alert when he folded. Tom was so happy to have found something so special.",
+      "used": 2,
+      "finished": true
+     }
+    ]
+   }
+  },
+  "3": {
+   "test_loss": 2.223815743165337,
+   "test stories": {
+    "all_three": 0.16333333333333333,
+    "words_used": 0.5511111111111111,
+    "finished": 0.9933333333333333,
+    "reward": 0.5477777777777777,
+    "length": 149.81333333333333,
+    "repeats": 0.006666666666666667,
+    "mentions": 2.560483870967742,
+    "examples": [
+     {
+      "words": [
+       "share",
+       "grow",
+       "try"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She lived in a big house with her mom and dad. They liked to play outside in the garden. One day, they found a big nail in the garden. \"Wow, that is so big!\" said Lily. \"Can we grow to grow more nails?\"\nHer mom smiled and said, \"Yes, we can make a big nail for you to grow big and strong.\" They added some colorful flowers and put them in a basket. Lily thought it was very nice and she said, \"Thank you, mommy!\"\nLily's mom and dad had a lot of fun with the nail and Lily grew taller. They stretched and blew more like a big plant. But one day, they had a problem. They had to throw some seeds in the garden with it. Lily was surprised that the seeds were not healthy and old. She said, \"I am sorry, flying away!\"",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "see",
+       "asked",
+       "travel"
+      ],
+      "text": "One day, a little girl named Amy went for a drive in the car with her family. They had a big car that was red and shiny. Amy said, \"I want to travel with the car, but my car is too heavy for me. Can you help me?\"\nHer mom said, \"Yes,Amy, help me. I can help you. Can you cook some bread for me?\" Amy nodded and helped her mom cook the bread. The dog led Amy to a big, red apple tree. Amy was so happy and said, \"Thank you, mom! ICan we cook after we go to the museum?\"\nHer mom said, \"Yes, Amy. I will cook you something special for you. You can cook something fun with your car.\" So, Amy helped her mom cook the food and put it in a safe place.\nAfter dinner, Amy and her family turned into a big, beautiful museum. Amy said, \"Mom, I want to see all the pretty things soon!\" Her mom smiled and said, \"I love you, Amy. Now you can go to the museum, and we can travel together!\"",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "whole",
+       "gave",
+       "small"
+      ],
+      "text": "Once upon a time, there was a small girl. She had a small ball, and she wanted to play with it. She asked her mom if she could take her ball, and she said yes.\nThe small girl took her ball and went outside. She tried to pick it up, but it was too big for her. She felt helpless because she couldn't pick it up.\nShe began to cry. Then, a big dog came over and barked, \"I can help you carry your ball.\" The dog sniffed her and wanted some food and it didn't help. So, the big dog gave her a big, red apple.\nThe little girl requested to the hairy dog. She gave him a big, red apple, and the dog gave her some of her big, big, yellow cat. It was the best apple she had ever tasted!",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "asked",
+       "tripped",
+       "boy"
+      ],
+      "text": "Once upon a time, there was a little boy named Timmy. Timmy loved to play with his toys, especially his favorite toy truck. He would metal it around the house with a cloth and drive it around.\nOne day, Timmy's friend came over to play. His friend loved his truck very much. Timmy wanted to play with his truck, but his friend was ignored. Timmy didn't want to give the truck up, but he was a little sad.\nTimmy's mom saw the truck and asked what was wrong. Timmy told her about the truck. His mom said, \"Don't worry, we can buy your truck.\" They went to the truck's shop and found some money. Timmy's mom helped him get the money back.\nAfter they bought the truck, Timmy and his mom helped the truck go up to the truck. The truck paid for it and Timmy was so happy. He said, \"Thank you, mommy! I love my truck.\" His mom smiled and said, \"You're welcome, Timmy. I'm happy you're helping me.\"",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "girl",
+       "smile",
+       "week"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She loved to ride her bike around the park. One day, she saw a big billboard with a sign that said \"Do not ride\". She asked her mom to move the car.\nHer mom said, \"No, Lily. You are too little to ride the car. You can't ride the billboard.\" Lily felt sad and didn't know what to do. She said, \"Mom, can I ride the billboard?\"\nHer mom said, \"Yes, but be careful, Lily. It is not safe. You can ride the billboard if you're not careful.\" Lily was surprised and stopped moving. She learned that it's important to be careful with dangerous things.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "helps",
+       "noise",
+       "smiled"
+      ],
+      "text": "One day, a little girl named Amy was feeling anxious. She wanted to play with her teddy bear. She asked her mom if she could help. His mom said, \"Yes, I can help you.\"\nThey went to Lucy's room. Lucy saw that her teddy bear was being so bossy. She did not like her teddy bear. Amy was very angry. She yelled at her teddy bear. Her teddy bear ran away.\nAmy got very angry. She yelled at her mom. Her mom was not happy. She said, \" Amy, you are so bossy. You cannot play with your teddy bear.\" Amy felt sad. She said, \"Thank you mom, I am sorry.\"\nHis mom gave him a big hug. She said, \"I am proud of you. Now, let's go play together!\" Amy smiled and hugged her teddy bear. They became best friends.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "built",
+       "take",
+       "felt"
+      ],
+      "text": "Once upon a time, there was a little girl named Lily. She loved to play, but she loved to build a big tower with her blocks. Every time she finished, she made it taller and taller.\nOne day, Lily's mom made her favorite cake. It was so much fun that she didn't want to give it to her friend. But Lily didn't want to ever get the cake she wanted. She felt sad because she really wanted her cake.\nThe next day, Lily decided to build something else. She cooked a piece of cake that tasted like sweet and creamy chocolate. She was so happy and grateful that her mom could make something so cool. From that day on, Lily always made sure to take good care of her things and make sure they had a nice cake.",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "anything",
+       "special",
+       "friends"
+      ],
+      "text": "Once upon a time, there was a little boy named Jack. Jack loved to explore and explore the world around him. One day, Jack decided to explore a big mountain. He climbed up the mountain and saw a white mountain of smoke! The smoke was very hot and Jack thought it looked great. Suddenly, the smoke started to burn. Jack was scared and ran back home to tell his family about the smoke. They saw a big fire and were in danger. Jack knew he had to escape and hide from the smoke. After a few days, the fire was saved, and Jack was happy to explore and find a new place to hide.",
+      "used": 0,
+      "finished": true
+     }
+    ]
+   },
+   "random words": {
+    "all_three": 0.08,
+    "words_used": 0.4444444444444444,
+    "finished": 0.9966666666666667,
+    "reward": 0.44333333333333336,
+    "length": 150.01333333333332,
+    "repeats": 0.02,
+    "mentions": 3.195,
+    "examples": [
+     {
+      "words": [
+       "eat",
+       "desk",
+       "hugs"
+      ],
+      "text": "Once upon a time, there was a boy named Tim. He loved to play with his toys. One day, he saw a big desk in his room. The desk had many desks and many desks. The desk was long and shiny. Tim wanted to play with the desk, but he did not know how to get the desk.\nTim's mom saw how easily he was trying to get the desk. She knew how to use the desk to cut the desk. Tim was so happy. He played with the desk all day long. His room was a big and soft table.\nIn the end, Tim's room was a big table. The table was very messy. Tim was sad. But his mom asked him why he wanted the desk a new desk for him. The desk smiled and told him he wanted to play with it. Tim was happy to play with his new desk and learned that it's important to share with his new desk.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "wearing",
+       "harmless",
+       "reward"
+      ],
+      "text": "Once upon a time there was a group of animals who were all in the forest. One day, one of the animals noticed that some of the animals was very harmless. He wanted to join them and make them all feel better. He ran around, wearing a bright tail and a big smile.\nThe animals were so happy that they started to dance around. They talked and laughed and smiled with each other. The animals were very alert and enjoyed enjoying the beautiful smell.\nFinally, something very fun began to happen. Everyone was so excited they had to join the animals in their games. They knew it would be such a fun surprise. So they quickly decided to go on a lovely journey to find out more interesting things.\nSo they all went on their journey and found lots of fun things. They saw so many silly things that they had never seen before. From then on, they all lived happily ever after in the forest.",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "escape",
+       "drawings",
+       "original"
+      ],
+      "text": "Once upon a time there was a gifted little boy who was always looking for ways to solve problems. One day he found some tools and collected them. He was so excited!\nThe next day he came to the backyard to find an original drawing. He wanted to share it with all his friends. He grabbed the jobs of them and started to tear them into different shapes.\nThe dad was very proud of his work. He knew how to solve the problems. He grabbed more paper and carefully switched them together. When the worksers were done, the boys were so pleased with the solution.\nThe dad was very impressed with the work they did. Together they went to get more and all the friends wanted to play with them. They had so much fun that day.\nThe End.",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "pointing",
+       "spilled",
+       "bounce"
+      ],
+      "text": "Once upon a time, there was a girl named Lily. She loved to play with her toys. One day, she was trying to jump and bounce on her bed. She was sad and didn't like to push her eyes.\nLily's mommy saw that she was sad and asked her what was wrong. Lily told her mommy that she needed to forget that she was feeling out of her favorite style. Her mommy said she had to go and forget to put the style in her basket.\nLily was happy to help her mommy and went back to playing with her friends. They had a fun time when they saw a big truck. It was a giant bird! Lily's mommy told her that it was just a might be someone else's field to jump on him.\nLily felt better and they continued to play together. They bounced from the field, and had a great time. When it was time to go home, Lily's mommy made her a pretty mint just for her. Lily smiled and said, \"Thanks mommy, for being so kind.\"",
+      "used": 1,
+      "finished": true
+     },
+     {
+      "words": [
+       "heard",
+       "sink",
+       "print"
+      ],
+      "text": "Once upon a time, there was a little girl called Lily. She loved to print things. One day, her mommy asked her if she wanted to print something original. Lily smiled, so she went to the sink. She was very excited to print out all her printing printing.\nThe next day, Lily heard a loud noise. It was a fire! She quickly grabbed her ink and flew out of the sink. She was very happy to see it, but then she heard the alarm. It was a firework!\nLily was very scared, but her mommy told her it was a firework. Lily was afraid, but mommy said it was ok. She said the firework was safe and everyone was happy.\nLily had learned that even bad things can be dangerous. She was so glad she was happy again!",
+      "used": 3,
+      "finished": true
+     },
+     {
+      "words": [
+       "makes",
+       "proud",
+       "game"
+      ],
+      "text": "Once upon a time there was a gifted girl. She loved to make new game of fun. She loved playing so much. She was always so proud of herself.\nOne day, she received a special puzzle. It had pictures of her family and friends. Her friends were so proud of the solution. They wanted to lead her to the game and she said, \"Let's go!\" So they all went to the game.\nShe was so excited to try the puzzle. She took a piece of paper and tied it to her. She was so proud that she had made a goal and she was so proud.\nFinally, she took the puzzle home. She was so proud of herself for being so gifted with her family. She showed them how to sign the puzzle. They were so proud and cheered for her.\nThe girl was so proud of herself. She had done a very special thing. She was so proud of herself and kept the puzzle safe. She had so much fun at the game!",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "collar",
+       "popular",
+       "fly"
+      ],
+      "text": "Once upon a time, there was a popular fly. It was very popular. Everyone loved the fly. They would fly high in the sky, and everyone loved it.\nOne day, a little girl saw the fly. She wanted to join the fly, so she took a closer look. She tried to take a bite of the fly, but it was too hard. She tried to take it to the bottom but it wouldn't come back.\nThe little girl was sad. She wanted the fly to make a new friend. So the little girl decided to let the fly float away. The fly was very happy.\nThe little girl and the fly flew through the sky together, and the soil were best friends forever. The fly was so popular that she couldn't let it take it. She was the most popular fly she had ever seen.",
+      "used": 2,
+      "finished": true
+     },
+     {
+      "words": [
+       "teacher",
+       "store",
+       "impatient"
+      ],
+      "text": "Once upon a time there was a little girl. She was very persistent. She tried to get a twist but it wouldn't work.\nOne day she decided to go to the store. She looked for a twist. Then she found a twisty slide. The girl was so excited! She ran around the store, sliding and sliding. The twisty broke. All the shapes flew around the store and then Lily was patient. She was able to pick up all the things she wanted.\nEmma took a twisty face. It was a special twisty twisty twisty ball. She was a bit determined to find it. She had to find the twisty ball. Then she started to play with it. She had a great time with her twisty ball, and she was almost so manybody in the store.\nThe end.",
+      "used": 1,
+      "finished": true
+     }
+    ]
+   }
+  }
+ },
+ "why": {
+  "base": {
+   "loss": 3.028010675912667,
+   "minutes": 6.811951430638631,
+   "size": 5853184,
+   "seen": 5406720
+  },
+  "no-attention": {
+   "loss": 3.8228913371358284,
+   "minutes": 3.0244498372077944,
+   "size": 5853184,
+   "seen": 5406720
+  },
+  "context-32": {
+   "loss": 2.8215234129605506,
+   "minutes": 10.402554802099864,
+   "size": 5795840,
+   "seen": 5412864
+  },
+  "small": {
+   "loss": 3.447953491919002,
+   "minutes": 3.5803677519162496,
+   "size": 1350400,
+   "seen": 5406720
+  },
+  "big": {
+   "loss": 2.8831872962190492,
+   "minutes": 18.251710192362467,
+   "size": 11256960,
+   "seen": 5406720
+  },
+  "lr-0.0003": {
+   "loss": 3.5657884372082775,
+   "minutes": 6.327518244584401,
+   "size": 5853184,
+   "seen": 5406720
+  },
+  "lr-0.003": {
+   "loss": 2.7179093903012728,
+   "minutes": 7.970326495170593,
+   "size": 5853184,
+   "seen": 5406720
+  }
+ },
+ "analysis": {
+  "worked": {
+   "text": "Tom had a little dog named Max. Every day, Tom and",
+   "target": "Max",
+   "n": 13,
+   "last": "and",
+   "last_id": 105,
+   "who": "Max",
+   "layer": 6,
+   "head": 7,
+   "sqrt": "5.66",
+   "tokens": "\u201cTom\u201d 606 \u201c\u00b7had\u201d 201 \u201c\u00b7a\u201d 99 \u201c\u00b7little\u201d 236 \u201c\u00b7dog\u201d 466 \u201c\u00b7named\u201d 334 \u201c\u00b7Max\u201d 535 \u201c.\u201d 14 \u201c\u00b7Every\u201d 585 \u201c\u00b7day\u201d 196 \u201c,\u201d 12 \u201c\u00b7Tom\u201d 335 \u201c\u00b7and\u201d 105",
+   "card": "\u22120.105 + 0.025 = \u22120.080, \u22120.130 + 0.012 = \u22120.118, 0.085 + \u22120.042 = 0.043, and 253 more",
+   "mean": "\u22120.004",
+   "std": "0.060",
+   "x0": "\u22120.080",
+   "z0": "\u22121.256",
+   "g0": "0.866",
+   "b0": "\u22120.039",
+   "n0": "\u22121.125",
+   "scores": "<div><span>\u201cTom\u201d</span><span>23.21 \u00f7 5.66 = 4.10</span></div><div><span>\u201c\u00b7had\u201d</span><span>\u22127.56 \u00f7 5.66 = \u22121.34</span></div><div><span>\u201c\u00b7a\u201d</span><span>\u22121.96 \u00f7 5.66 = \u22120.35</span></div><div><span>\u201c\u00b7little\u201d</span><span>\u221212.67 \u00f7 5.66 = \u22122.24</span></div><div><span>\u201c\u00b7dog\u201d</span><span>\u22121.96 \u00f7 5.66 = \u22120.35</span></div><div><span>\u201c\u00b7named\u201d</span><span>10.96 \u00f7 5.66 = 1.94</span></div><div><span>\u201c\u00b7Max\u201d</span><span>29.57 \u00f7 5.66 = 5.23</span></div><div><span>\u201c.\u201d</span><span>10.43 \u00f7 5.66 = 1.84</span></div><div><span>\u201c\u00b7Every\u201d</span><span>12.06 \u00f7 5.66 = 2.13</span></div><div><span>\u201c\u00b7day\u201d</span><span>\u22124.56 \u00f7 5.66 = \u22120.81</span></div><div><span>\u201c,\u201d</span><span>10.88 \u00f7 5.66 = 1.92</span></div><div><span>\u201c\u00b7Tom\u201d</span><span>3.95 \u00f7 5.66 = 0.70</span></div><div><span>\u201c\u00b7and\u201d</span><span>14.95 \u00f7 5.66 = 2.64</span></div>",
+   "softmax": "e<sup>5.23</sup> \u00f7 (e<sup>4.10</sup> + \u2026 + e<sup>2.64</sup>, all 13 of them) = 186.24 \u00f7 293.60 = 0.634",
+   "share": "63%",
+   "mix": "0.634 \u00d7 \u22121.135 (\u201c\u00b7Max\u201d) + 0.048 \u00d7 1.269 (\u201c\u00b7and\u201d) + 0.024 \u00d7 2.023 (\u201c\u00b7named\u201d) + 0.083 (the other 10) = \u22120.529",
+   "top": "<div><span>\u201c\u00b7Max\u201d</span><span>13.13</span></div><div><span>\u201c\u00b7Spot\u201d</span><span>9.07</span></div><div><span>\u201c\u00b7Lily\u201d</span><span>9.05</span></div><div><span>\u201c\u00b7his\u201d</span><span>9.05</span></div><div><span>\u201c\u00b7Tom\u201d</span><span>8.54</span></div>",
+   "logit": "13.13",
+   "exp": "502089.4",
+   "total": "548886.0",
+   "p": "0.9147",
+   "pp": "91.5%",
+   "loss": "0.09",
+   "push": "\u22120.0853",
+   "rate": 0.0005,
+   "after": "95.5%",
+   "loss_after": "0.05"
+  },
+  "neighbors": [
+   [
+    "dog",
+    [
+     [
+      "cat",
+      0.58
+     ],
+     [
+      "puppy",
+      0.42
+     ],
+     [
+      "bird",
+      0.37
+     ],
+     [
+      "dogs",
+      0.36
+     ]
+    ]
+   ],
+   [
+    "happy",
+    [
+     [
+      "glad",
+      0.47
+     ],
+     [
+      "excited",
+      0.45
+     ],
+     [
+      "proud",
+      0.43
+     ],
+     [
+      "sad",
+      0.42
+     ]
+    ]
+   ],
+   [
+    "red",
+    [
+     [
+      "yellow",
+      0.68
+     ],
+     [
+      "blue",
+      0.64
+     ],
+     [
+      "green",
+      0.58
+     ],
+     [
+      "pink",
+      0.57
+     ]
+    ]
+   ],
+   [
+    "ran",
+    [
+     [
+      "runs",
+      0.59
+     ],
+     [
+      "run",
+      0.56
+     ],
+     [
+      "went",
+      0.5
+     ],
+     [
+      "rushed",
+      0.46
+     ]
+    ]
+   ],
+   [
+    "mom",
+    [
+     [
+      "Mom",
+      0.62
+     ],
+     [
+      "mother",
+      0.57
+     ],
+     [
+      "mommy",
+      0.57
+     ],
+     [
+      "dad",
+      0.55
+     ]
+    ]
+   ],
+   [
+    "apple",
+    [
+     [
+      "apples",
+      0.6
+     ],
+     [
+      "peach",
+      0.49
+     ],
+     [
+      "imb",
+      0.49
+     ],
+     [
+      "sandwich",
+      0.49
+     ]
+    ]
+   ]
+  ],
+  "position": {
+   "final": [
+    0.9997133612632751,
+    0.7702718377113342,
+    0.9867586493492126,
+    1.3080835342407227,
+    0.9142166376113892,
+    0.8543331027030945,
+    1.483033299446106,
+    2.1709704399108887,
+    1.9213956594467163,
+    1.5260422229766846,
+    1.5585968494415283,
+    1.421963095664978,
+    1.6158028841018677,
+    1.836034893989563,
+    1.639444351196289,
+    2.0228378772735596,
+    1.6613374948501587,
+    1.9800201654434204,
+    1.974372386932373,
+    1.8453515768051147,
+    1.855925440788269,
+    1.688337802886963,
+    1.7475264072418213,
+    1.7968776226043701,
+    1.8009660243988037,
+    1.8616770505905151,
+    1.8820204734802246,
+    1.8882248401641846,
+    1.8827968835830688,
+    1.803182601928711,
+    1.8449169397354126,
+    1.9042415618896484,
+    1.8779469728469849,
+    2.0261075496673584,
+    1.9349693059921265,
+    1.994041085243225,
+    1.8910268545150757,
+    2.0446274280548096,
+    1.8763666152954102,
+    1.915156602859497,
+    1.8181558847427368,
+    1.8460469245910645,
+    1.9148974418640137,
+    1.8716741800308228,
+    1.9479491710662842,
+    2.017125129699707,
+    1.8430547714233398,
+    1.93498694896698,
+    1.8851717710494995,
+    1.8934905529022217,
+    1.820526361465454,
+    1.778652548789978,
+    1.929457426071167,
+    1.828566312789917,
+    1.8426979780197144,
+    1.7707490921020508,
+    1.9569950103759766,
+    1.8144404888153076,
+    1.934014081954956,
+    1.7558486461639404,
+    1.9737600088119507,
+    2.026542901992798,
+    1.8213855028152466,
+    1.844786524772644,
+    1.8375260829925537,
+    2.0331053733825684,
+    1.834153652191162,
+    1.947179913520813,
+    1.9782698154449463,
+    1.951197862625122,
+    1.9133954048156738,
+    1.7528953552246094,
+    1.8758001327514648,
+    1.9977915287017822,
+    1.8052396774291992,
+    2.0050241947174072,
+    1.9750539064407349,
+    1.9567807912826538,
+    1.8677679300308228,
+    1.9741734266281128,
+    1.8377147912979126,
+    2.062466621398926,
+    1.9537678956985474,
+    2.16137433052063,
+    2.0620689392089844,
+    1.9629764556884766,
+    2.1240551471710205,
+    1.8754441738128662,
+    1.937951683998108,
+    2.039722204208374,
+    1.9527980089187622,
+    2.0782196521759033,
+    1.957047700881958,
+    1.9813106060028076,
+    1.9248164892196655,
+    1.9148688316345215,
+    2.052607536315918,
+    1.9911516904830933,
+    1.9331247806549072,
+    1.9125936031341553,
+    2.1409807205200195,
+    2.04567551612854,
+    2.0548291206359863,
+    2.0413544178009033,
+    1.9570475816726685,
+    2.0044350624084473,
+    2.0017590522766113,
+    2.0248801708221436,
+    2.0984506607055664,
+    2.021926164627075,
+    1.995550513267517,
+    1.888910174369812,
+    2.045766830444336,
+    2.0338380336761475,
+    2.0071592330932617,
+    2.18107271194458,
+    2.0106303691864014,
+    1.9085488319396973,
+    2.0875885486602783,
+    1.948238492012024,
+    1.973747968673706,
+    2.0423424243927,
+    1.7858953475952148,
+    1.833834171295166,
+    2.016960620880127,
+    1.8654077053070068,
+    1.979638934135437,
+    2.069051742553711,
+    1.9503810405731201,
+    1.9894559383392334,
+    2.0268118381500244,
+    2.0895936489105225,
+    1.9265012741088867,
+    1.8251432180404663,
+    1.9973433017730713,
+    1.8105322122573853,
+    2.0021612644195557,
+    1.8869240283966064,
+    1.8767153024673462,
+    1.8594697713851929,
+    2.0728812217712402,
+    1.8807344436645508,
+    2.0851306915283203,
+    2.0368216037750244,
+    1.9958444833755493,
+    2.019475221633911,
+    1.999670386314392,
+    1.9287461042404175,
+    2.0218567848205566,
+    2.0396718978881836,
+    2.1020467281341553,
+    1.9586631059646606,
+    1.9736566543579102,
+    1.835333228111267,
+    1.862669825553894,
+    1.87177312374115,
+    1.8573516607284546,
+    1.9811885356903076,
+    1.9738121032714844,
+    1.7539483308792114,
+    1.984165072441101,
+    1.9568265676498413,
+    1.9105802774429321,
+    1.8726049661636353,
+    1.8585538864135742,
+    1.8168894052505493,
+    1.875373125076294,
+    1.8485115766525269,
+    1.8363304138183594,
+    1.851343035697937,
+    1.890984296798706,
+    2.03218150138855,
+    1.907717227935791,
+    1.8757706880569458,
+    1.6876343488693237,
+    1.9841631650924683,
+    2.0697929859161377,
+    1.8659762144088745,
+    1.8015447854995728,
+    1.7506253719329834,
+    1.761968731880188,
+    2.091951847076416,
+    1.958862066268921,
+    1.8580114841461182,
+    1.7595974206924438,
+    1.9587295055389404,
+    1.895931601524353,
+    1.9096368551254272,
+    1.9825568199157715,
+    1.9505257606506348,
+    1.8045576810836792,
+    1.9343715906143188,
+    1.862099051475525,
+    1.7763924598693848,
+    1.7179343700408936,
+    1.9576666355133057,
+    2.0051352977752686,
+    1.6866729259490967,
+    1.8157371282577515,
+    1.915639042854309,
+    1.964558720588684,
+    2.0134880542755127,
+    1.7570297718048096,
+    1.7813464403152466,
+    2.0142476558685303,
+    1.7826635837554932,
+    1.9209381341934204,
+    1.946492314338684,
+    1.8853275775909424,
+    1.8940598964691162,
+    1.901731014251709,
+    2.0453245639801025,
+    1.8389182090759277,
+    1.9290817975997925,
+    1.9121346473693848,
+    1.8582254648208618,
+    1.7099928855895996,
+    1.8628629446029663,
+    1.830450177192688,
+    1.887643814086914,
+    2.085026979446411,
+    1.8445160388946533,
+    1.90302574634552,
+    1.9915094375610352,
+    1.7640938758850098,
+    1.873045802116394,
+    1.7963204383850098,
+    1.8098317384719849,
+    1.8885656595230103,
+    1.905035138130188,
+    1.8219828605651855,
+    1.8987936973571777,
+    1.8446110486984253,
+    1.8135467767715454,
+    1.9426816701889038,
+    2.0193636417388916,
+    1.918676733970642,
+    1.8982301950454712,
+    2.038630485534668,
+    1.8444435596466064,
+    1.8479784727096558,
+    1.8244341611862183,
+    1.985636591911316,
+    1.8622640371322632,
+    1.740094780921936,
+    1.879302978515625,
+    1.9931787252426147,
+    1.9753786325454712,
+    1.948717474937439,
+    1.9728924036026,
+    1.925685167312622,
+    1.8847776651382446,
+    2.052807331085205,
+    1.8334370851516724,
+    1.9000678062438965,
+    1.9506467580795288
+   ],
+   "base": [
+    1.2073556184768677,
+    0.9497156739234924,
+    1.1438281536102295,
+    1.6964077949523926,
+    1.2307965755462646,
+    1.1421090364456177,
+    1.952457070350647,
+    2.6749160289764404,
+    2.4721732139587402,
+    2.1532692909240723,
+    2.3614156246185303,
+    2.1625545024871826,
+    2.463909387588501,
+    2.6327507495880127,
+    2.5321104526519775,
+    2.982694149017334,
+    2.663109064102173,
+    3.045464277267456,
+    3.0584094524383545,
+    2.8608622550964355,
+    2.9408438205718994,
+    2.7541885375976562,
+    2.7634453773498535,
+    2.8438045978546143,
+    2.7520627975463867,
+    2.8088643550872803,
+    2.945363998413086,
+    2.893576145172119,
+    2.9153780937194824,
+    2.867333173751831,
+    2.854935884475708,
+    2.8999831676483154,
+    2.897150754928589,
+    3.0422630310058594,
+    2.993999481201172,
+    3.050997495651245,
+    3.0577094554901123,
+    3.0718865394592285,
+    2.926284074783325,
+    2.927988290786743,
+    2.915428400039673,
+    3.0410709381103516,
+    2.936575174331665,
+    2.9873900413513184,
+    2.9587743282318115,
+    3.144235610961914,
+    3.024512767791748,
+    2.9746434688568115,
+    2.9008634090423584,
+    3.0854196548461914,
+    2.902086019515991,
+    2.909888505935669,
+    3.141244888305664,
+    2.9319748878479004,
+    2.8849356174468994,
+    2.8437631130218506,
+    3.052492141723633,
+    2.9969377517700195,
+    3.015964984893799,
+    2.921910524368286,
+    3.0781033039093018,
+    3.1972591876983643,
+    2.9831817150115967,
+    2.970120429992676,
+    2.9441821575164795,
+    3.1907799243927,
+    2.8992862701416016,
+    3.209062099456787,
+    3.2834041118621826,
+    3.137092351913452,
+    3.1215243339538574,
+    3.03497576713562,
+    2.9605934619903564,
+    3.138759136199951,
+    2.954028606414795,
+    3.1787750720977783,
+    3.016211748123169,
+    3.1860644817352295,
+    3.1268603801727295,
+    3.1327943801879883,
+    2.972458600997925,
+    3.185574769973755,
+    3.120267391204834,
+    3.457331657409668,
+    3.254746675491333,
+    3.328836679458618,
+    3.3459649085998535,
+    3.0144622325897217,
+    3.1054203510284424,
+    3.172555923461914,
+    3.1064586639404297,
+    3.265359401702881,
+    3.2114861011505127,
+    3.170691728591919,
+    3.161193609237671,
+    3.126319408416748,
+    3.2940518856048584,
+    3.1835153102874756,
+    3.042583465576172,
+    3.233402729034424,
+    3.29130482673645,
+    3.264883279800415,
+    3.1508028507232666,
+    3.2111775875091553,
+    3.162808418273926,
+    3.2294318675994873,
+    3.166550636291504,
+    3.1215999126434326,
+    3.1925623416900635,
+    3.225578546524048,
+    3.191859483718872,
+    3.0396203994750977,
+    3.142444610595703,
+    3.162574291229248,
+    3.3180770874023438,
+    3.3356595039367676,
+    3.193371057510376,
+    3.0934348106384277,
+    3.1602189540863037,
+    3.1851108074188232,
+    3.1178293228149414,
+    3.480635643005371,
+    2.9106647968292236,
+    3.0238940715789795,
+    3.1726882457733154,
+    3.177379846572876,
+    3.203462839126587,
+    3.2638940811157227,
+    3.201265573501587,
+    3.1070189476013184,
+    3.1492319107055664,
+    3.2061924934387207,
+    3.011972665786743,
+    3.0759546756744385,
+    3.0521926879882812,
+    2.939337968826294,
+    3.2156529426574707,
+    3.057056427001953,
+    3.0280165672302246,
+    3.169255256652832,
+    3.2119243144989014,
+    3.0968551635742188,
+    3.1196908950805664,
+    3.2462737560272217,
+    3.118769645690918,
+    3.2025325298309326,
+    3.1874637603759766,
+    3.0275697708129883,
+    3.1034538745880127,
+    3.2054007053375244,
+    3.250042200088501,
+    3.110877752304077,
+    3.0845415592193604,
+    2.896099328994751,
+    2.9552903175354004,
+    2.971468210220337,
+    2.9316036701202393,
+    3.0590620040893555,
+    3.16789174079895,
+    2.9309375286102295,
+    3.089250326156616,
+    3.039956569671631,
+    3.000243663787842,
+    2.9059090614318848,
+    2.9881343841552734,
+    2.86564302444458,
+    2.9607737064361572,
+    2.841269016265869,
+    2.9420859813690186,
+    2.964677333831787,
+    2.846766710281372,
+    3.110048532485962,
+    2.996262311935425,
+    3.0198276042938232,
+    2.8266515731811523,
+    3.047990560531616,
+    3.1373884677886963,
+    2.94170880317688,
+    2.8858642578125,
+    2.7255172729492188,
+    2.7133288383483887,
+    3.044766902923584,
+    2.9296798706054688,
+    2.94939923286438,
+    2.8544392585754395,
+    2.9633500576019287,
+    2.8601300716400146,
+    2.957592725753784,
+    3.060671091079712,
+    3.1199793815612793,
+    2.8116724491119385,
+    3.0710387229919434,
+    2.8714327812194824,
+    2.792631149291992,
+    2.763429880142212,
+    2.9136228561401367,
+    3.0902137756347656,
+    2.803922176361084,
+    2.842578887939453,
+    2.972569465637207,
+    2.91778302192688,
+    3.079113006591797,
+    2.790595769882202,
+    2.7382121086120605,
+    2.9212088584899902,
+    2.8643620014190674,
+    2.972695827484131,
+    2.9107611179351807,
+    3.0538439750671387,
+    2.966491937637329,
+    2.9378035068511963,
+    3.0752034187316895,
+    2.86596417427063,
+    2.9738242626190186,
+    2.948878526687622,
+    2.9971418380737305,
+    2.7093429565429688,
+    2.8360724449157715,
+    2.905268669128418,
+    3.0136189460754395,
+    3.122117042541504,
+    2.9346628189086914,
+    3.002260208129883,
+    3.203228712081909,
+    2.735462188720703,
+    3.0053043365478516,
+    2.858569860458374,
+    2.7849435806274414,
+    2.7879645824432373,
+    2.927518129348755,
+    2.9625654220581055,
+    3.009885549545288,
+    2.9262356758117676,
+    2.8805482387542725,
+    3.0911240577697754,
+    3.194343328475952,
+    3.099304437637329,
+    3.0423171520233154,
+    3.085204601287842,
+    3.02180552482605,
+    2.921316146850586,
+    2.9055745601654053,
+    3.025005340576172,
+    2.929480791091919,
+    2.875865936279297,
+    3.029632091522217,
+    3.0480220317840576,
+    3.0329322814941406,
+    2.975754976272583,
+    3.1147449016571045,
+    3.1065750122070312,
+    2.9950995445251465,
+    3.1045637130737305,
+    2.994372844696045,
+    3.027773380279541,
+    3.122410774230957
+   ],
+   "no-attention": [
+    0.9520348906517029,
+    1.2849609851837158,
+    2.7805724143981934,
+    2.10066294670105,
+    2.627115249633789,
+    1.7492954730987549,
+    3.0623323917388916,
+    3.5606706142425537,
+    3.193147897720337,
+    2.9996824264526367,
+    3.1859426498413086,
+    3.207731246948242,
+    3.5973563194274902,
+    3.6003451347351074,
+    3.3730571269989014,
+    3.831871271133423,
+    3.4309005737304688,
+    3.847994804382324,
+    3.9371113777160645,
+    3.6832385063171387,
+    3.807809591293335,
+    3.660935401916504,
+    3.5416345596313477,
+    3.6005468368530273,
+    3.629725694656372,
+    3.6704671382904053,
+    3.7985477447509766,
+    3.675776720046997,
+    3.7461013793945312,
+    3.7720389366149902,
+    3.642487049102783,
+    3.7836101055145264,
+    3.8431649208068848,
+    3.864936590194702,
+    3.7830443382263184,
+    3.829819679260254,
+    3.875112295150757,
+    3.8755292892456055,
+    3.695063829421997,
+    3.7189371585845947,
+    3.762136697769165,
+    3.909278154373169,
+    3.770040988922119,
+    3.8465824127197266,
+    3.7949724197387695,
+    4.016988277435303,
+    3.782275915145874,
+    3.689866542816162,
+    3.7684216499328613,
+    3.9614510536193848,
+    3.7251620292663574,
+    3.8254008293151855,
+    4.037028789520264,
+    3.740959882736206,
+    3.7961225509643555,
+    3.683795690536499,
+    3.809091806411743,
+    3.8309390544891357,
+    3.7693045139312744,
+    3.708334445953369,
+    3.957932949066162,
+    3.982424259185791,
+    3.8260905742645264,
+    3.8564631938934326,
+    3.790588855743408,
+    3.9965980052948,
+    3.7223739624023438,
+    4.046258449554443,
+    4.0528106689453125,
+    3.9341251850128174,
+    3.9622809886932373,
+    3.8796186447143555,
+    3.813607692718506,
+    4.043164253234863,
+    3.688293933868408,
+    3.9685070514678955,
+    3.81455397605896,
+    3.965787410736084,
+    3.890162706375122,
+    3.8395519256591797,
+    3.721297264099121,
+    3.982475519180298,
+    3.988081455230713,
+    4.233791828155518,
+    4.041810035705566,
+    4.097898006439209,
+    4.103869438171387,
+    3.7986104488372803,
+    3.795694589614868,
+    3.9594802856445312,
+    3.834026575088501,
+    4.074542045593262,
+    4.1151041984558105,
+    3.958852529525757,
+    4.0062255859375,
+    3.8488540649414062,
+    4.061995506286621,
+    3.975543737411499,
+    3.7899458408355713,
+    4.055343151092529,
+    4.051463603973389,
+    4.0671234130859375,
+    3.8851187229156494,
+    4.017640113830566,
+    3.927342176437378,
+    4.041449069976807,
+    4.01974630355835,
+    3.8759822845458984,
+    3.9837210178375244,
+    4.018450736999512,
+    3.969768524169922,
+    3.857118844985962,
+    3.970551013946533,
+    4.00051212310791,
+    4.072436809539795,
+    4.109987735748291,
+    4.024172782897949,
+    3.8772082328796387,
+    3.880413770675659,
+    3.9788990020751953,
+    3.957021474838257,
+    4.275849342346191,
+    3.734639883041382,
+    3.865863800048828,
+    4.0104079246521,
+    3.959980010986328,
+    4.028128623962402,
+    4.148766040802002,
+    3.9490628242492676,
+    3.877537727355957,
+    3.95688796043396,
+    3.9338512420654297,
+    3.8833179473876953,
+    3.9482014179229736,
+    3.851106882095337,
+    3.7558040618896484,
+    4.02714729309082,
+    3.8242948055267334,
+    3.802206516265869,
+    4.083349227905273,
+    3.936537742614746,
+    3.9251151084899902,
+    3.856166124343872,
+    4.023482322692871,
+    3.8911139965057373,
+    3.9997944831848145,
+    3.950721502304077,
+    3.845592737197876,
+    3.918280839920044,
+    4.0094499588012695,
+    3.987805128097534,
+    3.9296200275421143,
+    3.8986401557922363,
+    3.718212842941284,
+    3.8266048431396484,
+    3.7760043144226074,
+    3.7774693965911865,
+    3.7831192016601562,
+    3.8912525177001953,
+    3.785828113555908,
+    3.942927360534668,
+    3.775482177734375,
+    3.845081329345703,
+    3.708045721054077,
+    3.800192356109619,
+    3.73039174079895,
+    3.75239634513855,
+    3.639218330383301,
+    3.8284895420074463,
+    3.7418978214263916,
+    3.752467393875122,
+    3.9244351387023926,
+    3.894047498703003,
+    3.862694501876831,
+    3.62978196144104,
+    3.8754870891571045,
+    3.9807918071746826,
+    3.834791660308838,
+    3.6781082153320312,
+    3.596933603286743,
+    3.543243408203125,
+    3.8873465061187744,
+    3.7371699810028076,
+    3.7621846199035645,
+    3.7059850692749023,
+    3.8122777938842773,
+    3.769580841064453,
+    3.789980411529541,
+    3.895386219024658,
+    3.996889352798462,
+    3.6653685569763184,
+    3.9601197242736816,
+    3.7608296871185303,
+    3.6074483394622803,
+    3.616081476211548,
+    3.7760510444641113,
+    3.935837507247925,
+    3.6812431812286377,
+    3.734344482421875,
+    3.7682230472564697,
+    3.7453670501708984,
+    3.9146804809570312,
+    3.667727470397949,
+    3.5360522270202637,
+    3.780789375305176,
+    3.720309257507324,
+    3.732748508453369,
+    3.7349088191986084,
+    3.9456043243408203,
+    3.807826042175293,
+    3.7551944255828857,
+    3.873098611831665,
+    3.661724805831909,
+    3.8261780738830566,
+    3.7514266967773438,
+    3.821960926055908,
+    3.5880937576293945,
+    3.6906559467315674,
+    3.70039439201355,
+    3.909682512283325,
+    3.830885887145996,
+    3.7269530296325684,
+    3.7836852073669434,
+    4.020706653594971,
+    3.5429859161376953,
+    3.8192076683044434,
+    3.729276180267334,
+    3.6785449981689453,
+    3.6807353496551514,
+    3.700566053390503,
+    3.8062496185302734,
+    3.8704049587249756,
+    3.886355400085449,
+    3.6538496017456055,
+    3.9196488857269287,
+    3.9617691040039062,
+    3.947869062423706,
+    3.927783727645874,
+    3.969593048095703,
+    3.793325901031494,
+    3.7929751873016357,
+    3.78947377204895,
+    3.8084301948547363,
+    3.762619733810425,
+    3.713355779647827,
+    3.787905216217041,
+    3.947192907333374,
+    3.772937059402466,
+    3.783993721008301,
+    3.8574283123016357,
+    3.8586254119873047,
+    3.8003275394439697,
+    3.9239144325256348,
+    3.8458621501922607,
+    3.828875780105591,
+    3.9472827911376953
+   ]
+  },
+  "quant": {
+   "full": 1.984963656024977,
+   "small": 1.9851065655595466
+  }
+ },
+ "finetune": {
+  "minutes": 31.52739682594935,
+  "steps": 3616,
+  "examples": 38580,
+  "loss": 1.6462415629464977
+ },
+ "practice": {
+  "curve": [
+   {
+    "step": 0,
+    "reward": 0.1536458283662796,
+    "all_three": 0.0
+   },
+   {
+    "step": 2,
+    "reward": 0.1796875,
+    "all_three": 0.005208333333333333
+   },
+   {
+    "step": 4,
+    "reward": 0.18072916567325592,
+    "all_three": 0.003125
+   },
+   {
+    "step": 6,
+    "reward": 0.198288694024086,
+    "all_three": 0.005580357142857143
+   },
+   {
+    "step": 8,
+    "reward": 0.21064815256330702,
+    "all_three": 0.0078125
+   },
+   {
+    "step": 10,
+    "reward": 0.2333333358168602,
+    "all_three": 0.01015625
+   },
+   {
+    "step": 12,
+    "reward": 0.2549479216337204,
+    "all_three": 0.01328125
+   },
+   {
+    "step": 14,
+    "reward": 0.28411458879709245,
+    "all_three": 0.0171875
+   },
+   {
+    "step": 16,
+    "reward": 0.29609375447034836,
+    "all_three": 0.0203125
+   },
+   {
+    "step": 18,
+    "reward": 0.3070312559604645,
+    "all_three": 0.02421875
+   },
+   {
+    "step": 20,
+    "reward": 0.3166666775941849,
+    "all_three": 0.02578125
+   },
+   {
+    "step": 22,
+    "reward": 0.3221354246139526,
+    "all_three": 0.02890625
+   },
+   {
+    "step": 24,
+    "reward": 0.3192708432674408,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 26,
+    "reward": 0.3216145932674408,
+    "all_three": 0.03203125
+   },
+   {
+    "step": 28,
+    "reward": 0.3278645873069763,
+    "all_three": 0.03125
+   },
+   {
+    "step": 30,
+    "reward": 0.31302083730697633,
+    "all_three": 0.0296875
+   },
+   {
+    "step": 32,
+    "reward": 0.30598958730697634,
+    "all_three": 0.02578125
+   },
+   {
+    "step": 34,
+    "reward": 0.3109375089406967,
+    "all_three": 0.0265625
+   },
+   {
+    "step": 36,
+    "reward": 0.3078125029802322,
+    "all_three": 0.025
+   },
+   {
+    "step": 38,
+    "reward": 0.2973958432674408,
+    "all_three": 0.02578125
+   },
+   {
+    "step": 40,
+    "reward": 0.30416667461395264,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 42,
+    "reward": 0.3070312589406967,
+    "all_three": 0.03203125
+   },
+   {
+    "step": 44,
+    "reward": 0.29817708432674406,
+    "all_three": 0.028125
+   },
+   {
+    "step": 46,
+    "reward": 0.2945312559604645,
+    "all_three": 0.0265625
+   },
+   {
+    "step": 48,
+    "reward": 0.29817708730697634,
+    "all_three": 0.0234375
+   },
+   {
+    "step": 50,
+    "reward": 0.3,
+    "all_three": 0.01640625
+   },
+   {
+    "step": 52,
+    "reward": 0.3000000029802322,
+    "all_three": 0.01875
+   },
+   {
+    "step": 54,
+    "reward": 0.3041666686534882,
+    "all_three": 0.01875
+   },
+   {
+    "step": 56,
+    "reward": 0.3065104246139526,
+    "all_three": 0.01953125
+   },
+   {
+    "step": 58,
+    "reward": 0.3062500089406967,
+    "all_three": 0.0203125
+   },
+   {
+    "step": 60,
+    "reward": 0.3020833432674408,
+    "all_three": 0.02109375
+   },
+   {
+    "step": 62,
+    "reward": 0.29687500894069674,
+    "all_three": 0.01875
+   },
+   {
+    "step": 64,
+    "reward": 0.29531251490116117,
+    "all_three": 0.01640625
+   },
+   {
+    "step": 66,
+    "reward": 0.3028645932674408,
+    "all_three": 0.01796875
+   },
+   {
+    "step": 68,
+    "reward": 0.3101562589406967,
+    "all_three": 0.01953125
+   },
+   {
+    "step": 70,
+    "reward": 0.31666668355464933,
+    "all_three": 0.021875
+   },
+   {
+    "step": 72,
+    "reward": 0.3234375178813934,
+    "all_three": 0.02109375
+   },
+   {
+    "step": 74,
+    "reward": 0.3278645992279053,
+    "all_three": 0.0265625
+   },
+   {
+    "step": 76,
+    "reward": 0.3273437649011612,
+    "all_three": 0.028125
+   },
+   {
+    "step": 78,
+    "reward": 0.3341146022081375,
+    "all_three": 0.02890625
+   },
+   {
+    "step": 80,
+    "reward": 0.34114584922790525,
+    "all_three": 0.03125
+   },
+   {
+    "step": 82,
+    "reward": 0.35078126192092896,
+    "all_three": 0.034375
+   },
+   {
+    "step": 84,
+    "reward": 0.364062511920929,
+    "all_three": 0.03515625
+   },
+   {
+    "step": 86,
+    "reward": 0.36276042759418486,
+    "all_three": 0.0375
+   },
+   {
+    "step": 88,
+    "reward": 0.34661459028720853,
+    "all_three": 0.03984375
+   },
+   {
+    "step": 90,
+    "reward": 0.3455729246139526,
+    "all_three": 0.03828125
+   },
+   {
+    "step": 92,
+    "reward": 0.34322917759418486,
+    "all_three": 0.0375
+   },
+   {
+    "step": 94,
+    "reward": 0.33515626192092896,
+    "all_three": 0.0359375
+   },
+   {
+    "step": 96,
+    "reward": 0.3421875089406967,
+    "all_three": 0.0375
+   },
+   {
+    "step": 98,
+    "reward": 0.35807292759418485,
+    "all_three": 0.034375
+   },
+   {
+    "step": 100,
+    "reward": 0.3572916775941849,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 102,
+    "reward": 0.3570312559604645,
+    "all_three": 0.0359375
+   },
+   {
+    "step": 104,
+    "reward": 0.35703125298023225,
+    "all_three": 0.0375
+   },
+   {
+    "step": 106,
+    "reward": 0.3492187589406967,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 108,
+    "reward": 0.3440104216337204,
+    "all_three": 0.03359375
+   },
+   {
+    "step": 110,
+    "reward": 0.3393229186534882,
+    "all_three": 0.034375
+   },
+   {
+    "step": 112,
+    "reward": 0.3390625059604645,
+    "all_three": 0.034375
+   },
+   {
+    "step": 114,
+    "reward": 0.3348958432674408,
+    "all_three": 0.03671875
+   },
+   {
+    "step": 116,
+    "reward": 0.3369791775941849,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 118,
+    "reward": 0.3328125149011612,
+    "all_three": 0.03984375
+   },
+   {
+    "step": 120,
+    "reward": 0.3419271022081375,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 122,
+    "reward": 0.3463541865348816,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 124,
+    "reward": 0.3429687708616257,
+    "all_three": 0.03515625
+   },
+   {
+    "step": 126,
+    "reward": 0.3546875208616257,
+    "all_three": 0.03515625
+   },
+   {
+    "step": 128,
+    "reward": 0.36145834922790526,
+    "all_three": 0.034375
+   },
+   {
+    "step": 130,
+    "reward": 0.35000001788139345,
+    "all_three": 0.03125
+   },
+   {
+    "step": 132,
+    "reward": 0.34843752086162566,
+    "all_three": 0.03046875
+   },
+   {
+    "step": 134,
+    "reward": 0.3505208492279053,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 136,
+    "reward": 0.3510416835546494,
+    "all_three": 0.03515625
+   },
+   {
+    "step": 138,
+    "reward": 0.3494791865348816,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 140,
+    "reward": 0.3533854305744171,
+    "all_three": 0.04375
+   },
+   {
+    "step": 142,
+    "reward": 0.3494791746139526,
+    "all_three": 0.0453125
+   },
+   {
+    "step": 144,
+    "reward": 0.35598958730697633,
+    "all_three": 0.0484375
+   },
+   {
+    "step": 146,
+    "reward": 0.3479166716337204,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 148,
+    "reward": 0.34635416865348817,
+    "all_three": 0.0375
+   },
+   {
+    "step": 150,
+    "reward": 0.35598959028720856,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 152,
+    "reward": 0.3583333432674408,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 154,
+    "reward": 0.3588541835546494,
+    "all_three": 0.04609375
+   },
+   {
+    "step": 156,
+    "reward": 0.3622396022081375,
+    "all_three": 0.0515625
+   },
+   {
+    "step": 158,
+    "reward": 0.3598958522081375,
+    "all_three": 0.0484375
+   },
+   {
+    "step": 160,
+    "reward": 0.3611979305744171,
+    "all_three": 0.0453125
+   },
+   {
+    "step": 162,
+    "reward": 0.36692709624767306,
+    "all_three": 0.0453125
+   },
+   {
+    "step": 164,
+    "reward": 0.36718750894069674,
+    "all_three": 0.03515625
+   },
+   {
+    "step": 166,
+    "reward": 0.3729166716337204,
+    "all_three": 0.0359375
+   },
+   {
+    "step": 168,
+    "reward": 0.3778645932674408,
+    "all_three": 0.0375
+   },
+   {
+    "step": 170,
+    "reward": 0.3807291805744171,
+    "all_three": 0.03984375
+   },
+   {
+    "step": 172,
+    "reward": 0.3783854305744171,
+    "all_three": 0.03515625
+   },
+   {
+    "step": 174,
+    "reward": 0.38098959922790526,
+    "all_three": 0.0421875
+   },
+   {
+    "step": 176,
+    "reward": 0.3794270992279053,
+    "all_three": 0.0421875
+   },
+   {
+    "step": 178,
+    "reward": 0.379687511920929,
+    "all_three": 0.0453125
+   },
+   {
+    "step": 180,
+    "reward": 0.3716145932674408,
+    "all_three": 0.046875
+   },
+   {
+    "step": 182,
+    "reward": 0.3601562589406967,
+    "all_three": 0.046875
+   },
+   {
+    "step": 184,
+    "reward": 0.3473958432674408,
+    "all_three": 0.040625
+   },
+   {
+    "step": 186,
+    "reward": 0.3427083432674408,
+    "all_three": 0.034375
+   },
+   {
+    "step": 188,
+    "reward": 0.3325520932674408,
+    "all_three": 0.02890625
+   },
+   {
+    "step": 190,
+    "reward": 0.33463542759418485,
+    "all_three": 0.025
+   },
+   {
+    "step": 192,
+    "reward": 0.348177096247673,
+    "all_three": 0.0296875
+   },
+   {
+    "step": 194,
+    "reward": 0.35703126192092893,
+    "all_three": 0.03125
+   },
+   {
+    "step": 196,
+    "reward": 0.3492187589406967,
+    "all_three": 0.03046875
+   },
+   {
+    "step": 198,
+    "reward": 0.3625000089406967,
+    "all_three": 0.03984375
+   },
+   {
+    "step": 200,
+    "reward": 0.3617187559604645,
+    "all_three": 0.0390625
+   },
+   {
+    "step": 202,
+    "reward": 0.3575520902872086,
+    "all_three": 0.03828125
+   },
+   {
+    "step": 204,
+    "reward": 0.36770834028720856,
+    "all_three": 0.040625
+   },
+   {
+    "step": 206,
+    "reward": 0.3799479275941849,
+    "all_three": 0.04765625
+   },
+   {
+    "step": 208,
+    "reward": 0.37604168355464934,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 210,
+    "reward": 0.3817708522081375,
+    "all_three": 0.04296875
+   },
+   {
+    "step": 212,
+    "reward": 0.37994793355464934,
+    "all_three": 0.0390625
+   },
+   {
+    "step": 214,
+    "reward": 0.36458335518836976,
+    "all_three": 0.034375
+   },
+   {
+    "step": 216,
+    "reward": 0.36458335518836976,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 218,
+    "reward": 0.36354168355464933,
+    "all_three": 0.03046875
+   },
+   {
+    "step": 220,
+    "reward": 0.3513020992279053,
+    "all_three": 0.02421875
+   },
+   {
+    "step": 222,
+    "reward": 0.36406251788139343,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 224,
+    "reward": 0.37708334624767303,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 226,
+    "reward": 0.3697916746139526,
+    "all_three": 0.03046875
+   },
+   {
+    "step": 228,
+    "reward": 0.3794270932674408,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 230,
+    "reward": 0.3911458432674408,
+    "all_three": 0.040625
+   },
+   {
+    "step": 232,
+    "reward": 0.37942708730697633,
+    "all_three": 0.03515625
+   },
+   {
+    "step": 234,
+    "reward": 0.37604167461395266,
+    "all_three": 0.03515625
+   },
+   {
+    "step": 236,
+    "reward": 0.3846354246139526,
+    "all_three": 0.0359375
+   },
+   {
+    "step": 238,
+    "reward": 0.3791666716337204,
+    "all_three": 0.03828125
+   },
+   {
+    "step": 240,
+    "reward": 0.3638020932674408,
+    "all_three": 0.0328125
+   },
+   {
+    "step": 242,
+    "reward": 0.3674479305744171,
+    "all_three": 0.034375
+   },
+   {
+    "step": 244,
+    "reward": 0.3557291775941849,
+    "all_three": 0.0359375
+   },
+   {
+    "step": 246,
+    "reward": 0.3479166805744171,
+    "all_three": 0.03203125
+   },
+   {
+    "step": 248,
+    "reward": 0.341145846247673,
+    "all_three": 0.028125
+   },
+   {
+    "step": 250,
+    "reward": 0.3565104305744171,
+    "all_three": 0.03125
+   },
+   {
+    "step": 252,
+    "reward": 0.3510416865348816,
+    "all_three": 0.02890625
+   },
+   {
+    "step": 254,
+    "reward": 0.34869793653488157,
+    "all_three": 0.0296875
+   },
+   {
+    "step": 256,
+    "reward": 0.3541666865348816,
+    "all_three": 0.034375
+   },
+   {
+    "step": 258,
+    "reward": 0.36197919547557833,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 260,
+    "reward": 0.36406252682209017,
+    "all_three": 0.04609375
+   },
+   {
+    "step": 262,
+    "reward": 0.3664062708616257,
+    "all_three": 0.046875
+   },
+   {
+    "step": 264,
+    "reward": 0.3794271022081375,
+    "all_three": 0.0484375
+   },
+   {
+    "step": 266,
+    "reward": 0.3768229365348816,
+    "all_three": 0.046875
+   },
+   {
+    "step": 268,
+    "reward": 0.371614596247673,
+    "all_three": 0.04375
+   },
+   {
+    "step": 270,
+    "reward": 0.367708346247673,
+    "all_three": 0.0390625
+   },
+   {
+    "step": 272,
+    "reward": 0.37500001192092897,
+    "all_three": 0.0421875
+   },
+   {
+    "step": 274,
+    "reward": 0.3765625149011612,
+    "all_three": 0.04453125
+   },
+   {
+    "step": 276,
+    "reward": 0.3557291805744171,
+    "all_three": 0.0421875
+   },
+   {
+    "step": 278,
+    "reward": 0.3661458492279053,
+    "all_three": 0.03984375
+   },
+   {
+    "step": 280,
+    "reward": 0.3643229305744171,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 282,
+    "reward": 0.364062511920929,
+    "all_three": 0.040625
+   },
+   {
+    "step": 284,
+    "reward": 0.35937500894069674,
+    "all_three": 0.03984375
+   },
+   {
+    "step": 286,
+    "reward": 0.3815104246139526,
+    "all_three": 0.04140625
+   },
+   {
+    "step": 288,
+    "reward": 0.3776041716337204,
+    "all_three": 0.04765625
+   },
+   {
+    "step": 290,
+    "reward": 0.3843750059604645,
+    "all_three": 0.05234375
+   },
+   {
+    "step": 292,
+    "reward": 0.380208346247673,
+    "all_three": 0.0515625
+   },
+   {
+    "step": 294,
+    "reward": 0.3804687649011612,
+    "all_three": 0.04765625
+   },
+   {
+    "step": 296,
+    "reward": 0.37317709624767303,
+    "all_three": 0.04765625
+   },
+   {
+    "step": 298,
+    "reward": 0.3799479305744171,
+    "all_three": 0.04921875
+   }
+  ],
+  "minutes": 60.49783359766006,
+  "steps": 300,
+  "first": {
+   "reward": 0.21562500298023224,
+   "all_three": 0.00859375,
+   "finished": 0.990625,
+   "length": 140.396875,
+   "kl": 0.0076699446071870625
+  },
+  "last": {
+   "reward": 0.38515626788139345,
+   "all_three": 0.0484375,
+   "finished": 0.99296875,
+   "length": 148.04375,
+   "kl": 0.03444012328982353
+  },
+  "same": 0.011666666666666667,
+  "groups": [
+   {
+    "step": 0,
+    "words": [
+     "falls",
+     "runs",
+     "prize"
+    ],
+    "stories": [
+     {
+      "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in her garden. One day, her neighbor, Lily, got missing her favorite toy. She looked everywhere but couldn't find it.\nLily's mother was very sad and had to return home.Lily's mother noticed that Lily was upset and asked her what was wrong. Lily told her about her lost toy.\nHer mother hugged her and hugged her tight. Lily realized that it's always good to keep the toy safe from now on. She realized that being careful and taking things any yummy activities are good.\nFrom that day on, Lily made sure to keep her promise to her neighbor for taking good care of her toys so that she wouldn't lose them again.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.0833333358168602
+     },
+     {
+      "text": "It was a sunny day and Bob was practicing as the bright sunlight around his house. He was wearing a red shirt and likes to hug. Bob loved to make his mirror happy and his hands sparkle. He ran outside and put his feet on the grass. The sun was shining on him and his face was their biggest treat!\nAs Bob played with his toys, he ran around in circles and danced his favourite teddy bear. He was so happy to do all that evenumbled when he realized his caners would be the best at first. He had made a beautiful prize he'd wear whenever he felt like smiling.\nBob stayed hidden and listened while his mom watched him play.\nBob was happy to show his crazy toys and always ran around his house with them. He felt like among his colours, and he thought that it would be great to finish his act re completely it eye.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.25
+     },
+     {
+      "text": "Once upon a time there was a sailor. He wanted to go on an adventure. He sailed to a big castle. On the way he saw lots of police and bright waves. He liked everyone was having lots of fun. Then, he saw a calendar. It was a bright red bright blue color on the beach. TheFree thought it was very fun, so he sailed around the king and drove fast. He saw a smallchie and wanted to ride. He was so excited! Everyone stopped to get dressed. The jog cat was so happy. He waved to all of the bato and the season played with his friends. But as the sun went down, they stopped and there was one of the area inside. Then, the cow said it was time to go home. He waved goodbye to the h zoomed and waved as he crossed the castle, just to sleep.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.0833333358168602
+     },
+     {
+      "text": "Sam was very weak. His shirt was always broken. His mommy told him to sit down and sing, \"Sam, it will keep you healthy.\" Sam was so happy and proud of himself. He sang louder with tears of his eyes and hugged his mommy. Suddenly, he realised why it was hard to do so. Then, something amazing happened - his shirt started toSpot. He louder and louder and it mountain stoppedH shelf. Sam ran to the another store and brought out a beautiful one that was just in the Marrest. He was so proud and thanked his mommy for helping him. Then he said goodbye and ran home. He had a beautiful win his dream to tell it all about his day.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.0833333358168602
+     },
+     {
+      "text": "One day, ahat happened. A wealthy lady who was cooking. She grabbed a big bottle of dangers and told everyone to stay quiet. The themselves didn't listen, but the lady just kept coming back to her kitchen.\nSuddenly, the lady tripped and she fell down. She hurt herself badly, her furry friend, and it was cutting! She had to buy her crystal back to the ladybank.\nThe lady felt bad for what she did. Then the lady had an idea. She picked up some pieces of powder and throw them at the paper. She then helped the lady chew a piece of white destroyedon.\nIn the end, the ladybank was safe and safe. She smiled and thanked the lady for being so kind and kind.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.0833333358168602
+     },
+     {
+      "text": "Once upon a time, there was a little girl named Sue. She was very tired and needed to sit down. Mom and computer had been broken and Sue was worried. She thought she'd asked for an answer.\nMom said, \"It is okay, Sue.\" She gave Sue a cheerful heart to her head. She showed her a slide. Sue was so happy and felt clean. She jumped up and down and down.\nSue made a prize for her friends. Everyone was so happy and clapped for her. Sue smiled and felt proud. She thought Sam was the best at the toy.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.25
+     },
+     {
+      "text": "Once upon a time, there was a big dog named Max. Max was a strong dog and loved to play all day. One day, Max found a big symbol on the ground. He wanted to show it to his friends. He jumped up and started to slide down with his friends. Everyone was very happy. Max had a deg biggest heart knowing that Max had to keep.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.0833333358168602
+     },
+     {
+      "text": "Once upon a time, there was a clever dog named Max. Max was very clever and loved to run and play in the park. One day, Max saw a shiny toy on the ground. Max picked up the toy and started toSue.\nMax andSue laughed and played with the toy quickly. They ran around the park and were very happy. Max was careful not to scare them away too fast.\nAfter the game, Max and Sue became good friends. They played together and had lots of fun. Max was a clever dog and a hero! The toy went away, and Max and Sue were so proud of themselves. They had a hero and a very fun friendship.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.0833333358168602
+     }
+    ]
+   },
+   {
+    "step": 100,
+    "words": [
+     "gently",
+     "painting",
+     "pool"
+    ],
+    "stories": [
+     {
+      "text": "Once upon a time, there was a little girl called Nation. Nation loved them very much.\nOne day, Nation decided to go to a restaurant for a swim. On her swim, she smiled and snuggled into the pool. When she Gironlive stepped outside, gooking around the pool, she noticed a skeleton bezzy eyes widened.\nGeorge pulled out a funny of silly mice and started laughing. He laughed at her and asked her if she wanted more. N return was both gged everyone around for an even more race. She waved her bravely legs response and tried to bake some cookies.\nJust then, herually watched from the restaurant first. Fishes and stirered some new chocolate, baking cookies by baking cookies, and mice. They were so sweet and delicious! Nation family was happy, together she enjoyed such a tasty and pink,\" and that day ended her useoring mood cookies once more.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": -0.0833333432674408
+     },
+     {
+      "text": "Once upon a time, there was a fish who swam in the pool. The fish was feeling excited because it was swimming. Suddenly, the fish laid down and realized it was a sharp shell. It laughed, and threw some more fish for the fish. The fish felt ashamed but wanted to know more about the sharp shells. So, the fish carefully scooped the bottom back into the pool. Little by little, the fish and its thie gently poured some rummies onto the shore to keep painting. The fish smiled and picked up some d favourite rocks for them. Then, it curled up in the water until iteled. Suddenly, the fish felt ok and gentle in the deep blue water. It glowed very closely until it was no bananas cloud. The fish was free and happy, it had found something special!",
+      "reward": 1.0,
+      "used": 3,
+      "push": 0.5833333134651184
+     },
+     {
+      "text": "Once upon a time, there was a little girl. She was very rare in her wreck. Her hair was so cool and special.\nOne day, she heard a lip ringing voice. It was a beautiful sound. She looked around and saw a bird up at her. The bird asked the little girl what it was and the little girl said it was a special party.\nThe party was filled with dragons and set off to work. They set up a applull and then put on some of its dances.\nThe little girl was so impressed that she accidentally wa shook her head. But suddenly, all of a sudden, suddenly the dragon started to move.\nThe little girl clapped her hands. \"Wow!\" said the dragon in circles and sang louder.\n\"That was so cool!\" exclaimed the little girl with a smile. She was so excited the amazing marriage in the ear.\nThe little girl's father thought it was beautiful and the bee told her that the little girl could stay on the forever and not be so happy being answered with the changing in her heart.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.4166666865348816
+     },
+     {
+      "text": "Once upon a time, there was a little boy named Timmy. Timmy loved to play with his toys and watch the bubbles quack- cawaretels. One day, Timmy's mom told him they were going to a new pool in the park. Timmy was frightened because he had never been so close to his mom.\nWhen they got to the pool, Timmy's mom called the offic dragons. The dragons were charming and had big ears. Timmy felt grateful for the fun he had and helped keep his mom in the fire for getting up.\nWhen they got back home, Timmy played in the pool and used the invitanged scissors to his stitch. It was a great big pool and has a lot of colourful hands. Timmy was so happy that he thanked his mom for helping him to eat his new puddles. They were both happy and tired, and Timmy was grateful for his mom's help.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": -0.0833333432674408
+     },
+     {
+      "text": "One day, a boy and his dad decided to go to the pool. The boy was frightened and smiled. He had never painted right on the pool before.\nHe swam around the pool, trying to reach the finish line and see if the big boy could make it. He was amazed and warned the bossy boy not to swim in the pool. He was laughed.\nThe bossy boy soon walked over to the big pool. He reached out, blinking to the door and even salt lights. But as soon as he touched it, the voice stepped in front of him, none pushed him.\nThe boy was shook, too scared. He could see people in the pool looking around him. He gently shouted and followed the voice until eventually the voice was gone.\nThe boy was finally seen at the other side of the pool. He waved his hands, and he armsed to the other paddles for him. They all laughed together. The boy had had found the test, and he was brave enough.",
+      "reward": 0.6666666666666666,
+      "used": 2,
+      "push": 0.25
+     },
+     {
+      "text": "Once upon a time, there was a boy named Sam. Sam was very shy and did not like to paint. He wanted to find something beautiful.\nOne day, Sam saw a bridge. He decided to build it and put the cross. The bridge soon started to move. It worked!\nSam was very happy. He loved thewow. He painted the bridge on a big bag with lots of green. He drew some funny pictures and decorations.\nAfter some time, Sam was tired from trying to be quiet. He sat with the relaxing shore and started to look away.\nBut when he opened the door, he saw that the bridge was gone and Sam had cake. He knew he was going to have Christmas for it!",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.4166666865348816
+     },
+     {
+      "text": "Once, there was a little boy. He liked to paint on the pool. One day, he was feeling very clumsy. He soon arrived at a practress from the school. Chlorately, every day he chose to paint the pool. He loved the start of the gone away.\nAll the kids came running to the pool. There were a pipe, and they both wanted to paint the pool. It was a regular and healthy lunch. They hit it into a bucket and started to play. It was a big mess!\nBut then them got a bit closer. He was a muscles of water. The swimming pool was bit sliping and the water was too slippery, so he had to dly grabbed a slice of the swimming pool. He started to panic.\nEveryone was so happy, and cheered the pool felt very happy. Chloe and the fish splashed around in the pool and enjoyed the warmth of the delicious paint.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": -0.0833333432674408
+     },
+     {
+      "text": "One day, a boy and his mommy were sitting on the apple beside a pool. The boy gasped with surprise andhinened his fingers. His mommy nodded and said \"B starts, let's paint on the pool\". He carefully went to the side and carefully picked up his toy surface. He started to mix the parts on the hot water.\n\"ground is so beautiful!\" The boy giggled. He clapped his hands and went to paint. HeVeryhins and mixed the leaves with the red paint. He was having so much fun!\nMommy smiled and watched out the hose. \"Wow, you made lots of water!\" she said.\nThe boy was amazed. \"We are so fine painting on the pool!\" and his mommy shouted. They watched the sunshine on the pool smiles. When the water was done, Mommy waved goodbye.\nThe boy clapped his hands in joy. \"Thank you, mommy!\" he said. Then he went back to painting.",
+      "reward": 0.6666666666666666,
+      "used": 2,
+      "push": 0.25
+     }
+    ]
+   },
+   {
+    "step": 200,
+    "words": [
+     "barked",
+     "forgot",
+     "face"
+    ],
+    "stories": [
+     {
+      "text": "Once upon a time, there was a man. He had a big hat that he loved very much. One day, he went to the store to buy a big cookie. He waved at the store man and looked inside.\nSuddenly, the store started toheart and made a big mistake. The storekeeper tried to soak the bed, and he quickly fell. The man was sad because he couldn't eat the nice cookie.\nThe man and the store owner went home and were sad again. He never saw a tight and endman again.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.1666666716337204
+     },
+     {
+      "text": "Once there was a mighty dog that liked to play. He would run all day long every day but he was really brave when he was out playing. One day he heard a mouse running up his street. He stopped the cat and said, \"Hi, there seemed like that cats there is too.\" The dog didn't want to make him feel stronger, so he reliablely crept closer. He wanted to act like a snake was missing. Slowly, the dog blinked again. Instead of crawling along the bad guy was looking through the woods and found a little boy! The dog wanted to invite the brave dog to join him. Then, the dog ran away, searching for the brave dog. After a while, the little boy no longer had to arrived. He pet the dog barked and raced, trying to catch them. It was the shut mouse byithering it. The brave dog was relieved. He had made it transformed by Benny. He was even more faced that day than the brave dog and his spin had Max!",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.1666666716337204
+     },
+     {
+      "text": "Once upon a time, there was a famous parrot. He was big and healthy and made of blue eyes. He loved to zoom around and feel the wind on his face. He liked to eat characters, sleep on a big test. He would hop to take a nap.\nSuddenly, the parrot tripped on a big rock and broke. He was sad because he couldn't make his breath anymore. He searched and searched, but the test was nowhere to be found.\nThe parrot found a small bird and wanted to help. He pushed the bird out of the rock, and the bird came back with its wing. The bird was so scared that it almost lost! He realized that he didn't need help. He thanked the bird and shared his own toy with the bird. The parrot was so happy that he forgot about his lazy hurt. From that day on, they danced together every day, and they were the best of friends.",
+      "reward": 0.6666666666666666,
+      "used": 2,
+      "push": 0.5
+     },
+     {
+      "text": "Once upon a time, there was a silly cat named Spot. Spot liked to play all day. One day, Spot was very tired. He went to sleep and did not remember any fun. He could not find a place to rest or feel other fun.\nSpot saw a little girl named Lily. She was sad. Spot wanted to help her feel better. He looked at the cat on his fur. He looked at her and said, \"I can help you.\" Spot got a umbrella and helped Lily find a soft toy. Tim was so happy.\nkeeper put the toy in her mouth. The friends learned that she needed to be careful when she went to sleep. They all cuddled together and went to sleep. Spot had a new friend, and everyone loved to see him.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.1666666716337204
+     },
+     {
+      "text": "Once upon a time there was a bunny named Max. He was ready to try and play in the forest until one day he got too close. He found a funny film by a machine. He wanted to talk to it. So he tried to reverse the film, but his nose was still in trouble.\nMax wanted the cushion to know what he was looking for. He carefully confusationed the film into little pieces of paper. The screen seemed to yend him with excitement. Suddenly, the screen stopped working! He wanted it so much, but he was sure it was steal in firstucts.\nMax was starting to feel cold, so he just wanted to chew it. He then slowly slowly teased the Paul and enjoyed the noise. Max was grateful and smiled a little boy in pain. He was glad he could sort his own film with the film.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.1666666716337204
+     },
+     {
+      "text": "Once upon a time, there was a little dog named Spot. Spot loved to jump and play all day. One day, Spot went to the park to play! While he was running, he saw a game near a pond. He wanted to play it, but it was too far away. Spot felt hungry and didn't want to cookies anymore.\nBut then, Spot saw a boy named Bob. Bob had a dog named Max. Bob was playing in the park again. Spot decided to play too. Spot was scared and ran away. In the end, Spot was safe and sound.\nSpot learned that it's always good to buzz, even if it looks scary. He also realized that sharing and being kind to others sometimes, no matter how far. The moral of the story is that everyone can lead to a big tank to a safe place, and they can't end up anymore.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.1666666716337204
+     },
+     {
+      "text": "Once upon a time, there was a charming dog named Max. Max jured wiggled around the yard and had lots of fun things to do. One day, while Max was playing, he tripped over his rush of furry ball. The other dogs pushed Max up to take him, but the other snacks were already done. Max wanted the puppy to go play alone.\nMax's owner saw the puppy and wanted to help. She gave Max a big hug and told him, \"Don't worry, Max. We can play and have fun again.\" Max wagged his tail happily and hopped back up to playing with his owner. They had a lot of fun together and Max was no longer deaf.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.1666666716337204
+     },
+     {
+      "text": "Once upon a time, there was a gentle barn. It was surrounded by animals and trees. Every day, a littleittet hat fronted it was allowed to marry. The barn was a big, brave animal, like bugs and even had two small, sighed with moments.\nOne day, a voice came out of the barn. It said: \"Hello there! I am here to hum for you to be my friend.\" It said \" branchesase to me!\".\nThe askingtime saw the little bag. The waved its trunk. Curn who had noticed anMama inside loading a basket, \"The sunny barn is filled with delicious treats!\"\nThe kind, gentleiz was so happy to hear the little voice's marribric's beautiful face. The Mama said \"Welcome alright\" to the little creature and they both smiled.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.1666666716337204
+     }
+    ]
+   },
+   {
+    "step": 290,
+    "words": [
+     "cannot",
+     "leaves",
+     "sitting"
+    ],
+    "stories": [
+     {
+      "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in her backyard with her toys. One day, she saw a squirrel sitting on a branch. The squirrel looked like so much fun with its red paw that Lily wanted to catch it.\nBut then, Lily's mom picked up a ripe apple. She throwed it to her guitar, but it suddenly covered in broke pieces. Lily felt very sad about what her blue surface was.\nFrom that day on, Lily and the squirrel became friends. They played together in the backyard, and Lily was sad. She missed exploring and helping others when she played. And every time she saw a fish on the ashamedness, she had many fun things to make them happy again.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.0833333432674408
+     },
+     {
+      "text": "Once upon a time, there was a graceful pigeon named Tim. He loved to draw and bounce all day. Tim would sit under a big tree, and admire his garden. He would sit under the tree and watch the ground next to his saw, like he could balance from tree to branch.\nOne day, Tim found a long, juicy less big tree. In the tree, there was a tasty tree. Tim climbed up very tall, and he's sunflower was ready to highest flew! from the tree did, Tim could see his dove tree under a tree. They flew up high, and they could see him. Tim was so happy with his new tree flying.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.25
+     },
+     {
+      "text": "Once upon a time, there was a playful cat named On its path. One day, the cat ran and said, \"gging berries, berries!\"\nThe cat looked for food in the grass. It looked around and saw a little girl sitting on the path. She had an impressive stick.\n\"Hi, Lily! What are you doing with this stick. It's taller,\" the cat said.\nThe cat meowed and said, \"I lost some berries. It's a rare berry.\"\nLily wanted the camera to help the cat find something special. So, the cat pitched up the slide and threw it to them. The bird started to eat the way home.\nThe cat was very happy to have found a rare berry. They sat down and talked. The cat knew that even an expensive berries needed to be comforted.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.0833333432674408
+     },
+     {
+      "text": "John had a plan. It was a red field, so he was very thoughtful he had a bucket of leaves and a big, green grass in the middle. He loved birds singing in the sun.\nOne day he decided to leave so that no one could see him. She packed her hand up the tree and set up a box. She wrapped it into a box and sat down in it. Then she went over to a friendly stop.\nThe box was slowly appearing. John looked at the box and stared out. He couldn't find his way inside. He asked her again, but she just kept looking at the box.\nAfter a long day, John finally reached the box. Inside it was a beautiful blue doll! John was so excited. He smiled, and hugged the doll bear. John proudly ran to the box and the dollThe girl chased him. They talked and laughed as they played.\nAll the birds flew around for a long time. Then John got tired and went back home to his family. He put the doll back in its hole and where he found it.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.0833333432674408
+     },
+     {
+      "text": "Once upon a time, there was a little girl named Lily. She had a big backyard with lots of leaves. One day, she started to climb out of the backyard to find some leaves. She felt very thirsty and sat down under the leaves.\nSuddenly, she saw a butterfly witherry colors. Lily became impatient and wanted to catch the butterfly. She started to walk towards the butterfly, but it flew away.\nSuddenly, Lily's tummy started to tremble. She looked down and saw a big brown built. She wondered what was there. It was shaking a hard way and didn't have a bug inside!\nLily decided to help the butterfly and used her big fingers to feed it. The butterfly flew away, and Lily was very happy. She thanked the butterfly for its compassionateield and helped it find his pond too.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.0833333432674408
+     },
+     {
+      "text": "There was a nosy bunny living in the patch of grass. Everywhere he went he laughed and the grass came out of his wake. He was even very hurrying away from the meadow, but he wanted to try again.\nSo the other animals and bugs came to sit on a soft counter tree arm. He spun and did, but nothing happened. His friends blinked in surprise, but they couldn't come back.\nThe nosy bunny wanted to play the grass, so he found a patch of leaves. He found some neither leaves and he decided to break them. The garden was a place full of fresh leaves, and the sack felt so ourselves were no longer.\nThe nosy bunny wanted to explore the meadow so he could find more things to explore. He found bugs, busy leaves and leaves to find but there was still seeds he'd never seen.\nThe nosy frog had a great adventure that day.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.0833333432674408
+     },
+     {
+      "text": "Once upon a time there was a little girl named Lucy. One day she was sat in her bedroom and waited until the leaves started to rot. Lucy felt a bit scared so she ran to hide. She shook her head and walked slowly into her bedroom.\n\"Wooow me!\" said Lucy. She looked up and saw that the leaves were rothing against the leaves. She loved almost as the leaves got gathering home. She kept living in her bedroom, feeling happy and safe when she was now alright.",
+      "reward": 0.3333333333333333,
+      "used": 1,
+      "push": 0.0833333432674408
+     },
+     {
+      "text": "Once upon a time there was a strong cat. He liked to neck and bounce around in the air. One day, he spotted a big tree. It was too heavy but he wanted to play with it.\nSo he looked around and found something small to lift. He hopped over and saw a small crack. He recognized the crack and was curious to find out what it said. He flew over to the crack to find out what had fallen from the tree.\nHe was still curious and he asked his friends what it could turn into the crack. Their friends opened their mouth and let out a special fire. They all followed listened. Now, every time Lily and his friends come outside and see the crack. He feels so proud of his work.\nThe strong cat flew a few more times, eventually, he had arrived. Her friends were happy and thanked it for being kind. The cat was proud to have made a new friend.",
+      "reward": 0.0,
+      "used": 0,
+      "push": -0.25
+     }
+    ]
+   }
+  ]
+ },
+ "ft_example": {
+  "words": [
+   "climb",
+   "pond",
+   "happy"
+  ],
+  "story": "Once there was a girl and her name was Daisy. Daisy wanted to reach the pond. She came to a hill and saw the pond."
+ },
+ "show_index": 0,
+ "text": {
+  "ft_story_say": "It helped, but less than we hoped: words used went from 10% to 20%, and all three only 0.7% of the time. Stage 2 did teach the form: nearly every story now starts like a real story and ends by itself. Here is its story for the first word set of the test:",
+  "pr_caption": "While practicing, at temperature 1.0, averaged over 10 steps. Each step is 128 stories. 300 steps took 60 minutes.",
+  "pr_say": "Practice more than doubled how often it uses the asked words, from 20% to 44%, and all three went from 0.7% to 8.0%. For word sets taken from real test stories, which fit together better, all three went from 3.7% to 16.3%. But look at how it did it. It says an asked word a little more often than before: an asked word that it used appeared 2.8 times per story after stage 2 and 3.2 times after stage 3, and sometimes far more: \u201cThe desk had many desks and many desks.\u201d The score only checks that a word is there, so this is a small case of reward hacking. Without the leash it was a big one: see the tests. A better score would also check that the story makes sense, and big models get that from a reward model trained on people\u2019s choices. The test loss on plain stories rose a little, from 2.19 to 2.22: it got better at the task and a bit worse at ordinary stories.",
+  "pos_caption": "Averaged over 9 neighbouring positions. At position 100, the loss was 1.91 for our model, 3.23 for the short run with attention and 4.06 for the short run without it.",
+  "good_list": "<li>Its sentences are nearly always real English, with full stops, quotes and commas in the right places.</li><li>It knows how these stories go: someone wants something, there is a problem, and it ends. 99.7% of its stories end by themselves.</li><li>It keeps a name going: if the girl is Lily in the first line, she is usually still Lily later.</li><li>After stage 3 it uses 44% of the asked words, and all three in 8% of stories for random word sets.</li>",
+  "bad_list": "<li>Things happen without a reason, and people change: a little girl \u201cbecame an adorable dress\u201d, and a girl named Caren is suddenly called \u201che\u201d.</li><li>It repeats the asked word too often, a side effect of the practice score. 2% of its stories repeat a whole sentence.</li><li>It forgets hard words. A set like \u201cwearing, harmless, reward\u201d is too much for it.</li><li>It cannot follow anything but \u201cWords:\u201d. Ask it a question and it just writes a story.</li>"
+ },
+ "why_text": {
+  "attention": "The same model with attention taken out, trained the same way, ended at a test loss of 3.82 against 3.03. It was faster (3 minutes against 7), but it cannot link a word to anything before it.",
+  "context": "All scores are on the same tokens: the 33rd to the 256th of each piece of test text. In a short run, a copy that can only see the last 32 tokens did better than ours: 2.82 against 3.00. Early in training, a model learns from the words just before first. But the finished model does use words further back: when we let it see only the last 32 tokens, its loss on the same tokens rose from 1.93 to 2.08. A first try of this test gave the short copy 8 times more steps, so we threw that result away.",
+  "size": "With the same 5.4 million tokens, the small model reached 3.45 in 4 minutes, ours 3.03 in 7, and the big one 2.88 in 18. Bigger was better but slower. Ours was the biggest that trained 4 times through the stories in about an hour.",
+  "lr": "0.0003 reached 3.57, 0.001 reached 3.03, and 0.003 reached 2.72, in the same short run. So our 0.001 was not the best here. We ran this test after the real training, and we did not train again with 0.003. Big steps often win in short runs and can cause trouble in long ones, so we do not know if it would have won over 4 times through the stories.",
+  "sft": "Once through at 0.0003: asked words used 15%, all three 0.3%, test loss 2.03. 3 times at 0.0005: 20%, 0.7%, and test loss 2.19. More training helped with the words, but the rising test loss shows it began to learn its stories by heart.",
+  "leash": "Three runs of 100 practice steps from the same start. With the leash, words used went to 40%. Without it, they went to 85%, and all three to 62%. That looks like a win, but read the stories: \u201cHe painted eyes and painted through stars. Then he painted broke his belt tight smoothly.\u201d The test loss on plain stories jumped from 2.22 to 2.51. It learned to stuff the words in and forgot how to write. That is reward hacking, and the leash is what stops it. With the leash and 4 times bigger steps: words used 43%, test loss 2.30."
+ },
+ "why_eval": {
+  "practice-100": {
+   "test_loss": 2.2186505611977276,
+   "all_three": 0.07,
+   "words_used": 0.3977777777777778,
+   "repeats": 0.013333333333333334,
+   "mentions": 3.17877094972067,
+   "finished": 0.9966666666666667,
+   "log": {
+    "reward": 0.35859376192092896,
+    "kl": 0.028602201119065286
+   }
+  },
+  "no-leash": {
+   "test_loss": 2.509158247308222,
+   "all_three": 0.6166666666666667,
+   "words_used": 0.8488888888888889,
+   "repeats": 0.07666666666666666,
+   "mentions": 10.096858638743456,
+   "finished": 1.0,
+   "log": {
+    "reward": 0.774218761920929,
+    "kl": 0.934267920255661
+   }
+  },
+  "big-steps": {
+   "test_loss": 2.301778083057802,
+   "all_three": 0.09,
+   "words_used": 0.43444444444444447,
+   "repeats": 0.02666666666666667,
+   "mentions": 3.112531969309463,
+   "finished": 1.0,
+   "log": {
+    "reward": 0.37291668355464935,
+    "kl": 0.12105048224329948
+   }
+  },
+  "sft-1x": {
+   "test_loss": 2.03008445288355,
+   "all_three": 0.0033333333333333335,
+   "words_used": 0.14777777777777779,
+   "repeats": 0.023333333333333334,
+   "mentions": 2.2406015037593985,
+   "finished": 0.98
+  }
+ },
+ "context_test": {
+  "base": 3.002285897593487,
+  "fair": 2.817902572394988,
+  "final": 1.926496264868949,
+  "final32": 2.0810795469752232,
+  "minutes": 9.10711311896642
+ }
+}

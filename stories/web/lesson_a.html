@@ -1,0 +1,157 @@
+<header class="band night"><div class="in hero">
+<div class="ha">
+<h1>How a story-writing AI learns</h1>
+<p class="lede">This is a small AI that learned to write children’s stories. It has {{size}} numbers inside, and it learned everything it knows from {{train}} short stories. Give it three words, and it writes a story with them.</p>
+</div>
+<div class="hb">
+<div class="words"><label>Word 1<input id="w1" type="text" autocomplete="off" autocapitalize="off"></label><label>Word 2<input id="w2" type="text" autocomplete="off" autocapitalize="off"></label><label>Word 3<input id="w3" type="text" autocomplete="off" autocapitalize="off"></label></div>
+<div class="row"><button type="button" class="solid" id="go">Write a story</button><button type="button" id="dice">New words</button>
+<label>Surprise<select id="temp"><option value="0.5">Low (0.5)</option><option value="0.8" selected>Medium (0.8)</option><option value="1">High (1.0)</option></select></label></div>
+<div class="row" role="group" aria-label="Which model"><button type="button" data-stage="0" aria-pressed="false">Before training</button><button type="button" data-stage="1" aria-pressed="false">Stage 1</button><button type="button" data-stage="2" aria-pressed="false">Stage 2</button><button type="button" data-stage="3" aria-pressed="true">Stage 3</button></div>
+<p class="small" style="margin-top:14px">It knows about {{nwords}} words well enough to ask for. Rare words may not work. The model runs on your device, so the first story can take a few seconds to start.</p>
+<div class="book" id="book" aria-live="polite">Press “Write a story”.</div>
+<p class="small" id="say" style="margin-top:10px"></p>
+</div>
+<div class="hc"><p>It is a tiny cousin of ChatGPT and Claude. It works the same way: it writes <b>one small piece of text at a time</b>, always guessing what comes next. This page shows how it learned to do that, from zero. Every new word is explained the first time it appears.</p>
+<p><b>No magic numbers.</b> Every number here is one of four kinds. <span class="k c">Counted</span> follows from the shape of the model or the data. <span class="k m">Measured</span> is what we got when we ran it. <span class="k p">Our choice</span> could have been different, so we say why we picked it. <span class="k s">From a source</span> comes from someone else’s work, with a link.</p>
+<p class="small">How good is it? It writes simple stories that mostly make sense, in the style of its training stories. After its last stage it used all three asked words in {{s3_all3}} of stories for new word sets, up from {{s2_all3}} before that stage. It still mixes up names, forgets things and says odd things. You will see real examples of all of that below.</p>
+</div>
+</div></header>
+<nav aria-label="Sections"><div>
+<a href="#model">Next token</a><a href="#tokens">Tokens</a><a href="#vectors">Numbers</a><a href="#attention">Attention</a><a href="#layers">Layers</a><a href="#count">Why {{size_short}}</a><a href="#chances">Chances</a><a href="#loss">Loss</a><a href="#math">All the math</a><a href="#data">The data</a><a href="#stage1">Stage 1</a><a href="#stage2">Stage 2</a><a href="#stage3">Stage 3</a><a href="#good">How good</a><a href="#tests">Tests</a><a href="#files">Model files</a><a href="#big">Big AIs</a><a href="#numbers">All the numbers</a><a href="#words">All the words</a>
+</div></nav>
+<main>
+<section class="band" id="model"><div class="in two"><div>
+<h2>A model that only guesses the next piece</h2>
+<p>Your phone keyboard suggests the next word while you type. Type “Happy birthday to”, and it suggests “you”. It does not understand birthdays. It has just seen those words together very often.</p>
+<p>Our story writer does the same thing, but much better. It reads the text so far and gives a chance to every piece of text that could come next. Then it picks one, adds it to the end, and does it again. And again. A story of 200 words is about {{tokens_per_story}} guesses in a row.</p>
+<p>That is the whole trick. Nobody wrote rules like “a story starts with Once upon a time” or “after ‘she’ comes a verb”. The model found all of that by itself, from examples.</p>
+<h3>What is new here, after tic-tac-toe and chess?</h3>
+<p>The game AIs looked at a board and picked a move. The board was always the same size. A story is different: it gets longer with every step, and a word near the end can depend on a word near the start. “Lily found a puppy. … Lily took <b>it</b> home.” To know what “it” is, you have to look back.</p>
+<p>So this model has a new part, called <b>attention</b>. It lets every word look back at all the words before it and pick out the ones that matter. Attention is the main idea behind ChatGPT, Claude and every other big language model. You will see it working below.</p>
+</div><div>
+<dl>
+<div><dt>Language model</dt><dd>A model that gives a chance to every possible next piece of text. ChatGPT and Claude are very large language models.</dd></div>
+<div><dt>Next-token prediction</dt><dd>The one job a language model is trained on: guess what comes next.</dd></div>
+<div><dt>Generation</dt><dd>Writing text by guessing the next piece, adding it, and guessing again.</dd></div>
+<div><dt>Autoregressive</dt><dd>Each new guess uses the guesses before it. The model feeds its own writing back into itself.</dd></div>
+<div><dt>Parameters</dt><dd>The numbers inside a model that training can change. This one has {{size}}.</dd></div>
+</dl>
+<figure><svg viewBox="0 0 600 250" role="img" aria-label="The loop: text goes in, chances come out, one piece is picked and added to the text"><rect x="10" y="20" width="250" height="70" rx="14" fill="var(--tint)" stroke="var(--line)" stroke-width="2"/><text x="26" y="50">Once upon a time, there</text><text x="26" y="74" style="fill:var(--soft)">the text so far</text>
+<rect x="340" y="20" width="250" height="70" rx="14" fill="var(--dark)"/><text x="360" y="50" style="fill:#fff">the model</text><text x="360" y="74" style="fill:#d9d5ff">{{size}} numbers</text>
+<line x1="262" y1="55" x2="336" y2="55" stroke="currentColor" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="340" y="140" width="250" height="90" rx="14" fill="var(--tint)" stroke="var(--line)" stroke-width="2"/><text x="360" y="166">“ was” 93%</text><text x="360" y="188">“ lived” 3%</text><text x="360" y="210">“ were” 1% …</text>
+<line x1="465" y1="92" x2="465" y2="136" stroke="currentColor" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="10" y="150" width="250" height="70" rx="14" fill="var(--sun)"/><text x="26" y="180" style="fill:#1d1a4a">pick one: “ was”</text><text x="26" y="204" style="fill:#1d1a4a">add it to the end</text>
+<line x1="336" y1="185" x2="264" y2="185" stroke="currentColor" stroke-width="3" marker-end="url(#ar)"/><line x1="135" y1="148" x2="135" y2="94" stroke="currentColor" stroke-width="3" marker-end="url(#ar)"/></svg>
+<figcaption>The loop that writes a story. The chances in the picture are made up for the drawing. Below you can see the real ones.</figcaption></figure>
+</div></div></section>
+
+<section class="band tint" id="tokens"><div class="in two"><div>
+<h2>Text becomes tokens</h2>
+<p>A model can only do sums, so text has to become numbers first. We could give each letter a number. But then a story would be a very long list, and the model would have to learn how to spell before it could learn anything else.</p>
+<p>We could give each whole word a number. But there are too many words, and new ones keep showing up: names, plurals, “jumped”, “jumping”.</p>
+<p>So we do something in between. We cut the text into <b>tokens</b>: common words are one token, and rare words are glued together from smaller pieces. Our model knows {{vocab}} different tokens. That list is its <b>vocabulary</b>.</p>
+<p>Try it. Type anything, and see how the model would cut it up. Each color is one token, and the small number is its place in the list of {{vocab}}.</p>
+<textarea id="tokin" aria-label="Text to cut into tokens">Once upon a time, a little dog named Max found a shiny ball. He was so happy!</textarea>
+<div class="chips" id="tokout" aria-live="polite"></div>
+<p class="small" id="toksay" style="margin-top:8px"></p>
+<p>Notice that most tokens start with a space: “·dog”, not “dog”. That way “ dog” in the middle of a sentence and “Dog” at the start can be different tokens, and the model never has to guess where the spaces go.</p>
+</div><div>
+<h3>How the list of tokens was made</h3>
+<p>The method is called <b>byte pair encoding</b>, or BPE. It is simple enough to do by hand.</p>
+<ol><li>Start with single letters: {{letters}} letters, digits and signs, plus a “new line”.</li><li>Count every pair of neighbours in all the training stories.</li><li>Glue the most common pair into one new token, and write it down.</li><li>Repeat, until the list is long enough.</li></ol>
+<p>Here are the first merges it found, with how often each pair appeared:</p>
+<div class="sum">{{merges}}</div>
+<p class="small">The dot · is a space. After {{nmerges}} merges, common words like “ happy” and “ because” are one token each.</p>
+<div class="why"><h3>Why {{vocab}} tokens?</h3><p><span class="k p">Our choice</span> More tokens make texts shorter, so the model can look back over more of the story. But every token needs its own row of numbers, so the model gets bigger. With {{vocab}}, a word is about {{lpt}} letters, and the token table is {{emb_size}} of the {{size}} numbers. Stories for small children use few different words, so this is enough: the training stories have only {{distinct_words}} different words.</p></div>
+<dl>
+<div><dt>Token</dt><dd>One piece of text: a word, part of a word, or a sign like “.”. The model reads and writes tokens.</dd></div>
+<div><dt>Tokenizer</dt><dd>The part that cuts text into tokens and glues tokens back into text. It is not learned by the model. It is made once, before training.</dd></div>
+<div><dt>Vocabulary</dt><dd>The full list of tokens the model knows. Ours has {{vocab}}.</dd></div>
+<div><dt>Byte pair encoding (BPE)</dt><dd>A way to make the vocabulary: start from letters and keep gluing the most common pair.</dd></div>
+<div><dt>Token ID</dt><dd>A token’s place in the vocabulary. This number is what the model really sees.</dd></div>
+<div><dt>End token</dt><dd>A special token that means “the story is over”. The model writes it when it thinks it is done.</dd></div>
+</dl>
+</div></div></section>
+
+<section class="band" id="vectors"><div class="in two"><div>
+<h2>Each token becomes a list of {{d}} numbers</h2>
+<p>A token ID like 1,234 is just a name tag. The size of the number means nothing: token 1,234 is not “bigger” than token 12. So the model looks up each token in a big table, and gets back a list of {{d}} numbers for it. That list is called an <b>embedding</b>.</p>
+<p>Think of it as a very detailed description card. One number might mean something like “is it an animal?”, another “is it happy or sad?”, another “is it something you eat?”. Nobody chose these meanings. Training finds them, and most of them are mixtures that are hard to put into words.</p>
+<p>Words that are used in the same way end up with similar cards. We checked this in the finished model. These are the tokens whose cards are most like the card of each word, measured by cosine similarity (1 means exactly the same direction, 0 means unrelated):</p>
+<div class="sum">{{neighbors}}</div>
+<h3>Where am I in the story?</h3>
+<p>The same word means something different at the start of a story and at the end. So there is a second table, with one card for each position: 1st token, 2nd token, and so on, up to {{context}}. The model adds the word’s card and the position’s card together. Now each token knows what it is and where it is.</p>
+</div><div>
+<dl>
+<div><dt>Embedding</dt><dd>The list of numbers that stands for a token. Ours are {{d}} numbers long.</dd></div>
+<div><dt>Vector</dt><dd>A list of numbers in a fixed order. An embedding is a vector.</dd></div>
+<div><dt>Embedding table</dt><dd>The table with one row for each token: {{vocab}} rows of {{d}} numbers.</dd></div>
+<div><dt>Position embedding</dt><dd>A second card, for where the token stands in the text.</dd></div>
+<div><dt>Dimension (width)</dt><dd>How many numbers are in each vector. Ours is {{d}}. It is also called the model width.</dd></div>
+<div><dt>Cosine similarity</dt><dd>A way to compare two vectors: do they point the same way? 1 is the same direction, 0 is unrelated, −1 is opposite.</dd></div>
+<div><dt>Context window</dt><dd>How many tokens the model can see at once. Ours is {{context}}. A story longer than that does not fit.</dd></div>
+</dl>
+<div class="why"><h3>Why {{d}} numbers per token?</h3><p><span class="k p">Our choice</span> Wider vectors can hold more detail, but every layer gets bigger too. {{d}} is a common width for small models, and it fit our time on 4 computer cores. The <a href="#tests">tests</a> compare a smaller and a bigger model.</p></div>
+<div class="why"><h3>Why {{context}} tokens of context?</h3><p><span class="k p">Our choice</span> A training story is {{story_tokens}} tokens long in the middle (half are shorter, half are longer), and {{fit}} of them fit into {{context}} tokens with the prompt. Longer context costs more time, because every token looks at every earlier token.</p></div>
+</div></div></section>
+
+<section class="band night" id="attention"><div class="in two"><div>
+<h2>Attention: looking back at earlier words</h2>
+<p>Read this: “Lily had a red ball. One day, <b>she</b> lost <b>it</b>.” You know that “she” is Lily and “it” is the ball. To write the next word well, the model must know that too. Attention is how it finds out.</p>
+<p>Think of a classroom. Each word is a student. The newest word wants to know something, so it raises its hand with a <b>question</b>: “Who is the girl in this story?” Every earlier word holds up a <b>name tag</b> that says what it is about: “I am a girl’s name”, “I am a color”. The question is compared with every name tag. Good matches get a lot of attention, bad matches get almost none. Then each earlier word hands over a <b>message</b>, and the newest word takes in the messages, mostly from the good matches.</p>
+<p>In the real model, the question is called the <b>query</b>, the name tag is the <b>key</b>, and the message is the <b>value</b>. All three are lists of numbers, made from the token’s own card by multiplying it with three learned tables.</p>
+<ol><li><b>Compare:</b> multiply the query with each key, number by number, and add up. A big total means a good match.</li><li><b>Share out:</b> softmax turns the totals into shares that add up to 100%.</li><li><b>Mix:</b> add up the values, each one weighted by its share.</li></ol>
+<p>A word may only look <b>back</b>, never ahead. When the model writes, the future is not written yet. When it trains, we hide the future on purpose, so it cannot peek at the answer. This is called a <b>causal mask</b>.</p>
+</div><div>
+<h3>See it in the real model</h3>
+<p>Tap a word. The yellow shows how much that word looked at each word before it, in the finished model.</p>
+<div class="row" style="margin-top:0"><button type="button" data-att="Lily had a red ball. One day, she lost it in the park. She was very sad.">Lily and the ball</button><button type="button" data-att="Tom and his dog Max went to the beach. Max loved to swim. Tom threw a stick and Max">Tom and Max</button></div>
+<label style="display:block;margin-top:12px">Text (up to 60 tokens)<textarea id="attin">Lily had a red ball. One day, she lost it in the park. She was very sad.</textarea></label>
+<div class="row"><label>Layer<select id="attl"></select></label><label>Head<select id="atth"></select></label></div>
+<div class="att" id="attout"></div>
+<p id="attsay" aria-live="polite" style="margin-top:10px"></p>
+<p class="small">Many tokens look a lot at the very first token. Models often use it as a place to “park” attention when nothing else is useful. Single heads are often easier to read than the average. Try layer 2 or 3 and step through the heads.</p>
+<dl>
+<div><dt>Attention</dt><dd>The step where each token looks back at earlier tokens and takes in what it needs from them.</dd></div>
+<div><dt>Query, key, value</dt><dd>Three vectors made from each token. The query asks, the key answers “this is what I am about”, and the value is what gets passed on.</dd></div>
+<div><dt>Attention weights</dt><dd>The shares from softmax: how much one token looks at each earlier token. They add up to 100%.</dd></div>
+<div><dt>Causal mask</dt><dd>The rule that a token may only look at tokens before it, never after.</dd></div>
+<div><dt>Head</dt><dd>One attention done in parallel with others. Ours has {{heads}} heads in each layer, each with {{hd}} numbers, so each head can look for a different thing.</dd></div>
+<div><dt>Self-attention</dt><dd>Attention where the tokens look at other tokens of the same text.</dd></div>
+</dl>
+</div></div></section>
+
+<section class="band" id="layers"><div class="in two"><div>
+<h2>Layers: look back, then think, {{layers}} times</h2>
+<p>One round of attention is not enough. After the first round, “she” may know that it is about Lily. In the next round, it can use that: “Lily is sad, so the next word could be ‘cried’.” So the model does it again and again. One round is called a <b>layer</b>, or a <b>block</b>. Ours has {{layers}}.</p>
+<p>Each layer has two parts:</p>
+<ol><li><b>Attention</b>, where tokens share information with each other, as above.</li><li>A <b>feed-forward network</b>, where each token thinks on its own. It is the same kind of network as in our chess AI: multiply, add, and a bend. Here the bend is called <b>GELU</b>, a smooth version of “cut off below zero”. The network first makes the {{d}} numbers 4 times wider ({{ffn}}), then back to {{d}}.</li></ol>
+<h3>Two helpers that keep training steady</h3>
+<p><b>Add, don’t replace.</b> Each part does not write over the token’s card. It adds its result on top. So a layer only has to learn a small change. The running card is called the <b>residual stream</b>, like a stream that every layer pours a little into.</p>
+<p><b>Keep the numbers a sensible size.</b> Before each part, <b>layer norm</b> shifts and scales the card so that its numbers have an average of 0 and a typical size of 1. Without it, numbers can grow bigger and bigger through the layers, and training falls apart.</p>
+<h3>And at the end</h3>
+<p>After the last layer, the card of the newest token is compared with the card of every token in the vocabulary, with the same multiply-and-add as in attention. That gives one score for each of the {{vocab}} tokens. The model uses its first table twice: once to turn tokens into cards, and once to turn the last card back into token scores. This is called <b>weight tying</b>, and it saves {{emb_size}} numbers.</p>
+</div><div>
+<figure><svg viewBox="0 0 420 560" role="img" aria-label="The model from bottom to top: token and position cards, then 6 blocks of attention and feed-forward, then layer norm and scores for every token"><g style="font-size:14px">
+<rect x="40" y="500" width="340" height="44" rx="10" fill="var(--tint)" stroke="var(--line)" stroke-width="2"/><text x="60" y="527">token card + position card ({{d}} numbers)</text>
+<rect x="40" y="150" width="340" height="320" rx="16" fill="none" stroke="var(--sun)" stroke-width="3" stroke-dasharray="8 6"/><text x="56" y="176" style="fill:var(--coral)">× {{layers}} blocks</text>
+<rect x="70" y="390" width="280" height="50" rx="10" fill="var(--dark)"/><text x="90" y="420" style="fill:#fff">layer norm → attention</text>
+<rect x="70" y="300" width="280" height="50" rx="10" fill="var(--dark)"/><text x="90" y="330" style="fill:#fff">add it to the card</text>
+<rect x="70" y="210" width="280" height="50" rx="10" fill="var(--teal)"/><text x="90" y="240" style="fill:#fff">layer norm → feed-forward, add</text>
+<rect x="40" y="70" width="340" height="50" rx="10" fill="var(--tint)" stroke="var(--line)" stroke-width="2"/><text x="60" y="100">layer norm → compare with every token</text>
+<rect x="40" y="10" width="340" height="44" rx="10" fill="var(--sun)"/><text x="60" y="37" style="fill:#1d1a4a">{{vocab}} scores, one for each token</text>
+<g stroke="currentColor" stroke-width="3" marker-end="url(#ar)"><line x1="210" y1="498" x2="210" y2="444"/><line x1="210" y1="388" x2="210" y2="354"/><line x1="210" y1="298" x2="210" y2="264"/><line x1="210" y1="148" x2="210" y2="124"/><line x1="210" y1="68" x2="210" y2="58"/></g></g></svg>
+<figcaption>The whole model, from bottom to top. The same {{layers}} blocks are stacked, each with its own numbers.</figcaption></figure>
+<dl>
+<div><dt>Layer (block)</dt><dd>One round of attention plus a feed-forward network. This kind of block is called a <b>transformer</b> block.</dd></div>
+<div><dt>Transformer</dt><dd>A model built from blocks of attention and feed-forward networks. The T in GPT stands for it.</dd></div>
+<div><dt>GPT</dt><dd>Generative pretrained transformer: a transformer that writes (generative) and first learns from a lot of text (pretrained). Our model is a small GPT.</dd></div>
+<div><dt>Feed-forward network (MLP)</dt><dd>The part of a block where each token is worked on alone: widen, bend, narrow.</dd></div>
+<div><dt>GELU</dt><dd>The bend in the feed-forward network. Below zero it is almost 0, above zero it is almost the number itself, with a smooth curve between.</dd></div>
+<div><dt>Residual stream</dt><dd>The running card of each token. Every part adds to it, nobody replaces it.</dd></div>
+<div><dt>Layer norm</dt><dd>A step that brings a vector to an average of 0 and a typical size of 1, then lets two learned lists stretch and shift it.</dd></div>
+<div><dt>Weight tying</dt><dd>Using the same table to read tokens in and to score tokens out.</dd></div>
+</dl>
+</div></div></section>

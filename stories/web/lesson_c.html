@@ -1,0 +1,96 @@
+<section class="band" id="good"><div class="in two"><div>
+<h2>How good is it, really?</h2>
+<p>A story writer has no score like “wins 74% against Stockfish”. So we measured what we could check with a program, and we show real stories, good and bad, so you can judge for yourself.</p>
+<h3>What it does well</h3>
+<ul>{{good_list}}</ul>
+<h3>What it gets wrong</h3>
+<ul>{{bad_list}}</ul>
+<p>This is normal for a model this small. The TinyStories paper found the same: small models get grammar first, then keeping a story together, and logic last.</p>
+</div><div>
+<h3>Stories it wrote after stage 3, not picked</h3>
+<p class="small">The first {{n_show}} random word sets from the test, as they came out, at temperature 0.8.</p>
+<div class="group">{{final_examples}}</div>
+</div></div></section>
+
+<section class="band tint" id="tests"><div class="in">
+<h2>Tests: what mattered, and what did not</h2>
+<p>We trained copies for a short time, changing one thing at a time. The first four tests are short pretraining runs of {{why_tokens}} tokens each, scored by test loss (lower is better). The short copies are not as good as the real model, but they are fair against each other. The last two test stages 2 and 3.</p>
+<div class="whys">{{why_cards}}</div>
+</div></section>
+
+<section class="band" id="files"><div class="in two"><div>
+<h2>Model files and checkpoints</h2>
+<p>When training ends, the whole model is a list of {{size}} numbers, plus the tokenizer’s list of {{vocab}} tokens. If you copy those two files, you have copied the model.</p>
+<p>A <b>checkpoint</b> is a copy of the numbers saved along the way, like saving a video game. We saved one after each stage, so you can try the model at any point of its life.</p>
+<div class="sum"><div><span>Before training</span><span>stage-0-untrained</span></div><div><span>After stage 1</span><span>stage-1-pretrained</span></div><div><span>After stage 2</span><span>stage-2-fine-tuned</span></div><div><span>After stage 3</span><span>stage-3-practiced</span></div></div>
+<p><span class="k c">Counted</span> Each number takes 4 bytes, so {{size}} × 4 = about {{mb}} MB.</p>
+</div><div>
+<h3>This page uses a smaller copy</h3>
+<p>To load faster, the page rounds each weight to one of 255 steps, so it fits in 1 byte instead of 4. This is called <b>quantization</b>. Each row of a table keeps its own scale, so small rows and big rows both stay accurate.</p>
+<p><span class="k m">Measured</span> On the test stories, the full model scores a loss of {{q_full}} and the 1-byte copy {{q_small}}. The difference is too small to notice in the stories.</p>
+<dl>
+<div><dt>Checkpoint</dt><dd>A saved copy of a model’s numbers at one moment in training.</dd></div>
+<div><dt>safetensors</dt><dd>A common file format for model numbers. It holds only numbers and a table of contents, and no code that could run.</dd></div>
+<div><dt>Quantization</dt><dd>Storing each number with fewer bits, to make a model smaller and faster.</dd></div>
+<div><dt>Inference</dt><dd>Using the model without changing it. Writing a story on this page is inference.</dd></div>
+<div><dt>KV cache</dt><dd>While writing, the keys and values of earlier tokens never change, so they are saved and not worked out again for each new token. This page does it too.</dd></div>
+</dl>
+</div></div></section>
+
+<section class="band tint" id="big"><div class="in two"><div>
+<h2>How do ChatGPT and Claude do it?</h2>
+<p>The same ideas, with far more of everything. Here is our model next to a big one.</p>
+<div class="scroll"><table><thead><tr><th>Idea</th><th>Our story writer</th><th>A big language model</th></tr></thead><tbody>
+<tr><td>Tokens</td><td>{{vocab}}, made with BPE</td><td>About 100,000 to 250,000, made with BPE or something like it</td></tr>
+<tr><td>Numbers inside</td><td>{{size}}</td><td>Billions to trillions</td></tr>
+<tr><td>Layers</td><td>{{layers}}</td><td>Dozens to more than a hundred</td></tr>
+<tr><td>Context</td><td>{{context}} tokens</td><td>Hundreds of thousands of tokens</td></tr>
+<tr><td>Pretraining</td><td>{{train_tokens}} tokens of simple stories</td><td>Trillions of tokens from books, websites and code</td></tr>
+<tr><td>Fine-tuning</td><td>“Words:” requests and stories</td><td>Questions and good answers, many written by people</td></tr>
+<tr><td>Reinforcement learning</td><td>A rule-based score for using the words</td><td>A reward model trained on what people prefer, and checks for right answers in math and code</td></tr>
+<tr><td>Thinking longer</td><td>No</td><td>Reasoning models write out steps before the answer, learned with RL</td></tr>
+</tbody></table></div>
+</div><div>
+<h3>Where the ideas come from</h3>
+<ul>
+<li><b>Attention and the transformer</b>: <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Vaswani and others, 2017.</li>
+<li><b>GPT</b>: the idea of pretraining a transformer to guess the next token, then fine-tuning it. OpenAI, 2018 and 2019 (GPT and GPT-2).</li>
+<li><b>TinyStories</b>: <a href="https://arxiv.org/abs/2305.07759">How Small Can Language Models Be and Still Speak Coherent English?</a>, Eldan and Li, 2023.</li>
+<li><b>Fine-tuning to follow requests, then RL from human preferences</b>: <a href="https://arxiv.org/abs/2203.02155">InstructGPT</a>, OpenAI, 2022. ChatGPT was trained this way.</li>
+<li><b>GRPO</b>: <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath</a>, 2024, and used for the DeepSeek-R1 reasoning model in 2025.</li>
+<li><b>Build one yourself</b>: Andrej Karpathy’s <a href="https://github.com/karpathy/nanoGPT">nanoGPT</a> and his video “Let’s build GPT”.</li>
+</ul>
+<p class="small">The 100,000-to-250,000 token range and the layer counts are from the published model cards of open models such as Llama and DeepSeek. Companies do not publish all details of ChatGPT or Claude.</p>
+</div></div></section>
+
+<section class="band night"><div class="in two"><div>
+<h2>Explain it to someone else</h2>
+<p class="lede">“The AI cuts text into little pieces called tokens. For each piece, it looks back at all the earlier pieces with attention, and guesses what comes next. First it read about 49,000 children’s stories and got good at guessing. Then it learned to write a story with three words you give it, by copying examples. Then it practiced: it wrote 8 stories at a time, got a point for each word it used, and did more of what scored above average.”</p>
+</div><div>
+<h2>Check yourself</h2>
+<div data-quiz="It only guesses one token at a time. A story is many guesses in a row." style="margin-bottom:20px"><p><b>How does the model write a whole story?</b></p><div class="row" style="margin-top:0"><button type="button">It plans the story first</button><button type="button" data-ok>One token at a time</button></div><output></output></div>
+<div data-quiz="Attention only looks back. When the model writes, the future is not written yet, and in training it is hidden on purpose." style="margin-bottom:20px"><p><b>Can a token look at the tokens after it?</b></p><div class="row" style="margin-top:0"><button type="button">Yes</button><button type="button" data-ok>No</button></div><output></output></div>
+<div data-quiz="The “Words:” line is the request. We want it to learn to answer requests, not to write them." style="margin-bottom:20px"><p><b>In stage 2, why does the loss skip the “Words:” line?</b></p><div class="row" style="margin-top:0"><button type="button" data-ok>To learn to answer, not to ask</button><button type="button">To save time</button></div><output></output></div>
+<div data-quiz="In GRPO the push is the score minus the group’s average. If all 8 got the same score, every push is zero, and nothing is learned from that group." style="margin-bottom:20px"><p><b>All 8 stories in a group score 1. What does practice learn from them?</b></p><div class="row" style="margin-top:0"><button type="button">A big push up</button><button type="button" data-ok>Nothing</button></div><output></output></div>
+</div></div></section>
+
+<section class="band" id="numbers"><div class="in">
+<h2>All the numbers in one list</h2>
+<p>Each number, and where it comes from.</p>
+<div class="num">{{numbers_list}}</div>
+</div></section>
+<section class="band tint" id="words"><div class="in"><h2>All the words in one list</h2><div class="num">{{words_list}}</div></div></section>
+<section class="band"><div class="in"><h2>What is real here</h2>
+<p>Everything on this page comes from the real model. The stories were written by it, the numbers were measured on it, and the model you can try runs on your device. We trained it on 4 computer cores, with no graphics card, in about {{total_minutes}} minutes for all three stages. The code, the data split, the tokenizer and the checkpoints are in the <a href="https://github.com/jyothepro/learn-llm/tree/main/stories">learn-llm repo</a>.</p>
+<p>Not tested: how it runs on every phone, and how people would rate its stories. The “words used” score only checks that a word is there, not that it is used well.</p>
+</div></section>
+</main>
+<button type="button" class="ask" id="askopen">Ask a question</button>
+<div class="panel" id="askpanel" hidden role="dialog" aria-label="Ask a question about this page">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Ask about this page</h3><button type="button" id="askclose" aria-label="Close">Close</button></div>
+<p class="small" id="askwhere" style="margin:8px 0 0"></p>
+<textarea id="askq" aria-label="Your question" placeholder="For example: why does the model look at the first token so much?" style="margin-top:10px"></textarea>
+<div class="row"><button type="button" class="solid" id="askgo" hidden>Ask</button></div>
+<p class="small" id="asknote" style="margin-top:10px">You can also leave a comment on any part of this page, and Claude answers there.</p>
+<div class="answer" id="askans" aria-live="polite"></div>
+</div>

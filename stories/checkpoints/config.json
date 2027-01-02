@@ -1,0 +1,8 @@
+{
+ "vocab": 4096,
+ "d": 256,
+ "layers": 6,
+ "heads": 8,
+ "context": 256,
+ "attention": true
+}

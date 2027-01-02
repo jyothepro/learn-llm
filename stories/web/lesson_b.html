@@ -1,0 +1,216 @@
+<section class="band tint" id="count"><div class="in two"><div>
+<h2>Where does {{size}} come from?</h2>
+<p>It looks like a number nobody could explain. But you can count it, table by table, like counting the squares on a chess board. Every table is a grid of numbers: so many rows times so many columns.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Sum</th><th class="n">Numbers</th></tr></thead><tbody>
+<tr><td>Token table</td><td>{{vocab}} tokens × {{d}}</td><td class="n">{{c_tok}}</td></tr>
+<tr><td>Position table</td><td>{{context}} places × {{d}}</td><td class="n">{{c_pos}}</td></tr>
+<tr><td>One block: query, key and value</td><td>{{d}} × {{d3}} + {{d3}}</td><td class="n">{{c_qkv}}</td></tr>
+<tr><td>One block: mix the heads</td><td>{{d}} × {{d}} + {{d}}</td><td class="n">{{c_out}}</td></tr>
+<tr><td>One block: feed-forward, wider</td><td>{{d}} × {{ffn}} + {{ffn}}</td><td class="n">{{c_up}}</td></tr>
+<tr><td>One block: feed-forward, back</td><td>{{ffn}} × {{d}} + {{d}}</td><td class="n">{{c_down}}</td></tr>
+<tr><td>One block: two layer norms</td><td>2 × 2 × {{d}}</td><td class="n">{{c_ln}}</td></tr>
+<tr><td><b>One block in all</b></td><td></td><td class="n"><b>{{c_block}}</b></td></tr>
+<tr><td>{{layers}} blocks</td><td>{{layers}} × {{c_block}}</td><td class="n">{{c_blocks}}</td></tr>
+<tr><td>Last layer norm</td><td>2 × {{d}}</td><td class="n">{{c_lnf}}</td></tr>
+<tr><td>Scores for every token</td><td>uses the token table again</td><td class="n">0</td></tr>
+<tr><td><b>All numbers</b></td><td></td><td class="n"><b>{{size}}</b></td></tr>
+</tbody></table></div>
+<p class="small">“+ {{d3}}” and the like are the biases: one starting number for each output, as in the chess AI. A layer norm has two lists of {{d}}: one to stretch and one to shift.</p>
+</div><div>
+<div class="vs"><div><b>{{c_attn_pc}}</b><p>of the numbers are in attention</p></div><div><b>{{c_ffn_pc}}</b><p>are in the feed-forward networks</p></div><div><b>{{c_emb_pc}}</b><p>are in the two tables at the start</p></div></div>
+<div class="why"><h3>Why {{layers}} layers and {{heads}} heads?</h3><p><span class="k p">Our choice</span> These are common shapes for a model this size. Each head works with {{d}} ÷ {{heads}} = {{hd}} numbers. We did not test other head counts. The <a href="#tests">tests</a> show what happens with fewer and more layers.</p></div>
+<div class="why"><h3>Why 4 times wider in the feed-forward part?</h3><p><span class="k p">Our choice</span> The first GPT models used 4 × and most models still do something close. We did not test it.</p></div>
+<p>For comparison: our tic-tac-toe AI had 1,353 numbers, and the chess AI had 1,319,681. GPT-2, from 2019, had up to 1.5 billion. Today’s big models have hundreds of billions.</p>
+</div></div></section>
+
+<section class="band" id="chances"><div class="in two"><div>
+<h2>From scores to chances, and the surprise dial</h2>
+<p>The model gives a raw score to each of the {{vocab}} tokens. These scores are called <b>logits</b>. <b>Softmax</b> turns them into chances that add up to 100%, the same way as in the chess AI: raise e (about 2.718) to each score, then divide by the total.</p>
+<p>Then it picks one token, like rolling a weighted dice: a token with a 60% chance comes up 60% of the time. That is why the same words give a new story each time.</p>
+<h3>Temperature</h3>
+<p>Before softmax, all scores can be divided by a number called the <b>temperature</b>. Below 1, the gaps between scores grow, and the favorite wins even more often: safe, but dull, and it can get stuck saying the same thing. Above 1, the gaps shrink, and unlikely tokens get a real chance: more surprising, but more mistakes. The “Surprise” menu at the top is the temperature.</p>
+<p class="small">Our choice for the page: 0.8, a little safer than the model’s own chances. All the results on this page used 0.8 too, except the practice games in stage 3, which use 1.0, the model’s own chances.</p>
+<dl>
+<div><dt>Logits</dt><dd>The raw scores, one for each token, before softmax.</dd></div>
+<div><dt>Softmax</dt><dd>Turns scores into chances that add up to 100%.</dd></div>
+<div><dt>Sampling</dt><dd>Picking the next token at random, with the chances from softmax.</dd></div>
+<div><dt>Temperature</dt><dd>A number that the scores are divided by before softmax. Low is safe and dull, high is surprising and messy.</dd></div>
+<div><dt>Greedy decoding</dt><dd>Always picking the single most likely token. It is the same as a temperature close to 0.</dd></div>
+</dl>
+</div><div>
+<h3>Try it: what comes next?</h3>
+<label>The text so far<textarea id="nextin">Once upon a time, there was a little girl named Lily. She loved to</textarea></label>
+<div class="row"><label>Temperature <output id="ntempv" style="display:inline;margin:0">0.8</output><input id="ntemp" type="range" min="0.2" max="2" step="0.1" value="0.8" style="width:220px"></label><button type="button" class="solid" id="nextpick">Pick one and add it</button></div>
+<div class="row" role="group" aria-label="Which model" style="margin-top:8px"><button type="button" data-nstage="0" aria-pressed="false">Before training</button><button type="button" data-nstage="1" aria-pressed="false">Stage 1</button><button type="button" data-nstage="3" aria-pressed="true">Stage 3</button></div>
+<div class="bars" id="nextout" style="margin-top:14px" aria-live="polite"></div>
+<p class="small" id="nextsay"></p>
+<p class="small">Before training every token gets about 1 in {{vocab}}, which is {{even}}. Move the temperature and watch the bars.</p>
+</div></div></section>
+
+<section class="band tint" id="loss"><div class="in two"><div>
+<h2>Loss: how surprised was the model?</h2>
+<p>To learn, the model needs a grade. We take a real story and hide everything after some point. The model gives its chances for the next token. Then we look at the chance it gave to the token that really came next.</p>
+<div class="eq">loss = −ln(chance of the real next token)</div>
+<p>A chance of 100% gives a loss of 0. A chance of 50% gives 0.69. A chance of 1% gives 4.61. It is the same loss as for the moves in the chess AI. It is called <b>cross-entropy</b>.</p>
+<p>A story gives us a lesson for every token at once: guess the 2nd from the 1st, the 3rd from the first two, and so on. So a story of {{story_tokens}} tokens is {{story_tokens}} little tests, and the loss is their average.</p>
+<p><span class="k c">Counted</span> Before training, every token gets about 1 in {{vocab}}, so the loss is ln({{vocab}}) = {{ln_vocab}}. <span class="k m">Measured</span> The untrained model scored {{un_loss}}. After stage 1 it scored {{pt_loss}} on the test stories.</p>
+<h3>Perplexity</h3>
+<p>People also turn the loss back into a number of choices: e to the power of the loss. A loss of {{pt_loss}} gives e<sup>{{pt_loss}}</sup> = {{pt_ppl}}. It is as if, on average, the model were choosing between about {{pt_ppl_round}} equally likely tokens, out of {{vocab}}. That is called <b>perplexity</b>. Lower is better.</p>
+</div><div>
+<dl>
+<div><dt>Cross-entropy</dt><dd>The loss: minus the natural log of the chance given to the right answer.</dd></div>
+<div><dt>Perplexity</dt><dd>e to the power of the loss. Roughly: how many tokens the model is torn between.</dd></div>
+<div><dt>Target</dt><dd>The right answer for one guess: here, the token that really comes next.</dd></div>
+<div><dt>Teacher forcing</dt><dd>During training, the model always gets the real text so far, not its own guesses. So one story trains all its positions at once.</dd></div>
+</dl>
+<h3>Does looking back really help?</h3>
+<p><span class="k m">Measured</span> We trained a copy with the attention taken out. Without attention, each token only knows itself and its place, like a phone keyboard that only sees the last word. Here is the average loss at each position of the text, on 600 test stories.</p>
+<p>At the very start of a story, the copy without attention does about as well: after “Once upon a”, “time” is easy. Later the gap grows, because now the right word depends on what happened earlier. The loss does not fall later in a story, even with attention: names, places and what happens next are just harder to guess than the first few words.</p>
+<figure><svg id="poschart" class="chart" role="img" aria-label="Loss at each position of the text, with and without attention"></svg>
+<figcaption>{{pos_caption}}</figcaption></figure>
+</div></div></section>
+
+<section class="band" id="math"><div class="in">
+<h2>One token, all the math</h2>
+<p>Here is every kind of sum the model does, with its real numbers, in the model after stage 1. The text is: “{{W_text}}”. What comes next? In the test, the answer is “{{W_target}}”. The numbers are rounded, so your calculator may differ in the last digit. {{d}} numbers are too many to print, so we show the first few and say how many are left.</p>
+<ol class="steps">
+<li><h3>1. Cut the text into tokens</h3><p>{{W_tokens}}</p><p>That is {{W_n}} tokens. We follow the last one, “{{W_last}}”, at position {{W_n}}.</p></li>
+<li><h3>2. Look up two cards and add them</h3><p>Token {{W_last_id}} in the token table, and place {{W_n}} in the position table. Each card has {{d}} numbers.</p><div class="eq">{{W_card}}</div></li>
+<li><h3>3. Layer norm</h3><p>The average of those {{d}} numbers is {{W_mean}} and their typical size (standard deviation) is {{W_std}}. Subtract the average, divide by the size, then stretch and shift with two learned lists.</p><div class="eq">({{W_x0}} − {{W_mean}}) ÷ {{W_std}} = {{W_z0}}, then × {{W_g0}} + {{W_b0}} = {{W_n0}}</div><p>That is the first of the {{d}} numbers. The other {{d_minus}} get the same treatment.</p></li>
+<li><h3>4. Make a query, and keys for every token</h3><p>We follow head {{W_head}} in layer {{W_layer}}. It is the head where “{{W_last}}” looks most at “{{W_who}}”. The query of “{{W_last}}” is {{hd}} numbers, made by multiplying its card with a learned table. Each earlier token has a key of {{hd}} numbers, made the same way.</p></li>
+<li><h3>5. Compare the query with each key</h3><p>Multiply them number by number, add up the {{hd}} products, and divide by √{{hd}} = {{W_sqrt}}. Dividing keeps the totals from getting so big that softmax gives everything to one token.</p><div class="sum">{{W_scores}}</div></li>
+<li><h3>6. Share out with softmax</h3><div class="eq">{{W_softmax}}</div><p>So {{W_share}} of this head’s attention goes to “{{W_who}}”. The message it takes in is mostly the value of “{{W_who}}”.</p></li>
+<li><h3>7. Mix the values</h3><p>Each earlier token’s value ({{hd}} numbers) is multiplied by its share, and all of them are added up. For the first number of the result:</p><div class="eq">{{W_mix}}</div><p>All {{heads}} heads do this at the same time, their {{heads}} × {{hd}} = {{d}} numbers are mixed by one more table, and the result is <b>added</b> to the token’s card. Then the feed-forward network adds its part. Then the same again in the next layer, {{layers}} times.</p></li>
+<li><h3>8. Score every token</h3><p>After the last layer and one more layer norm, the card of “{{W_last}}” is compared with all {{vocab}} token cards: multiply number by number, add up. That gives {{vocab}} scores.</p><div class="sum">{{W_top}}</div></li>
+<li><h3>9. Turn scores into chances</h3><div class="eq">e<sup>{{W_logit}}</sup> = {{W_exp}}, and the total over all {{vocab}} tokens is {{W_total}}. {{W_exp}} ÷ {{W_total}} = {{W_p}} = {{W_pp}}</div><p>That is the chance of “{{W_target}}”.</p></li>
+<li><h3>10. Work out the loss</h3><div class="eq">−ln({{W_p}}) = {{W_loss}}</div></li>
+<li><h3>11. One push, and one step</h3><p>As in the chess AI, the gradient for each token’s score is its chance minus its target. The target is 1 for “{{W_target}}” and 0 for all others:</p><div class="eq">{{W_p}} − 1 = {{W_push}}</div><p>Minus means: raise this score. Backpropagation carries that push back through all {{layers}} layers to every one of the {{size}} numbers. If we take one plain step of {{W_rate}} on this one example:</p></li>
+<li><h3>12. Look again</h3><p>The chance of “{{W_target}}” goes from {{W_pp}} to <b>{{W_after}}</b>. The loss goes from {{W_loss}} to {{W_loss_after}}. Training is this, millions of times, with small steps on many stories at once.</p></li>
+</ol>
+</div></section>
+
+<section class="band tint" id="data"><div class="in two"><div>
+<h2>The data: {{train}} stories for small children</h2>
+<p>A model learns only what is in its data. To learn good English from very little, the stories must be simple. So we used <a href="https://arxiv.org/abs/2305.07759">TinyStories</a>, a set of short stories that another AI (GPT-3.5 and GPT-4) wrote, using only words that a 3- or 4-year-old knows. Its makers, Ronen Eldan and Yuanzhi Li, showed that even models with a few million numbers can learn to write fluent stories from it.</p>
+<p>The full set has about 2 million stories. We used a part of it: {{stories_in}} stories.</p>
+<ul>
+<li><span class="k m">Measured</span> We removed {{dropped_repeat}} stories that appeared twice, {{dropped_odd}} with broken letters that could not be fixed, and {{dropped_short}} that were too short. We also fixed broken quote marks, which the original files have in many stories.</li>
+<li><span class="k p">Our choice</span> We put {{test}} stories aside, picked at random, as a <b>test set</b>. The model never trains on them. We use them to see if it learned to write, or only learned its stories by heart.</li>
+<li><span class="k c">Counted</span> That leaves {{train}} stories for training: {{train_letters}} letters, or {{train_tokens}} tokens.</li>
+</ul>
+<p class="small">TinyStories is shared under the <a href="https://cdla.dev/sharing-1-0/">CDLA-Sharing 1.0</a> license. Hugging Face, where it lives, could not be reached from the computer we trained on, so we used a copy of the first 50,000 stories that someone had saved on GitHub. The first story in that copy is the first story of TinyStories. The repo has a script that downloads the set from Hugging Face.</p>
+</div><div>
+<h3>One training story</h3>
+<div class="book" style="min-height:0">{{sample_story}}</div>
+<dl>
+<div><dt>Dataset</dt><dd>All the examples together. Ours is {{kept}} stories.</dd></div>
+<div><dt>Training set</dt><dd>The stories the model learns from.</dd></div>
+<div><dt>Test set</dt><dd>Stories kept out of training, to check the model on text it has never seen.</dd></div>
+<div><dt>Synthetic data</dt><dd>Data that another AI made. TinyStories is synthetic. Big models also use a lot of it now.</dd></div>
+<div><dt>Overfitting</dt><dd>Learning the training examples by heart, so that the model does worse on new ones.</dd></div>
+</dl>
+</div></div></section>
+
+<section class="band" id="stage1"><div class="in two"><div>
+<h2>Stage 1: Pretraining, or reading a lot of stories</h2>
+<p>First the model reads all the training stories, {{epochs}} times, and guesses every next token. After each group of guesses it turns its numbers a tiny bit, so the real tokens get a higher chance next time. This is the same loop as in the chess AI: guess, grade, gradient, step.</p>
+<ul>
+<li><span class="k p">Our choice</span> Each step uses {{batch}} pieces of {{context}} tokens: {{batch_tokens}} guesses.</li>
+<li><span class="k c">Counted</span> {{epochs}} times through {{train_tokens}} tokens is {{pt_steps}} steps.</li>
+<li><span class="k m">Measured</span> It took {{pt_minutes}} minutes on 4 computer cores, about {{pt_speed}} tokens a second.</li>
+</ul>
+<p><span class="k m">Measured</span> The test loss went from {{un_loss}} to {{pt_loss}}, and it was still falling slowly at the end. The loss on the training stories was {{pt_train_loss}}, close to the test loss, so it did not just learn its stories by heart.</p>
+<figure><svg id="losschart" class="chart" role="img" aria-label="Test loss falls fast from 8.3, then slowly to {{pt_loss}}"></svg><figcaption>Test loss while it read, measured on all {{test}} test stories.</figcaption></figure>
+<div class="why"><h3>Why a learning rate of {{lr}}?</h3><p><span class="k p">Our choice</span> Steps start small for {{warmup}} steps (warm-up), rise to {{lr}}, then shrink slowly to a tenth of that. We tested three rates in short runs: see <a href="#tests">tests</a>.</p></div>
+<div class="why"><h3>Why Adam, again?</h3><p><span class="k p">Our choice</span> For the same reason as in chess: some numbers, like the row for a rare word, get a push very rarely. Adam gives every number a step size of its own. We used AdamW, a version that also pulls every weight a little toward zero (weight decay 0.1).</p></div>
+</div><div>
+<h3>Watch it learn to write</h3>
+<p>These are real stories from the model during stage 1, all starting with “Once upon a time”.</p>
+<input type="range" id="watch" min="0" max="7" value="7" aria-label="Training step">
+<p class="small" id="watchwhen"></p>
+<div class="book" id="watchbook" style="min-height:160px"></div>
+<p class="small">At first the tokens are random. After a few hundred steps it has the words but not the sense. Later the sentences make sense one by one, and at the end it keeps one story going.</p>
+<dl>
+<div><dt>Pretraining</dt><dd>The first and longest stage: learning to guess the next token from a large pile of text.</dd></div>
+<div><dt>Base model</dt><dd>The model after pretraining. It can continue any text, but it has not learned to follow instructions.</dd></div>
+<div><dt>Step</dt><dd>One turn of all numbers, after one batch.</dd></div>
+<div><dt>Batch</dt><dd>The examples that share one step. Ours is {{batch}} pieces of text.</dd></div>
+<div><dt>Epoch</dt><dd>Once through all the training data.</dd></div>
+<div><dt>Learning rate</dt><dd>The size of each step.</dd></div>
+<div><dt>Warm-up</dt><dd>Starting with small steps while the numbers are still random, so that the first big pushes do not wreck anything.</dd></div>
+<div><dt>Weight decay</dt><dd>A small pull of every weight toward zero, so that no weight grows huge without a reason.</dd></div>
+<div><dt>Gradient clipping</dt><dd>If one batch gives a huge push, scale it down to a fixed size. Ours is 1.</dd></div>
+</dl>
+</div></div></section>
+
+<section class="band tint" id="stage2"><div class="in two"><div>
+<h2>Stage 2: Supervised fine-tuning, or learning to follow a request</h2>
+<p>After stage 1, the model can continue a story. But it does not take requests. If you write “Words: ball, moon, happy”, it has never seen that, so it may ignore it or write nonsense. That is how big models are after pretraining too: they continue text, they do not answer.</p>
+<p>So we made examples of the behavior we want. For each training story, we picked 3 words that really are in it and put them in front:</p>
+<pre>Words: {{ft_example_words}}
+{{ft_example_story}}…</pre>
+<p>Then the model trains on these, the same way as before, with one change: <b>the loss counts only the story, not the “Words:” line</b>. The words are the request. We want it to learn to answer the request, not to write requests. This is called <b>loss masking</b>.</p>
+<ul>
+<li><span class="k c">Counted</span> {{ft_examples}} stories had at least 3 listed words and fit into {{context}} tokens with the request.</li>
+<li><span class="k p">Our choice</span> 3 times through them, {{ft_steps}} steps of {{batch}} stories, with a learning rate of {{ft_lr}}, half of stage 1. Our first try went through once at 0.0003, and it hardly learned to use the words: see <a href="#tests">tests</a>.</li>
+<li><span class="k m">Measured</span> It took {{ft_minutes}} minutes.</li>
+</ul>
+<h3>The word list</h3>
+<p><span class="k p">Our choice</span> A word can be asked for if it is written in small letters, is not a glue word like “the” or “said”, is one token, and appears in at least 100 training stories. {{nwords}} words pass. One token each means every request is exactly {{plen}} tokens long, which makes the stage 3 practice much faster.</p>
+</div><div>
+<h3>What changed</h3>
+<p><span class="k m">Measured</span> We asked each model for stories with {{n_eval}} sets of 3 words, picked at random from the word list, so most sets are word mixes it has never seen together.</p>
+<div class="bars">{{bars_ft}}</div>
+<p>{{ft_story_say}}</p>
+<div class="book" style="min-height:0"><span class="prompt">Words: {{ft_show_words}}
+</span>{{ft_show_story}}</div>
+<dl>
+<div><dt>Supervised fine-tuning (SFT)</dt><dd>Training a pretrained model on examples of the exact behavior you want: here, a request and a story that fits it.</dd></div>
+<div><dt>Instruction tuning</dt><dd>Fine-tuning that teaches a model to follow requests. ChatGPT and Claude had a much bigger version of this stage.</dd></div>
+<div><dt>Prompt</dt><dd>The text you give the model before it starts writing. Ours is “Words: …” and a new line.</dd></div>
+<div><dt>Loss masking</dt><dd>Leaving some tokens out of the loss. Here, the prompt tokens.</dd></div>
+</dl>
+</div></div></section>
+
+<section class="band night" id="stage3"><div class="in two"><div>
+<h2>Stage 3: Reinforcement learning, or practice with a score</h2>
+<p>In stage 2, the model copied stories that already had the words. But it never found out whether its <i>own</i> stories used them. In stage 3 it writes its own stories, gets a score for each one, and learns from the score. Nobody shows it a right answer.</p>
+<h3>The score (the reward)</h3>
+<p>We wrote the score as a few plain rules, so we could check every one:</p>
+<ul><li>One third of a point for each asked word that is in the story, so 0 to 1.</li><li>0 points if the story never ends, or has fewer than 40 words. Without these two rules it could “win” by writing just the three words.</li></ul>
+<h3>GRPO: try 8, compare, push</h3>
+<p>This is the same idea as the practice stage of the chess AI, and it is the method that DeepSeek used to train its R1 model.</p>
+<ol><li><b>Try:</b> for one set of 3 words, the model writes 8 stories, picking each token with its own chances (temperature 1).</li><li><b>Score:</b> each story gets its reward.</li><li><b>Compare:</b> a story above the average of its 8 gets a push up, one below gets a push down.</li></ol>
+<div class="eq">push = score of the story − average score of its group</div>
+<p>“Push up” means: raise the chance of every token in that story, so the model writes more like it. Each step uses {{pr_prompts}} sets of words × 8 stories = {{pr_batch}} stories.</p>
+<h3>The leash</h3>
+<p>A model that only chases a score can drift into strange writing that happens to score well. So we also measure how far its chances have moved from the model after stage 2, and take a little off for that. This is the <b>KL penalty</b>: a leash that lets it walk, but not run away. <span class="k p">Our choice</span> strength {{pr_kl}}.</p>
+<p>We also tried practice without the leash. The score shot up, and the stories turned into word soup stuffed with the asked words. The <a href="#tests">tests</a> show it.</p>
+</div><div>
+<h3>One real group from the practice</h3>
+<p class="small" id="groupwords"></p>
+<div class="group" id="group"></div>
+<div class="row"><button type="button" id="groupnext">Show another group</button></div>
+<h3>How the score grew</h3>
+<figure><svg id="rewardchart" class="chart" role="img" aria-label="Average score and share of stories with all 3 words rise during practice"></svg><figcaption>{{pr_caption}}</figcaption></figure>
+</div></div>
+<div class="in" style="margin-top:28px">
+<h3>What practice changed</h3>
+<p><span class="k m">Measured</span> The same {{n_eval}} random sets of words as in stage 2, each written once at temperature 0.8:</p>
+<div class="scroll"><table><thead><tr><th>After</th><th class="n">All 3 words</th><th class="n">Words used</th><th class="n">Finished</th><th class="n">Repeats itself</th><th class="n">Test loss</th></tr></thead><tbody>{{table_stages}}</tbody></table></div>
+<p class="small">“Words used” counts each of the 3 words. “Finished” means it wrote the end token before it ran out of room. “Repeats itself” means a sentence of 4 or more words appears twice. Test loss is on the plain test stories, without a “Words:” line.</p>
+<p>{{pr_say}}</p>
+<dl style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+<div><dt>Reinforcement learning (RL)</dt><dd>Learning by trying and getting a score, instead of copying an answer.</dd></div>
+<div><dt>Reward</dt><dd>The score for one try. Ours comes from a few rules that a program checks.</dd></div>
+<div><dt>Verifiable reward</dt><dd>A reward that a program can check exactly, like “is the word there?” or “is the math answer right?”. Reasoning models are trained a lot with these.</dd></div>
+<div><dt>Policy</dt><dd>The model’s way of choosing, here: its chances for the next token.</dd></div>
+<div><dt>GRPO</dt><dd>Group relative policy optimization: try a group of answers to the same request, and push each one by how much better it is than the group’s average.</dd></div>
+<div><dt>Advantage</dt><dd>How much better a try was than expected. In GRPO: its score minus the group’s average.</dd></div>
+<div><dt>KL penalty</dt><dd>A cost for moving too far from the starting model. KL divergence measures how different two sets of chances are.</dd></div>
+<div><dt>Reference model</dt><dd>The frozen copy that the KL penalty compares with: here, the model after stage 2.</dd></div>
+<div><dt>Reward hacking</dt><dd>When a model finds a way to get a high score without doing what we wanted. The rules about ending and length are there to stop it.</dd></div>
+<div><dt>Post-training</dt><dd>Everything after pretraining: fine-tuning and reinforcement learning.</dd></div>
+<div><dt>On-policy</dt><dd>Learning from tries that the current model made itself, just now.</dd></div>
+</dl>
+</div></section>

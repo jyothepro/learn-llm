@@ -1,0 +1,6 @@
+runs/
+__pycache__/
+data/stories.json
+data/raw.csv
+data/*.bin
+index.html
